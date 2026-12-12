@@ -230,7 +230,7 @@ const tReplay_callback gPiping_function_array[70] = {
     { NULL, sizeof(tPipe_chunk_split_weld), NULL, ApplySplitWeld, 0x4, UndoSplitWeld },
     { NULL, 0x18, NULL, ApplyBend, 0x5, UndoBend },
     { NULL, 0x6, NULL, ApplyUnBend, 0x5, UndoUnBend },
-    { NULL, 0xd0, NULL, ApplyShrapnelShower, 0x4, UndoShrapnelShower },
+    { NULL, sizeof(tPipe_chunk_shrapnel_shower), NULL, ApplyShrapnelShower, 0x4, UndoShrapnelShower },
     { NULL, sizeof(tPipe_chunk_explosion), NULL, ApplyExplosion, 0x2, NULL },
     { NULL, 0x4, NULL, ApplyNonCarCreation, 0x5, UndoNonCarCreation },
     { NULL, sizeof(tPipe_chunk_smash_model_change), NULL, ApplySmashModelChange, 0x5, UndoSmashModelChange },
@@ -1687,11 +1687,27 @@ void C2_HOOK_FASTCALL PipeSingleSplitWeld(uintptr_t pId, const br_vector4* pPlan
         SIZE_OFFSET_PIPING(tPipe_chunk_split_weld, split), pSplit);
 }
 
-// STUB: CARMA2_HW 0x004c8870
-// STUB: CARMA2_SW 0x004c4fa0
-// STUB: CARMA2_CHEAT 0x004ce390
-void C2_HOOK_FASTCALL PipeSingleShrapnelShower(uintptr_t pId, undefined4 pArg2, undefined4 pArg3, undefined4 pArg4, br_vector3* pArg5, br_vector3* pArg6, float pArg7, br_vector3* pArg8, br_vector3* pArg9, undefined4 pArg10, br_bounds3* pArg11, undefined4 pArg12, br_matrix34* pArg13, br_vector3* pArg14, void* pArg15) {
-    NOT_IMPLEMENTED();
+// FUNCTION: CARMA2_HW 0x004c8870
+// FUNCTION: CARMA2_SW 0x004c4fa0
+// FUNCTION: CARMA2_CHEAT 0x004ce390
+void C2_HOOK_FASTCALL PipeSingleShrapnelShower(uintptr_t pId, tU32 pArg2, int pArg3, tCar_crush_smashable_part* pArg4, const br_vector3* pArg5, const br_vector3* pArg6, float pArg7, const br_vector3* pArg8, const br_vector3* pArg9, tShrapnel_spec* pArg10, const br_bounds3* pArg11, br_actor* pArg12, const br_matrix34* pArg13, const br_vector3* pArg14, const br_vector3* pArg15) {
+    C2_HOOK_BUG_ON(sizeof(tPipe_chunk_shrapnel_shower) != 0xd0);
+
+    ARDoSingleVariedSession(ePipe_chunk_shrapnel_shower, pId, 14,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x40), pArg3,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x0), pArg4,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x4), pArg5,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x10), pArg6,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x9c), (int)pArg7,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x1c), pArg8,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x28), pArg9,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, time), pArg2,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, mat), pArg13,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x4c), pArg12,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, shrapnel), pArg10,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, bounds), pArg11,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x34), pArg14,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0xa0), pArg15);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8920
