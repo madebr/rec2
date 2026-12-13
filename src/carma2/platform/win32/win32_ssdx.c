@@ -269,9 +269,11 @@ int C2_HOOK_FASTCALL SSDXStart(void *p_hWnd, int p_windowed, int p_EnumerateDDX,
                 }
             }
         }
-    } else
-#endif
+    }
+    if (hRes == DD_OK && (p_flags & 0x2)) {
+#else
     if (p_flags & 0x2) {
+#endif
         dr_dprintf("SSDXStart(): Calling DirectSoundCreate()...");
 #ifdef DSOUND_ENABLED
         hRes = DirectSoundCreate(0, &gDirectSound, NULL);
