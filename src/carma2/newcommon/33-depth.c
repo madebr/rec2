@@ -438,11 +438,117 @@ void C2_HOOK_FASTCALL InitDepthEffects(void) {
 
 // DoHorizon
 
-// DoDepthCue
+#ifdef REC2_SW
+inline void C2_HOOK_FASTCALL DoDepthCue(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer) {
 
-// DoFog
+    DoDepthByShadeTable(
+        pRender_buffer,
+        pDepth_buffer,
+        gDepth_shade_table,
+        gDepth_shade_table_power,
+        gProgram_state.current_depth_effect.start,
+        gProgram_state.current_depth_effect.end);
+}
 
-// DepthEffect
+inline void C2_HOOK_FASTCALL DoFog(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer) {
+
+    DoDepthByShadeTable(
+        pRender_buffer,
+        pDepth_buffer,
+        gFog_shade_table,
+        gFog_shade_table_power,
+        gProgram_state.current_depth_effect.start,
+        gProgram_state.current_depth_effect.end);
+}
+
+// FUNCTION: CARMA2_SW 0x00445a30
+void C2_HOOK_FASTCALL DepthEffect(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world) {
+
+    if (gProgram_state.current_depth_effect.type == eDepth_effect_darkness) {
+        DoDepthCue(pRender_buffer, pDepth_buffer);
+    }
+    if (gProgram_state.current_depth_effect.sky_texture != NULL
+            && (gLast_camera_special_volume == NULL || gLast_camera_special_volume->sky_col < 0)
+            && gProgram_state.current_depth_effect.type == eDepth_effect_fog) {
+        DoFog(pRender_buffer, pDepth_buffer);
+    }
+    if (gProgram_state.current_depth_effect.type == eDepth_effect_colour) {
+        if (gProgram_state.current_depth_effect.colour.red
+                + gProgram_state.current_depth_effect.colour.green
+                + gProgram_state.current_depth_effect.colour.blue < 384) {
+            DoDepthCue(pRender_buffer, pDepth_buffer);
+        } else {
+            DoFog(pRender_buffer, pDepth_buffer);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_SW 0x00445b30
+void C2_HOOK_FASTCALL DoDepthByShadeTable(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_pixelmap* pShade_table, int pShade_table_power, int pStart, int pEnd) {
+    tU8* render_ptr;
+    tU8* shade_table_pixels;
+    tU16* depth_ptr;
+    tU16 depth_value;
+    tU16 too_near;
+    int depth_shift_amount;
+    int depth_start;
+    int y;
+    int x;
+    int depth_line_skip;
+    int render_line_skip;
+
+    depth_start = 0x10000 - (1 << pStart);
+    too_near = 0x10000 - depth_start;
+    shade_table_pixels = pShade_table->pixels;
+    depth_shift_amount = pShade_table_power + 8 - pStart - pEnd;
+    render_ptr = (tU8*)pRender_buffer->pixels + pRender_buffer->base_x + pRender_buffer->base_y * pRender_buffer->row_bytes;
+    depth_ptr = (tU16*)pDepth_buffer->pixels + pRender_buffer->base_x;
+    render_line_skip = pRender_buffer->row_bytes - pRender_buffer->width;
+    depth_line_skip = pDepth_buffer->row_bytes / 2 - pRender_buffer->width;
+
+    if (depth_shift_amount > 0) {
+        for (y = 0; y < pRender_buffer->height; y++) {
+            for (x = 0; x < pRender_buffer->width; x++, render_ptr++, depth_ptr++) {
+                if (*depth_ptr != 0xffff) {
+                    depth_value = *depth_ptr - depth_start;
+                    if (depth_value < too_near) {
+                        *render_ptr = shade_table_pixels[*render_ptr + ((depth_value << depth_shift_amount) & 0xff00)];
+                    }
+                }
+            }
+            render_ptr += render_line_skip;
+            depth_ptr += depth_line_skip;
+        }
+    } else if (depth_shift_amount < 0) {
+        depth_shift_amount = -depth_shift_amount;
+        for (y = 0; y < pRender_buffer->height; y++) {
+            for (x = 0; x < pRender_buffer->width; x++, render_ptr++, depth_ptr++) {
+                if (*depth_ptr != 0xffff) {
+                    depth_value = *depth_ptr - depth_start;
+                    if (depth_value < too_near) {
+                        *render_ptr = shade_table_pixels[*render_ptr + ((depth_value >> depth_shift_amount) & 0xff00)];
+                    }
+                }
+            }
+            render_ptr += render_line_skip;
+            depth_ptr += depth_line_skip;
+        }
+    } else {
+        for (y = 0; y < pRender_buffer->height; y++) {
+            for (x = 0; x < pRender_buffer->width; x++, render_ptr++, depth_ptr++) {
+                if (*depth_ptr != 0xffff) {
+                    depth_value = *depth_ptr - depth_start;
+                    if (depth_value < too_near) {
+                        *render_ptr = shade_table_pixels[(depth_value & 0xff00) + *render_ptr];
+                    }
+                }
+            }
+            render_ptr += render_line_skip;
+            depth_ptr += depth_line_skip;
+        }
+    }
+}
+#endif
 
 // FUNCTION: CARMA2_HW 0x00445ca0
 // FUNCTION: CARMA2_CHEAT 0x004461c0
