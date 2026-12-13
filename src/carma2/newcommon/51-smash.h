@@ -113,7 +113,7 @@ extern void C2_HOOK_FASTCALL MakeSmashSound(tConnotations* pConnotations, br_vec
 
 // MungeSmokeFire
 
-// Random34Matrix
+extern void C2_HOOK_FASTCALL Random34Matrix(br_matrix34* pMatrix);
 
 extern br_scalar C2_HOOK_FASTCALL SetInitPosition(br_actor* pActor, tSmashable_initial_position_spec* pInitial_position, br_actor* pSource_actor, br_vector3* pPosition, br_vector3* pAlternate_position, br_actor* pReference_actor, br_bounds3* pBounds, br_matrix34* pMatrix);
 
