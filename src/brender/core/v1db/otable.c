@@ -16,6 +16,14 @@
 
 #include "c2_stdlib.h"
 
+/* FIXME: BRender has these in its public order.h; softrend/zsrmacro.h has a copy */
+enum {
+    BR_SORT_AVERAGE = 0x0001,
+    BR_SORT_MIN = 0x0002,
+    BR_SORT_MAX = 0x0003,
+    BR_SORT_FIRST_VERTEX = 0x0004
+};
+
 // FUNCTION: CARMA2_HW 0x00526300
 // FUNCTION: CARMA2_SW 0x005219a0
 // FUNCTION: CARMA2_CHEAT 0x0052bef0
@@ -95,36 +103,10 @@ br_uint_16 C2_HOOK_CDECL BrZsPrimitiveBucketSelect(br_scalar* z, br_uint_16 type
 #endif
 
     switch (type) {
-    case BRT_POINT:
-        zprim = z[0];
-        break;
-    case BRT_LINE:
-        switch (sort_type) {
-        case 1:
-            zprim = (z[0] + z[1]) / 2.f;
-            break;
-        case 2:
-            zprim = z[0];
-            if (z[1] < zprim) {
-                zprim = z[1];
-            }
-            break;
-        case 3:
-            zprim = z[0];
-            if (zprim < z[1]) {
-                zprim = z[1];
-            }
-            break;
-        default:
-            abort();
-        }
     case BRT_TRIANGLE:
+        zprim = z[0];
         switch (sort_type) {
-        case 1:
-            zprim = (z[0] + z[1] + z[3]) * (1.f / 3.f);
-            break;
-        case 2:
-            zprim = z[0];
+        case BR_SORT_MIN:
             if (z[1] < zprim) {
                 zprim = z[1];
             }
@@ -132,32 +114,60 @@ br_uint_16 C2_HOOK_CDECL BrZsPrimitiveBucketSelect(br_scalar* z, br_uint_16 type
                 zprim = z[2];
             }
             break;
-        case 3:
-            zprim = z[0];
-            if (zprim < z[1]) {
+        case BR_SORT_MAX:
+            if (z[1] > zprim) {
                 zprim = z[1];
             }
-            if (zprim < z[2]) {
+            if (z[2] > zprim) {
                 zprim = z[2];
             }
             break;
-        default:
-            abort();
+        case BR_SORT_AVERAGE:
+            zprim = zprim + (z[2] + z[1]);
+            zprim = zprim * BR_SCALAR(1.0 / 3.0);
+            break;
+        case BR_SORT_FIRST_VERTEX:
+            break;
         }
-    default:
-        abort();
+        break;
+    case BRT_LINE:
+        zprim = z[0];
+        switch (sort_type) {
+        case BR_SORT_MIN:
+            if (z[1] < zprim) {
+                zprim = z[1];
+            }
+            break;
+        case BR_SORT_MAX:
+            if (z[1] > zprim) {
+                zprim = z[1];
+            }
+            break;
+        case BR_SORT_AVERAGE:
+            zprim = zprim + z[1];
+            zprim = zprim * BR_SCALAR(1.0 / 2.0);
+            break;
+        case BR_SORT_FIRST_VERTEX:
+            break;
+        }
+        break;
+    case BRT_POINT:
+        zprim = z[0];
+        break;
     }
+
     range = max_z - min_z;
-    if (range < 0.001f) {
-        scale = 1000.f;
+    if (range > BR_SCALAR(0.001)) {
+        scale = (br_scalar)size / range;
     } else {
-        scale = size / range;
+        scale = BR_SCALAR(1.0 / 0.001);
     }
-    zprim -= min_z;
-    if (zprim < 0.f) {
-        zprim = 0.f;
+
+    zprim = zprim - min_z;
+    if (zprim < BR_SCALAR(0.0)) {
+        zprim = BR_SCALAR(0.0);
     }
-    bucket = (br_uint_16)(scale * zprim);
+    bucket = (br_uint_16)(int)(scale * zprim);
     if (bucket >= size) {
         bucket = size - 1;
     }
