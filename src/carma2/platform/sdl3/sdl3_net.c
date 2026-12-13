@@ -233,6 +233,11 @@ tU32 PDNetExtractPlayerID(void) {
     return AddressID(gPtr_local_address);
 }
 
+int PDNetInitClient(void) {
+    dr_dprintf("PDNetInitClient()");
+    return 0;
+}
+
 void PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address) {
     dr_dprintf("PDNetSetPlayerSystemInfo()");
     SDL_memcpy(pPlayer->pd_net_info.addr, pSender_address, PD_NET_ADDRESS_SIZE);

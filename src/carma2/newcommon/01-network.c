@@ -733,6 +733,14 @@ tNet_game_details* C2_HOOK_FASTCALL NetHostGame(tNet_game_type pGame_type, tNet_
     NOT_IMPLEMENTED();
 }
 
+// FUNCTION: CARMA2_HW 0x0049e960
+// FUNCTION: CARMA2_SW 0x0049aae0
+// FUNCTION: CARMA2_CHEAT 0x0049eea0
+int C2_HOOK_FASTCALL NetInitClient(tNet_game_details* pDetails) {
+
+    return PDNetInitClient();
+}
+
 int C2_HOOK_FASTCALL NetJoinGameLowLevel(tNet_game_details* pGame_details, const char* pName) {
 
     return PDNetJoinGame(pGame_details, pName);
@@ -807,6 +815,9 @@ tU32 C2_HOOK_FASTCALL NetExtractGameID(tNet_game_details* pDetails) {
     return PDNetExtractGameID(pDetails);
 }
 
+// FUNCTION: CARMA2_HW 0x0049ee40
+// FUNCTION: CARMA2_SW 0x0049afc0
+// FUNCTION: CARMA2_CHEAT 0x0049f3e0
 inline tPlayer_ID C2_HOOK_FASTCALL NetExtractPlayerID(tNet_game_details* pDetails) {
 
     return PDNetExtractPlayerID();
