@@ -19,6 +19,7 @@
 
 // FUNCTION: CARMA2_HW 0x00535cd0
 // FUNCTION: CARMA2_SW 0x00531370
+// FUNCTION: CARMA2_CHEAT 0x0053b8c0
 void C2_HOOK_CDECL BrMatrix4Copy(br_matrix4* A, const br_matrix4* B) {
 
     A(0, 0) = B(0, 0);
@@ -64,6 +65,7 @@ void C2_HOOK_CDECL BrMatrix4Mul(br_matrix4* A, const br_matrix4* B, const br_mat
 
 // FUNCTION: CARMA2_HW 0x00535ff0
 // FUNCTION: CARMA2_SW 0x00531690
+// FUNCTION: CARMA2_CHEAT 0x0053bbe0
 void C2_HOOK_CDECL BrMatrix4Identity(br_matrix4* mat) {
 
     M(0, 0) = BR_SCALAR(1.f);
@@ -279,6 +281,7 @@ void C2_HOOK_CDECL BrMatrix4Perspective(br_matrix4* mat, br_angle field_of_view,
 
 // FUNCTION: CARMA2_HW 0x005368e0
 // FUNCTION: CARMA2_SW 0x00531f80
+// FUNCTION: CARMA2_CHEAT 0x0053c4d0
 void C2_HOOK_CDECL BrMatrix4Apply(br_vector4* A, const br_vector4* B, const br_matrix4* C) {
 
     A->v[0] = BR_MAC4(B->v[0], C(0, 0), B->v[1], C(1, 0), B->v[2], C(2, 0), B->v[3], C(3, 0));
@@ -300,6 +303,7 @@ void C2_HOOK_CDECL BrMatrix4ApplyP(br_vector4* A, const br_vector3* B, const br_
 
 // FUNCTION: CARMA2_HW 0x00536a30
 // FUNCTION: CARMA2_SW 0x005320d0
+// FUNCTION: CARMA2_CHEAT 0x0053c620
 void C2_HOOK_CDECL BrMatrix4ApplyV(br_vector4* A, const br_vector3* B, const br_matrix4* C) {
 
     A->v[0] = BR_MAC3(B->v[0], C(0, 0), B->v[1], C(1, 0), B->v[2], C(2, 0));
@@ -321,6 +325,7 @@ void C2_HOOK_CDECL BrMatrix4TApply(br_vector4* A, const br_vector4* B, const br_
 
 // FUNCTION: CARMA2_HW 0x00536b70
 // FUNCTION: CARMA2_SW 0x00532210
+// FUNCTION: CARMA2_CHEAT 0x0053c760
 void C2_HOOK_CDECL BrMatrix4TApplyP(br_vector4* A, const br_vector3* B, const br_matrix4* C) {
 
     A->v[0] = BR_MAC3(B->v[0], C(0, 0), B->v[1], C(0, 1), B->v[2], C(0, 2)) + C(0, 3);
@@ -331,6 +336,7 @@ void C2_HOOK_CDECL BrMatrix4TApplyP(br_vector4* A, const br_vector3* B, const br
 
 // FUNCTION: CARMA2_HW 0x00536c10
 // FUNCTION: CARMA2_SW 0x005322b0
+// FUNCTION: CARMA2_CHEAT 0x0053c800
 void C2_HOOK_CDECL BrMatrix4TApplyV(br_vector4* A, const br_vector3* B, const br_matrix4* C) {
 
     A->v[0] = BR_MAC3(B->v[0], C(0, 0), B->v[1], C(0, 1), B->v[2], C(0, 2));
@@ -398,6 +404,7 @@ void C2_HOOK_CDECL BrMatrix4Pre34(br_matrix4* A, const br_matrix34* B) {
 
 // FUNCTION: CARMA2_HW 0x00536f60
 // FUNCTION: CARMA2_SW 0x00532600
+// FUNCTION: CARMA2_CHEAT 0x0053cb50
 void C2_HOOK_CDECL BrMatrix4ShearZ(br_matrix4* mat, br_scalar sx, br_scalar sy) {
 
     M(0, 0) = BR_SCALAR(1.f);
