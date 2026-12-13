@@ -4837,6 +4837,12 @@ typedef struct {
 } tCar_crush;
 
 typedef struct {
+    tCar_spec* car;
+    tCar_crush* crush;
+    float scale;
+} tCrush_context;
+
+typedef struct {
     tU8 count;
     undefined field_0x1;
     tCompressed_vector3 vectors[4];
