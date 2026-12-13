@@ -396,7 +396,7 @@ void C2_HOOK_FASTCALL HaltNetServiceReentrancy(void) {
 // FUNCTION: CARMA2_HW 0x0049d430
 // FUNCTION: CARMA2_SW 0x004995b0
 // FUNCTION: CARMA2_CHEAT 0x0049d7e0
-void C2_HOOK_FASTCALL NetSendHeadupToAllPlayers(char* pMessage) {
+void C2_HOOK_FASTCALL NetSendHeadupToAllPlayers(const char* pMessage) {
     tNet_message_chunk* the_contents;
 
     if (gNet_mode != eNet_mode_none) {
