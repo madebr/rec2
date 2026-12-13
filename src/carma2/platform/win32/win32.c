@@ -1745,6 +1745,8 @@ void C2_HOOK_FASTCALL PDScreenBufferSwap(int pRendering_area_only) {
 #endif
 #ifdef REC2_SW
     if (gINT_006a6c10 && gWindowActiveState != 0) {
+        HRESULT hRes;
+
         if (gINT_006a6c3c) {
             gBack_screen->pixels = gOffscreen_pixels;
             DRPixelmapDoubledCopy(gBack_screen, gOffscreen_map, 320, 200, 0, 40);
@@ -1752,8 +1754,11 @@ void C2_HOOK_FASTCALL PDScreenBufferSwap(int pRendering_area_only) {
         }
         SSDXUnlockAttachedSurface();
         dr_dprintf("Flipping...");
-        if (SSDXBlitOrFlip()) {
-            PDFatalError("Problem while flipping...");
+        hRes = SSDXBlitOrFlip();
+        if (hRes != DD_OK) {
+            dr_dprintf("Problem while flipping...");
+            SSDXLogDirectDrawError(hRes);
+            PDShutdownSystem();
         }
         dr_dprintf("Flipped OK.");
         FUN_005171c0();
