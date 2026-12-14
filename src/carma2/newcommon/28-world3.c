@@ -8,24 +8,78 @@
 
 #include "28-world3.h"
 
+#include "00-car.h"
+#include "05-drmem.h"
 #include "08-loading1.h"
 #include "09-funks.h"
+#include "10-loading2.h"
+#include "11-world1.h"
 #include "17-world2.h"
 #include "30-opponent.h"
 #include "32-spark.h"
+#include "33-depth.h"
 #include "37-brucetrk.h"
 #include "38-flicplay.h"
 #include "41-utility.h"
+#include "46-win95sys.h"
 #include "51-smash.h"
 #include "52-errors.h"
+#include "55-volume.h"
+#include "56-aiworld.h"
+#include "61-pedestrn-phys.h"
 #include "63-loading3.h"
+#include "67-lighting.h"
 #include "69-sound.h"
 #include "70-packfile.h"
 #include "globvars.h"
 #include "globvrpb.h"
+#include "platform.h"
 #include "rec2_macros.h"
 
+#include <ctype.h>
+#include <stdio.h>
 #include <string.h>
+
+// GLOBAL: CARMA2_HW 0x00660e90
+// GLOBAL: CARMA2_SW 0x0065b808
+// GLOBAL: CARMA2_CHEAT 0x006686d8
+const char* gDepth_effect_names[3] = {
+    "dark",
+    "fog",
+    "colour",
+};
+
+// GLOBAL: CARMA2_HW 0x006aaf48
+// GLOBAL: CARMA2_SW 0x006a4998
+// GLOBAL: CARMA2_CHEAT 0x006b25dc
+tU32 gTrack_flic_buffer_size;
+
+// GLOBAL: CARMA2_HW 0x0079ec2e
+// GLOBAL: CARMA2_SW 0x0079518e
+// GLOBAL: CARMA2_CHEAT 0x007a62ce
+br_angle gSky_image_width;
+
+// GLOBAL: CARMA2_HW 0x0079ec2c
+// GLOBAL: CARMA2_SW 0x0079518c
+// GLOBAL: CARMA2_CHEAT 0x007a62cc
+br_angle gSky_image_height;
+
+// GLOBAL: CARMA2_HW 0x0079ec30
+// GLOBAL: CARMA2_SW 0x00795190
+// GLOBAL: CARMA2_CHEAT 0x007a62d0
+br_angle gSky_image_underground;
+
+// GLOBAL: CARMA2_HW 0x0074caa8
+// GLOBAL: CARMA2_CHEAT 0x00754148
+int gTrack_depth_colour_red;
+
+// GLOBAL: CARMA2_HW 0x0074cf2c
+// GLOBAL: CARMA2_CHEAT 0x007545cc
+int gTrack_depth_colour_green;
+
+// GLOBAL: CARMA2_HW 0x0074cad0
+// GLOBAL: CARMA2_CHEAT 0x00754170
+int gTrack_depth_colour_blue;
 
 // GLOBAL: CARMA2_HW 0x006b75c0
 // GLOBAL: CARMA2_SW 0x006ae2a0
@@ -100,29 +154,817 @@ void C2_HOOK_FASTCALL InitTreeSurgery(void) {
     }
 }
 
-// ModelIsATree
+inline int C2_HOOK_FASTCALL ModelIsATree(br_model* pModel, char* pName_replacement) {
+    int i;
 
-// PerformTreeSurgery
+    for (i = 0; i < gTree_surgery_pass1_count; i++) {
+        if (strstr(pModel->identifier, gTree_surgery_pass1[i].name) == pModel->identifier) {
+            break;
+        }
+    }
+    if (i == gTree_surgery_pass1_count) {
+        return 0;
+    }
+    for (i = 0; i < gTree_surgery_pass2_count; i++) {
+        if (strcmp(pModel->identifier, gTree_surgery_pass2[i].original) == 0) {
+            strcpy(pName_replacement, gTree_surgery_pass2[i].replacement);
+            return 1;
+        }
+    }
+    return 0;
+}
 
-// PossibleTreeSurgery
+inline void C2_HOOK_FASTCALL PerformTreeSurgery(tBrender_storage* pStorage, br_model* pModel, const char* pName_replacement) {
+    br_model* replacement;
 
-// AddExceptionToList
+    replacement = LoadModel(pName_replacement);
+    if (replacement == NULL) {
+        return;
+    }
+    BrResFree(pModel->faces);
+    BrResFree(pModel->vertices);
+    pModel->faces = BrResAllocate(pModel, BrResSize(replacement->faces), BrResClass(replacement->faces));
+    memcpy(pModel->faces, replacement->faces, BrResSize(replacement->faces));
+    pModel->nfaces = replacement->nfaces;
+    pModel->vertices = BrResAllocate(pModel, BrResSize(replacement->vertices), BrResClass(replacement->vertices));
+    memcpy(pModel->vertices, replacement->vertices, BrResSize(replacement->vertices));
+    pModel->nvertices = replacement->nvertices;
+    BrModelUpdate(pModel, BR_MODU_ALL);
+}
 
-// LoadExceptionsFile
+inline void C2_HOOK_FASTCALL PossibleTreeSurgery(br_model* pModel) {
+    char name_replacement[36];
 
-// LoadExceptionsFileForTrack
+    if (pModel == NULL || pModel->identifier == NULL) {
+        return;
+    }
+    if (ModelIsATree(pModel, name_replacement)) {
+        PerformTreeSurgery(&gTrack_storage_space, pModel, name_replacement);
+    }
+}
 
-// FreeExceptions
+inline void C2_HOOK_FASTCALL AddExceptionToList(tMaterial_exception** pList, tMaterial_exception* pItem) {
 
-// GetFaceFlag
+    pItem->next = *pList;
+    *pList = pItem;
+}
 
-// MungeTrackModel
+inline void C2_HOOK_FASTCALL LoadExceptionsFile(const char* pPath) {
+    FILE* f;
+    char* str;
+    char s[256];
+    int count;
+    int version;
+    char delimiters[4] = "\t ,";
+    tMaterial_exception* matexc;
 
-// STUB: CARMA2_HW 0x00504bf0
-// STUB: CARMA2_SW 0x005003b0
-// STUB: CARMA2_CHEAT 0x0050a7d0
+    f = DRfopen(pPath, "rt");
+    if (f == NULL) {
+        return;
+    }
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, delimiters);
+    if (DRStricmp(str, "VERSION") != 0) {
+        FatalError(kFatalError_FileMustStartWith_SS, pPath, "VERSION");
+    }
+    str = strtok(NULL, delimiters);
+    count = sscanf(str, "%d", &version);
+    if (count == 0 || version != 1) {
+        FatalError(kFatalError_CantCopeWithVersionFor_SS, str, pPath);
+    }
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, delimiters);
+    while (DRStricmp(str, "end") != 0) {
+        C2_HOOK_BUG_ON(sizeof(tMaterial_exception) != 12);
+        matexc = BrMemAllocate(sizeof(tMaterial_exception), kMem_exception);
+        matexc->texture_name = BrMemAllocate(strlen(str) + 1, kMem_misc_string);
+        strcpy(matexc->texture_name, str);
+        matexc->flags = 0;
+        str = strtok(NULL, delimiters);
+        while (str != NULL && isalnum(str[0])) {
+            if (DRStricmp(str, "nobilinear") == 0) {
+                matexc->flags |= eMaterial_exception_nobilinear;
+            } else if (DRStricmp(str, "wrap") == 0) {
+                matexc->flags |= eMaterial_exception_wrap;
+            } else {
+                FatalError(kFatalError_Mysterious_SS, str, pPath);
+            }
+            str = strtok(NULL, delimiters);
+        }
+        AddExceptionToList(&gMaterial_exceptions, matexc);
+        GetALineAndDontArgue(f, s);
+        str = strtok(s, delimiters);
+    }
+    PFfclose(f);
+}
+
+inline void C2_HOOK_FASTCALL LoadExceptionsFileForTrack(const char* pTrack_name) {
+    tPath_name path;
+
+    sprintf(path, "%s%s%s%s",
+               pTrack_name, gDir_separator,
+               gRenderer_fixup_basename, gRenderer_fixup_extension);
+    LoadExceptionsFile(path);
+}
+
+inline void C2_HOOK_FASTCALL FreeExceptions(void) {
+    tMaterial_exception* material_exception;
+
+    for (material_exception = gMaterial_exceptions; material_exception != NULL; ) {
+        tMaterial_exception* next_material_exception = material_exception->next;
+        BrMemFree(material_exception->texture_name);
+        BrMemFree(material_exception);
+        material_exception = next_material_exception;
+    }
+    gMaterial_exceptions = NULL;
+}
+
+inline int C2_HOOK_FASTCALL GetFaceFlag(int pIndex) {
+
+    switch (pIndex) {
+    case 0:
+        return 0x1;
+    case 1:
+        return 0x2;
+    case 2:
+        return 0x4;
+    default:
+        return 0;
+    }
+}
+
+inline void C2_HOOK_FASTCALL MungeTrackModel(br_model* pModel) {
+    int* vertex_index_buffer;
+    int (* face_index_buffer)[3];
+    int i;
+
+    vertex_index_buffer = BrMemAllocate((pModel->nvertices + 1) * sizeof(int), BR_MEMORY_APPLICATION);
+    face_index_buffer = BrMemAllocate(pModel->nfaces * 3 * sizeof(int), BR_MEMORY_APPLICATION);
+
+    for (i = 1; i <= pModel->nvertices; i++) {
+        if (vertex_index_buffer[i] == 0) {
+            int j;
+
+            vertex_index_buffer[i] = i;
+            for (j = i + 1; j <= pModel->nvertices; j++) {
+                br_vector3 d;
+
+                BrVector3Sub(&d, &pModel->vertices[i - 1].p, &pModel->vertices[j - 1].p);
+                if (BrVector3LengthSquared(&d) < 1e-8f) {
+                    vertex_index_buffer[j] = i;
+                }
+            }
+        }
+    }
+    for (i = 0; i < pModel->nfaces; i++) {
+        int j;
+
+        for (j = 0; j < 3; j++) {
+            face_index_buffer[i][j] = vertex_index_buffer[1 + pModel->faces[i].vertices[j]];
+        }
+    }
+    if (pModel->nfaces > 1) {
+        for (i = 0; i < pModel->nfaces - 1; i++) {
+            int j;
+
+            for (j = i + 1; j < pModel->nfaces; j++) {
+                int l;
+
+                for (l = 0; l < 3; l++) {
+                    int m;
+                    int s1a = face_index_buffer[i][l];
+                    int s1b = face_index_buffer[i][(l + 1) % 3];
+
+                    for (m = 0; m < 3; m++) {
+                        int s2a = face_index_buffer[j][m];
+                        int s2b = face_index_buffer[j][(m + 1) % 3];
+
+                        if ((s1a == s2a && s1b == s2b) || (s1a == s2b && s1b == s2a)) {
+                            br_vector3 d21, o31b, o31a, c2;
+                            float d;
+                            int s1c, s2c;
+
+                            pModel->faces[j].flags |= GetFaceFlag(m);
+                            BrVector3Sub(&d21, &pModel->vertices[s2b - 1].p, &pModel->vertices[s2a - 1].p);
+                            s1c = face_index_buffer[i][(l + 2) % 3];
+                            s2c = face_index_buffer[j][(m + 2) % 3];
+                            BrVector3Sub(&o31b, &pModel->vertices[s2c - 1].p, &pModel->vertices[s2a - 1].p);
+                            BrVector3Sub(&o31a, &pModel->vertices[s1c - 1].p, &pModel->vertices[s2c - 1].p);
+                            BrVector3Cross(&c2, &o31b, &d21);
+                            d = BrVector3Dot(&o31a, &c2);
+                            if (d < 0.0001 && (((pModel->faces[i].material == NULL ||
+                                                 !(pModel->faces[i].material->flags & BR_MATF_TWO_SIDED)) &&
+                                                (pModel->faces[j].material == NULL ||
+                                                 !(pModel->faces[j].material->flags & BR_MATF_TWO_SIDED))) ||
+                                               d >= -0.0001)) {
+                                pModel->faces[i].flags |= GetFaceFlag(l);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    BrMemFree(vertex_index_buffer);
+    BrMemFree(face_index_buffer);
+    pModel->flags |= BR_MODF_UPDATEABLE;
+    BrModelUpdate(pModel, BR_MODU_FACES);
+}
+
+// FUNCTION: CARMA2_HW 0x00504bf0
+// FUNCTION: CARMA2_SW 0x005003b0
+// FUNCTION: CARMA2_CHEAT 0x0050a7d0
 void C2_HOOK_FASTCALL LoadTrack(const char* pFile_name, tTrack_spec* pTrack_spec, tRace_info* pRace_info) {
-    NOT_IMPLEMENTED();
+    int i;
+    int j;
+    char short_track_name[32];
+    char local_directory[256];
+    char local_name[256];
+    char local_race_path[256];
+    char race_lighting_path[256];
+    char race_desc_path[256];
+    char actor_path[256];
+    char s[256];
+    FILE* f;
+    char *str;
+    tTWTVFS twt, twt2;
+    br_pixelmap* sky;
+    tU16 sky_pixels_high;
+    int killed_sky;
+    int count_material_modifiers;
+    int count_noncar_objects;
+    float temp_float;
+    int sl;
+
+    PrintMemoryDump(0, "AT THE START OF LOAD TRACK");
+    strcpy(gCurrent_load_directory, "RACES");
+    strcpy(gCurrent_load_name, pFile_name);
+    gCurrent_load_name[strlen(gCurrent_load_name) - 4] = '\0';
+
+    strcpy(local_directory, gCurrent_load_directory);
+    strcpy(local_name, gCurrent_load_name);
+
+    PathCat(gRace_path, gApplication_path, local_directory);
+    strcpy(local_race_path, gRace_path);
+
+    LoadExceptionsFileForTrack(local_race_path);
+
+    PathCat(gRace_path, gRace_path, local_name);
+    twt = OpenPackFileAndSetTiffLoading(gRace_path);
+    PathCat(race_lighting_path, gRace_path, "LIGHTING.TXT");
+    PathCat(race_desc_path, gRace_path, pFile_name);
+    f = DRfopen(race_desc_path, "rt");
+    if (f == NULL) {
+        FatalError(kFatalError_CannotOpenRacesFile);
+    }
+
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    if (strcmp(str, "VERSION") == 0) {
+        str = strtok(NULL, "\t ,/");
+        sscanf(str, "%d", &gTrack_version);
+        if (gTrack_version == 8) {
+            gTrack_version = 0;
+        }
+    } else {
+        gTrack_version = 0;
+    }
+
+    if (gTrack_version > 0) {
+        ReadGlobalLightingInfo(f);
+    }
+
+    /* Position of centre of start of grid */
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    sscanf(str, "%f", &temp_float);
+    pRace_info->initial_position.v[0] = temp_float;
+    str = strtok(NULL, "\t ,/");
+    sscanf(str, "%f", &temp_float);
+    pRace_info->initial_position.v[1] = temp_float;
+    str = strtok(NULL, "\t ,/");
+    sscanf(str, "%f", &temp_float);
+    pRace_info->initial_position.v[2] = temp_float;
+    PossibleService();
+
+    /* Direction that grid faces in */
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    sscanf(str, "%f", &temp_float);
+    pRace_info->initial_yaw = temp_float;
+    PossibleService();
+
+    /* Laps, checkpoints etc */
+
+    /* # checkpoints */
+    pRace_info->check_point_count = GetAnInt(f);
+    for (i = 0; i < pRace_info->check_point_count; i++) {
+        /* Checkpoint #x */
+        PossibleService();
+
+        /* Timer increment for each skill level (ped mode) */
+        GetThreeInts(f,
+            &pRace_info->checkpoints[i].timer_increments[0],
+            &pRace_info->checkpoints[i].timer_increments[1],
+            &pRace_info->checkpoints[i].timer_increments[2]);
+        C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tRace_info, checkpoints, 0x21c);
+
+        /* # quads for this checkpoint */
+        pRace_info->checkpoints[i].count_quads = GetAnInt(f);
+
+        BrVector3Set(&pRace_info->checkpoints[i].pos, 0.0f, 0.0f, 0.0f);
+
+        for (j = 0; j < pRace_info->checkpoints[i].count_quads; j++) {
+            br_vector3 tmp1, tmp2;
+            int k;
+
+            for (k = 0; k < 4; k++) {
+                /* Point #[0-3] */
+                GetThreeScalars(f,
+                    &pRace_info->checkpoints[i].quads[j].points[k].v[0],
+                    &pRace_info->checkpoints[i].quads[j].points[k].v[1],
+                    &pRace_info->checkpoints[i].quads[j].points[k].v[2]);
+                BrVector3Accumulate(&pRace_info->checkpoints[i].pos, &pRace_info->checkpoints[i].quads[j].points[k]);
+            }
+            BrVector3Sub(&tmp1,
+                &pRace_info->checkpoints[i].quads[j].points[2],
+                &pRace_info->checkpoints[i].quads[j].points[0]);
+            BrVector3Sub(&tmp2,
+                &pRace_info->checkpoints[i].quads[j].points[1],
+                &pRace_info->checkpoints[i].quads[j].points[0]);
+            BrVector3Cross(&pRace_info->checkpoints[i].normals[j], &tmp2, &tmp1);
+        }
+        BrVector3InvScale(&pRace_info->checkpoints[i].pos,
+            &pRace_info->checkpoints[i].pos,
+            (float)(4 * pRace_info->checkpoints[i].count_quads));
+    }
+
+    PossibleService();
+    strcpy(short_track_name, pFile_name);
+    short_track_name[4] = '\0';
+    PathCat(race_desc_path, gApplication_path, "RACES");
+    PathCat(race_desc_path, race_desc_path, short_track_name);
+    twt2 = OpenPackFile(race_desc_path);
+    LoadAllImagesInDirectory(&gTrack_storage_space, race_desc_path);
+    ClosePackFile(twt2);
+
+    PossibleService();
+    LoadAllImagesInDirectory(&gTrack_storage_space, gRace_path);
+
+    PossibleService();
+    LoadAllShadeTablesInDirectory(&gTrack_storage_space, gRace_path);
+
+    PossibleService();
+    LoadTrackMaterials(&gTrack_storage_space, gRace_path);
+
+    PossibleService();
+    LoadTrackModels(&gTrack_storage_space, gRace_path);
+
+    for (i = 0; i < gTrack_storage_space.models_count; i++) {
+
+        PossibleService();
+        MungeTrackModel(gTrack_storage_space.models[i]);
+    }
+    PrintMemoryDump(0, "JUST LOADED IN TEXTURES/MATS/MODELS FOR TRACK");
+
+    PathCat(actor_path, gRace_path, local_name);
+    strcat(actor_path, ".ACT");
+    pTrack_spec->the_actor = BrActorLoad(actor_path);
+    PrintMemoryDump(0, "AFTER LOADING TRACK ACTORS");
+    PossibleService();
+
+    /* Smashable environment specs */
+    ReadSmashableEnvironment(f, gRace_path);
+    PrintMemoryDump(0, "AFTER LOADING SMASHABLE ENVIRONMENT");
+
+    /* Ped specs */
+    ReadPedSpecs(f);
+    PossibleService();
+
+    PackFileRevertTiffLoading();
+    ExtractColumns(pTrack_spec);
+    PackFileRerevertTiffLoading();
+
+    FinishUpLoadingPeds();
+    PrintMemoryDump(0, "JUST EXTRACTED COLUMNS AND LOADED IN PEDS");
+
+    gTrack_actor = pTrack_spec->the_actor;
+    if (!gRendering_accessories && gNet_mode == eNet_mode_none) {
+        int rstyle;
+
+        rstyle = BR_RSTYLE_NONE;
+        PossibleService();
+        DRActorEnumRecurse(gTrack_actor, SetAccessoryRenderingCB, &rstyle);
+    }
+    BrActorAdd(gUniverse_actor, pTrack_spec->the_actor);
+
+    /* Additional actor */
+    GetALineAndDontArgue(f, s);
+    str = strtok(strtok(s, "\t ,/"), ".");
+    strcat(str, ".DAT");
+    PathCat(gAdditional_model_path, gApplication_path, "MODELS");
+    PathCat(gAdditional_model_path, gAdditional_model_path, str);
+    PossibleService();
+    gNumber_of_additional_models = BrModelLoadMany(gAdditional_model_path, gAdditional_models, REC2_ASIZE(gAdditional_models));
+    for (i = 0; i < gNumber_of_additional_models; i++) {
+        gAdditional_models[i]->flags = BR_MODF_UPDATEABLE;
+    }
+    BrModelAddMany(gAdditional_models, gNumber_of_additional_models);
+    PossibleService();
+
+    str = strtok(strtok(s, "\t ,/"), ".");
+    strcat(str, ".ACT");
+    PathCat(gAdditional_actor_path, gApplication_path, "ACTORS");
+    PathCat(gAdditional_actor_path, gAdditional_actor_path, str);
+    gAdditional_actors = BrActorLoad(gAdditional_actor_path);
+    if (gAdditional_actors == NULL) {
+        gAdditional_actors = BrActorAllocate(BR_ACTOR_NONE, NULL);
+    }
+    BrActorAdd(gUniverse_actor, gAdditional_actors);
+    gLast_actor = NULL;
+
+    /* Name of sky texture pixelmap (or "none") */
+    GetAString(f, s);
+    if (!gAusterity_mode && strcmp(&s[strlen(s) - 4], ".FLI") == 0) {
+        void* flic_pixels;
+
+        gTrack_flic_buffer = NULL;
+        if (!LoadFlicData(s, &gTrack_flic_buffer, &gTrack_flic_buffer_size)) {
+            FatalError(kFatalError_CantFindFile_S, s);
+        }
+        StartFlic(s, -1, &gTrack_flic_descriptor, gTrack_flic_buffer_size, (tS8*)gTrack_flic_buffer, NULL, 0, 0, 0);
+        flic_pixels = BrMemAllocate(((gTrack_flic_descriptor.width + 3) & ~3) * gTrack_flic_descriptor.height, kMem_video_pixels);
+        sky = DRPixelmapAllocate(gScreen->type, gTrack_flic_descriptor.width, gTrack_flic_descriptor.height, flic_pixels, 0);
+        BrMapAdd(sky);
+        AssertFlicPixelmap(&gTrack_flic_descriptor, sky);
+    } else {
+        gTrack_flic_buffer = NULL;
+        sky = BrMapFind(s);
+    }
+    killed_sky = 0;
+    if (gAusterity_mode && sky != NULL) {
+        for (i = 0; i < gTrack_storage_space.pixelmaps_count; i++) {
+            if (gTrack_storage_space.pixelmaps[i] == sky) {
+                BrMapRemove(gTrack_storage_space.pixelmaps[i]);
+                BrPixelmapFree(gTrack_storage_space.pixelmaps[i]);
+                gTrack_storage_space.pixelmaps[i] = gTrack_storage_space.pixelmaps[gTrack_storage_space.pixelmaps_count - 1];
+                gTrack_storage_space.pixelmaps_count--;
+                break;
+            }
+        }
+        sky = NULL;
+        killed_sky = 1;
+    }
+    gProgram_state.default_depth_effect.sky_texture = sky;
+    if (sky != NULL) {
+        sky_pixels_high = gProgram_state.default_depth_effect.sky_texture->height;
+    } else {
+        sky_pixels_high = 100;
+    }
+    PossibleService();
+
+    /* Horizontal repetitions of sky texture */
+    gSky_image_width = BrDegreeToAngle(360.0 / GetAnInt(f));
+
+    /* Vertical size of sky texture (degrees) */
+    gSky_image_height = BrDegreeToAngle(GetAFloat(f));
+
+    /* Position of horizon (pixels below top) */
+    gSky_image_underground = gSky_image_height * (sky_pixels_high - GetAnInt(f)) / sky_pixels_high;
+
+    MungeForwardSky();
+    MungeRearviewSky();
+    PossibleService();
+
+    /* Depth cue mode ("none", "dark" or "fog") */
+    gProgram_state.default_depth_effect.type = GetALineAndInterpretCommand(f, gDepth_effect_names, REC2_ASIZE(gDepth_effect_names));
+
+    /* Degree of fog/darkness */
+    GetPairOfInts(f,
+        &gProgram_state.default_depth_effect.start,
+        &gProgram_state.default_depth_effect.end);
+
+    /* Depth cue colour (red, green, blue ) */
+    GetThreeInts(f,
+        &gProgram_state.default_depth_effect.colour.red,
+        &gProgram_state.default_depth_effect.colour.green,
+        &gProgram_state.default_depth_effect.colour.blue);
+#ifdef REC2_SW
+    if (killed_sky && gProgram_state.default_depth_effect.type != eDepth_effect_fog) {
+        gProgram_state.default_depth_effect.type = eDepth_effect_fog;
+        gProgram_state.default_depth_effect.start = 7;
+        gProgram_state.default_depth_effect.end = 0;
+        gProgram_state.default_depth_effect.colour.red = 0xf8;
+        gProgram_state.default_depth_effect.colour.green = 0xf8;
+        gProgram_state.default_depth_effect.colour.blue = 0xf8;
+    }
+    InstantDepthChange(gProgram_state.default_depth_effect.type, gProgram_state.default_depth_effect.sky_texture,
+        gProgram_state.default_depth_effect.start, gProgram_state.default_depth_effect.end,
+        gProgram_state.default_depth_effect.colour.red, gProgram_state.default_depth_effect.colour.green,
+        gProgram_state.default_depth_effect.colour.blue, 1);
+    gSwap_sky_texture = NULL;
+    if (!GetSkyTextureOn()) {
+        ToggleSkyQuietly();
+    }
+    gSwap_depth_effect_type = eDepth_effect_none;
+    if (!GetDepthCueingOn()) {
+        ToggleDepthCueingQuietly();
+    }
+#else
+    gTrack_depth_colour_red = gProgram_state.default_depth_effect.colour.red;
+    gTrack_depth_colour_green = gProgram_state.default_depth_effect.colour.green;
+    gTrack_depth_colour_blue = gProgram_state.default_depth_effect.colour.blue;
+    ChangeDepthEffect();
+    if (killed_sky && gProgram_state.default_depth_effect.type != eDepth_effect_fog) {
+        gProgram_state.default_depth_effect.type = eDepth_effect_fog;
+        gProgram_state.default_depth_effect.start = 7;
+        gProgram_state.default_depth_effect.end = 0;
+        gProgram_state.default_depth_effect.colour.red = 0xf8;
+        gProgram_state.default_depth_effect.colour.green = 0xf8;
+        gProgram_state.default_depth_effect.colour.blue = 0xf8;
+    }
+#endif
+    PossibleService();
+    ReadSpecialVolumes(f);
+    ReadSoundGenerators(pTrack_spec, f);
+
+    /* REFLECTIVE WINDSCREEN SPECIFICATIONS */
+
+    /* Material to use for default screens */
+    GetAString(f, s);
+    gProgram_state.standard_screen = BrMapFind(s);
+
+    /* Material to use for default screens during darkness */
+    GetAString(f, s);
+    gProgram_state.standard_screen_dark = BrMapFind(s);
+
+    /* Material to use for default screens during fog */
+    GetAString(f, s);
+    gProgram_state.standard_screen_fog = BrMapFind(s);
+
+    /* (ignore) # areas with different screens */
+    gProgram_state.special_screens_count = GetAnInt(f);
+    if (gProgram_state.special_screens_count != 0) {
+        gProgram_state.special_screens = BrMemAllocate(sizeof(tSpecial_screen) * gProgram_state.special_screens_count, kMem_special_screen);
+        C2_HOOK_BUG_ON(sizeof(tSpecial_screen) != 20);
+        for (i = 0; i < gProgram_state.special_screens_count; i++) {
+            GetFourScalars(f,
+                &gProgram_state.special_screens[i].min_x,
+                &gProgram_state.special_screens[i].min_z,
+                &gProgram_state.special_screens[i].max_x,
+                &gProgram_state.special_screens[i].max_z);
+            GetAString(f, s);
+            gProgram_state.special_screens[i].material = BrMaterialFind(s);
+        }
+    }
+
+    PossibleService();
+
+    /* MAP DETAILS */
+
+    /* Map pixelmap name */
+    GetAString(f, s);
+    pRace_info->map_image = BrMapFind(s);
+    if (pRace_info->map_image == NULL) {
+        strtok(s, ".");
+        pRace_info->map_image = BrMapFind(s);
+        if (pRace_info->map_image == NULL) {
+            Uppercaseificate(s, s);
+            pRace_info->map_image = BrMapFind(s);
+        }
+    }
+    BRPM_convert(pRace_info->map_image, gBack_screen->type);
+    PrintMemoryDump(0, "JUST LOADING SKY/SPEC VOLS/SCREENS/MAP");
+    /* World->map transformation matrix */
+    for (i = 0; i < 4; ++i) {
+        GetThreeScalars(f,
+            &pRace_info->map_transformation.m[i][0],
+            &pRace_info->map_transformation.m[i][1],
+            &pRace_info->map_transformation.m[i][2]);
+    }
+    if (gGraf_specs[gGraf_spec_index].total_width != 640 || gGraf_specs[gGraf_spec_index].total_height != 480) {
+        pRace_info->map_transformation.m[3][0] -= 320.0f;
+        pRace_info->map_transformation.m[3][1] -= 240.0f;
+        BrMatrix34PostRotateX(&pRace_info->map_transformation, BrDegreeToAngle(90));
+        BrMatrix34PostScale(&pRace_info->map_transformation,
+            (float)gGraf_specs[gGraf_spec_index].total_width / (float)640,
+            0.0f,
+            (float)gGraf_specs[gGraf_spec_index].total_height / (float)480);
+        BrMatrix34PostRotateX(&pRace_info->map_transformation, BrDegreeToAngle(270));
+        pRace_info->map_transformation.m[3][0] += (float)gGraf_specs[gGraf_spec_index].total_width / 2;
+        pRace_info->map_transformation.m[3][1] += (float)gGraf_specs[gGraf_spec_index].total_height / 2;
+    }
+
+    /* ****** START OF FUNK AND GROOVE STUFF ****** */
+
+    /* START OF FUNK */
+    GetALineAndDontArgue(f, s);
+    AddFunkotronics(f, -2, 30 * GROOVE_FUNK_MAX_PER_CAR, NULL);
+
+    /* FIXME: What is magic 1080 / 30 * 30 * GROOVE_FUNK_MAX_PER_CAR ?*/
+    C2_HOOK_BUG_ON(30 * GROOVE_FUNK_MAX_PER_CAR != 1080);
+
+    /* START OF GROOVE */
+    GetALineAndDontArgue(f, s);
+    AddGroovidelics(f, -2, gUniverse_actor, 30 * GROOVE_FUNK_MAX_PER_CAR, 0);
+
+    PossibleService();
+    PrintMemoryDump(0, "JUST LOADING IN FUNKS AND GROOVES");
+
+    for (i = 0; i < gTrack_storage_space.models_count; i++) {
+        br_model* model;
+
+        PossibleService();
+        model = gTrack_storage_space.models[i];
+        PossibleTreeSurgery(model);
+        if (model != NULL && (model->flags & (BR_MODF_KEEP_ORIGINAL | BR_MODF_UPDATEABLE))) {
+            if (model->identifier != NULL && model->identifier[0] != '-') {
+                model->flags &= ~(BR_MODF_KEEP_ORIGINAL | BR_MODF_UPDATEABLE);
+            }
+            for (j = 0; j < V11MODEL(model)->ngroups; j++) {
+                v11group* v11_group = &V11MODEL(model)->groups[j];
+                v11_group->face_colours.materials[0] = model->faces[*v11_group->face_user].material;
+                if (v11_group->face_colours.materials[0] != NULL) {
+                    SmoothificateWorldMaterial(v11_group->face_colours.materials[0]);
+                    if (v11_group->face_colours.materials[0]->index_shade == NULL) {
+                        v11_group->face_colours.materials[0]->index_shade = BrTableFind("DRRENDER.TAB");
+                        BrMaterialUpdate(v11_group->face_colours.materials[0], BR_MATU_ALL);
+                    }
+                }
+            }
+            if (model->flags & BR_MODF_UPDATEABLE) {
+                BrModelUpdate(model, BR_MODU_ALL);
+            } else {
+                DodgyModelUpdate(model);
+            }
+        }
+    }
+    PossibleService();
+
+    PrintMemoryDump(0, "JUST ABOUT TO LOAD IN AI WORLD");
+    LoadAIWorldTrackInfo(f);
+    PrintMemoryDump(0, "JUST LOADED IN AI WORLD");
+    MungeSmashMaterialNames();
+    PackFileRevertTiffLoading();
+
+    /* number of material modifiers */
+    count_material_modifiers = GetAnInt(f);
+
+    for (i = 0; i < count_material_modifiers; i++) {
+        tMaterial_modifiers* modifier = &pRace_info->material_modifiers[i];
+
+        PossibleService();
+
+        /* car wall friction */
+        modifier->car_wall_friction = GetAFloat(f);
+
+        /* tyre road friction */
+        modifier->tyre_road_friction = GetAFloat(f);
+
+        /* down force */
+        modifier->down_force = GetAFloat(f);
+
+        /* bumpiness */
+        modifier->bumpiness = GetAFloat(f);
+
+        /* tyre sound index */
+        modifier->tyre_noise_index = GetAnInt(f);
+
+        /* crash sound index */
+        modifier->crash_noise_index = GetAnInt(f);
+
+        /* scrape noise index */
+        modifier->scrape_noise_index = GetAnInt(f);
+
+        /* sparkiness */
+        modifier->sparkiness = GetAFloat(f);
+
+        /* room for expansion */
+        modifier->smoke_type = GetAnInt(f);
+
+        /* skid mark material */
+        GetAString(f, s);
+        str = strtok(s, ".");
+        if (strcmp(s, "none") == 0 || strcmp(s, "NONE") == 0 || strcmp(s, "0") == 0 || strcmp(s, "1") == 0) {
+            modifier->skid_mark_material = NULL;
+        } else {
+            sl = strlen(str);
+            strcat(str, ".PIX");
+            LoadSinglePixelmap(&gTrack_storage_space, str);
+            str[sl] = '\0';
+            strcat(str, ".MAT");
+            modifier->skid_mark_material = LoadSingleMaterial(&gTrack_storage_space, str);
+        }
+    }
+    PackFileRerevertTiffLoading();
+    for (i = count_material_modifiers; i < REC2_ASIZE(pRace_info->material_modifiers) - 1; i++) {
+        tMaterial_modifiers* modifier = &pRace_info->material_modifiers[i];
+
+        modifier->car_wall_friction = 1.0f;
+        modifier->tyre_road_friction = 1.0f;
+        modifier->down_force = 1.0f;
+        modifier->bumpiness = 0.0f;
+        modifier->tyre_noise_index = 0;
+        modifier->crash_noise_index = 0;
+        modifier->scrape_noise_index = 0;
+        modifier->sparkiness = 1.0f;
+        modifier->smoke_type = 1;
+        modifier->skid_mark_material = NULL;
+    }
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].car_wall_friction = 1.0f;
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].tyre_road_friction = 1.0f;
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].down_force = 0.0f;
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].bumpiness = 0.0f;
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].tyre_noise_index = -1;
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].crash_noise_index = 0;
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].scrape_noise_index = 0;
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].sparkiness = 0.0f;
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].smoke_type = 1;
+    pRace_info->material_modifiers[REC2_ASIZE(pRace_info->material_modifiers) - 1].skid_mark_material = NULL;
+
+    gDefault_water_spec_vol_real->material_modifier_index = 10;
+
+    /* Non CarObjects */
+    count_noncar_objects = GetAnInt(f);
+    if (count_noncar_objects > 40) { /* FIXME: magic number */
+        PDFatalError("Too many non-car types");
+    }
+    gProgram_state.num_non_car_spaces = count_noncar_objects + gCount_smashable_noncars + 40;
+    gProgram_state.non_cars = BrMemCalloc(gProgram_state.num_non_car_spaces, sizeof(tNon_car_spec), kMem_non_car_spec);
+    C2_HOOK_BUG_ON(sizeof(tNon_car_spec) != 260);
+    if (gProgram_state.non_cars == NULL && count_noncar_objects != 0) {
+        FatalError(kFatalError_CannotOpenRacesFile);
+    }
+    memset(gNon_car_spec_indices, 0, sizeof(gNon_car_spec_indices));
+    C2_HOOK_BUG_ON(sizeof(gNon_car_spec_indices) != 100);
+    for (i = 0; i < 40; i++) { /* FIXME: magic */
+        tPhysics_object *collision_info;
+        tNon_car_spec* non_car;
+
+        non_car = &gProgram_state.non_cars[i];
+        non_car->driver = eDriver_non_car_unused_slot;
+        collision_info = BrMemAllocate(sizeof(tPhysics_object), kMem_collision_object);
+        C2_HOOK_BUG_ON(sizeof(tPhysics_object) != 1240);
+        non_car->collision_info = collision_info;
+        collision_info->owner = non_car;
+        collision_info->flags_0x238 = 1;
+        collision_info->field_0x1a0 = 0xffff;
+        collision_info->field_0x1a4 = 0;
+    }
+    for (i = 0; i < count_noncar_objects + gCount_smashable_noncars; i++) {
+        tPhysics_object* collision_info;
+        tNon_car_spec* non_car;
+        char non_cars_path[256];
+        FILE* g;
+
+        PossibleService();
+        non_car = &gProgram_state.non_cars[40 + i]; /* FIXME: magic number */
+        collision_info = BrMemAllocate(sizeof(tPhysics_object), kMem_collision_object);
+        C2_HOOK_BUG_ON(sizeof(tPhysics_object) != 1240);
+        non_car->collision_info = collision_info;
+        collision_info->owner = non_car;
+        collision_info->flags_0x238 = 1;
+        collision_info->field_0x1a0 = 0xffff;
+        collision_info->field_0x1a4 = 0;
+
+        if (i < count_noncar_objects) {
+            GetAString(f, s);
+        } else {
+            strcpy(s, gSmashable_noncars[i - count_noncar_objects]);
+        }
+        PathCat(non_cars_path, gApplication_path, "NONCARS");
+        PathCat(non_cars_path, non_cars_path, s);
+        g = DRfopen(non_cars_path, "rt");
+        if (g == NULL) {
+            FatalError(kFatalError_CantOpen_S, non_cars_path);
+        }
+        ReadNonCarMechanicsData(g, non_car);
+        PossibleService();
+        gNon_car_spec_indices[non_car->index] = i + 1;
+        PFfclose(g);
+    }
+    DisposeSmashEnvNonCars();
+    CheckNonCarModelBounds();
+    GetSmokeShadeTables(f);
+    pRace_info->count_network_start_points = GetAnInt(f);
+    for (i = 0; i < pRace_info->count_network_start_points; i++) {
+        GetThreeScalars(f,
+            &pRace_info->net_starts[i].pos.v[0],
+            &pRace_info->net_starts[i].pos.v[1],
+            &pRace_info->net_starts[i].pos.v[2]);
+        pRace_info->net_starts[i].yaw = GetAFloat(f);
+    }
+    LoadInKevStuff(f);
+    gYon_multiplier = GetAFloat(f);
+    GetAString(f, s);
+    if (DRStricmp(s, pFile_name) != 0) {
+        FatalError(kFatalError_FileIsCorrupted_S, pFile_name);
+    }
+    PFfclose(f);
+    FreeExceptions();
+    PrintMemoryDump(0, "FINISHED LOADING TRACK");
+    LoadStaticLightingForRace(race_lighting_path);
+    ClosePackFileAndSetTiffLoading(twt);
 }
 
 // FUNCTION: CARMA2_HW 0x00506e20
@@ -236,7 +1078,30 @@ void C2_HOOK_FASTCALL ProcessTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, b
 
 // CombineBounds
 
-// CheckNonCarModelBounds
+inline void C2_HOOK_FASTCALL CheckNonCarModelBounds(void) {
+    int i;
+
+    for (i = 0; i < gProgram_state.track_spec.count_non_cars; i++) {
+        br_actor* actor = gProgram_state.track_spec.non_car_list[i];
+        int idx;
+        tNon_car_spec* non_car;
+        int j;
+
+        if (actor == NULL) {
+            continue;
+        }
+        idx = gNon_car_spec_indices[10 * (actor->identifier[1] - '0') + (actor->identifier[2] - '0')] + 40 - 1;
+        non_car = &gProgram_state.non_cars[idx];
+        if (non_car == NULL || non_car->collision_info->actor != NULL) {
+            continue;
+        }
+        non_car->collision_info->actor = actor;
+        for (j = 0; j < 3; j++) {
+            actor->model->bounds.min.v[j] = MIN(actor->model->bounds.min.v[j], non_car->collision_info->bb2.min.v[j]);
+            actor->model->bounds.max.v[j] = MAX(actor->model->bounds.max.v[j], non_car->collision_info->bb2.max.v[j]);
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x00500d50
 // FUNCTION: CARMA2_SW 0x004fc6b0
@@ -550,6 +1415,10 @@ int C2_HOOK_FASTCALL AddPixelmaps(tBrender_storage* pStorage_space, const char* 
     return total;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x00501560
 // FUNCTION: CARMA2_SW 0x004fcec0
 // FUNCTION: CARMA2_CHEAT 0x00507210
@@ -581,6 +1450,10 @@ br_pixelmap* C2_HOOK_FASTCALL LoadSinglePixelmap(tBrender_storage* pStorage, con
     return NULL;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
 // FUNCTION: CARMA2_HW 0x005016a0
 // FUNCTION: CARMA2_SW 0x004fd000
 // FUNCTION: CARMA2_CHEAT 0x00507350
@@ -611,6 +1484,10 @@ br_pixelmap* C2_HOOK_FASTCALL LoadSingleShadeTable(tBrender_storage* pStorage_sp
     return NULL;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x005017e0
 // FUNCTION: CARMA2_SW 0x004fd140
 // FUNCTION: CARMA2_CHEAT 0x00507490
@@ -639,6 +1516,10 @@ br_material* C2_HOOK_FASTCALL LoadSingleMaterial(tBrender_storage* pStorage_spac
     }
     return NULL;
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x00501930
 // FUNCTION: CARMA2_SW 0x004fd290
@@ -883,6 +1764,10 @@ int C2_HOOK_FASTCALL AddMaterials(tBrender_storage* pStorage_space, const char* 
     return new_ones;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x00502210
 // FUNCTION: CARMA2_SW 0x004fdb60
 // FUNCTION: CARMA2_CHEAT 0x00507ec0
@@ -895,6 +1780,10 @@ void C2_HOOK_FASTCALL DodgyModelUpdate(br_model* pM) {
     pM->faces = NULL;
     pM->vertices = NULL;
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x00502240
 // FUNCTION: CARMA2_SW 0x004fdb90

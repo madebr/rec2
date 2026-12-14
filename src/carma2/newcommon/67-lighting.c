@@ -327,6 +327,7 @@ void C2_HOOK_FASTCALL FUN_00486d90(br_scalar pArg1, br_scalar pArg2) {
 
 // FUNCTION: CARMA2_HW 0x00486db0
 // FUNCTION: CARMA2_SW 0x00483ee0
+// FUNCTION: CARMA2_CHEAT 0x004870d0
 void C2_HOOK_FASTCALL LoadStaticLightingForRace(const char* pRace_lighting_path) {
 
     // empty
@@ -334,6 +335,7 @@ void C2_HOOK_FASTCALL LoadStaticLightingForRace(const char* pRace_lighting_path)
 
 // FUNCTION: CARMA2_HW 0x00486dc0
 // FUNCTION: CARMA2_SW 0x00483ef0
+// FUNCTION: CARMA2_CHEAT 0x004870e0
 void C2_HOOK_FASTCALL ReadGlobalLightingInfo(FILE* pF) {
 #ifdef REC2_HW
     GetThreeInts(pF, &gLighting_data.directional.red, &gLighting_data.directional.green, &gLighting_data.directional.blue);

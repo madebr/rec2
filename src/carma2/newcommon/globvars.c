@@ -454,6 +454,7 @@ int gIs_boundary_race;
 
 // GLOBAL: CARMA2_HW 0x00761a80
 // GLOBAL: CARMA2_SW 0x00757fe0
+// GLOBAL: CARMA2_CHEAT 0x00769120
 char gCurrent_load_name[256];
 
 // GLOBAL: CARMA2_HW 0x0074d1ac
@@ -651,6 +652,7 @@ br_vector3* gOur_pos;
 
 // GLOBAL: CARMA2_HW 0x007634b4
 // GLOBAL: CARMA2_SW 0x00759a14
+// GLOBAL: CARMA2_CHEAT 0x0076ab54
 int gTrack_version;
 //float gCar_crush_max_fold;
 

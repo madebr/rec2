@@ -3868,7 +3868,11 @@ typedef struct tMaterial_exception {
 
 typedef enum {
     eMaterial_exception_nobilinear = 0x1,
+#ifdef REC2_V101A
+    eMaterial_exception_wrap = 0x8,
+#else
     eMaterial_exception_wrap = 0x2,
+#endif
 } tMaterial_exception_flags;
 
 typedef struct {
