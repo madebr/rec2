@@ -168,7 +168,7 @@ extern void C2_HOOK_FASTCALL LoadPerRaceDroneStuff(void);
 
 extern tDrone_crush_data* C2_HOOK_FASTCALL GetDroneCrushData(tPhysics_object* pObject);
 
-// AllocateAndInitDrones
+extern void C2_HOOK_FASTCALL AllocateAndInitDrones(void);
 
 extern void C2_HOOK_FASTCALL LoadInDronePaths(FILE* pF);
 
