@@ -82,11 +82,11 @@ extern int C2_HOOK_FASTCALL ActorBoxPick(tBounds* bnds, br_actor* ap, br_model* 
 
 // BoundsTransformTest
 
-extern int C2_HOOK_FASTCALL LineBoxColl(br_vector3* pStart, br_vector3* pEnd, br_bounds* pBounds, br_vector3* pPoint, br_scalar* pT);
+extern int C2_HOOK_FASTCALL LineBoxColl(const br_vector3* pStart, const br_vector3* pEnd, const br_bounds* pBounds, br_vector3* pPoint, br_scalar* pT);
 
 extern int C2_HOOK_FASTCALL SphereBoxIntersection(const br_bounds* pBounds, const br_vector3* pCenter, br_scalar pRadius_squared, br_vector3* pClosest);
 
-extern int C2_HOOK_FASTCALL LineBoxCollWithSphere(br_vector3* pStart, br_vector3* pEnd, br_bounds* pBounds, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT);
+extern int C2_HOOK_FASTCALL LineBoxCollWithSphere(const br_vector3* pStart, const br_vector3* pEnd, const br_bounds* pBounds, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT);
 
 extern int C2_HOOK_FASTCALL LineSphereColl(br_vector3* pStart, br_vector3* pEnd, tCollision_shape_sphere_data* pSphere, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT);
 
