@@ -118,6 +118,8 @@ extern tNet_message* C2_HOOK_FASTCALL PDNetGetNextMessage(tNet_game_details* pDe
 
 extern int C2_HOOK_FASTCALL PDNetSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress);
 
+extern void C2_HOOK_FASTCALL PDNetDisposePlayer(tNet_game_player_info* pPlayer);
+
 extern int C2_HOOK_FASTCALL PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address);
 
 extern tU32 C2_HOOK_FASTCALL PDNetExtractGameID(const tNet_game_details* pDetails);
