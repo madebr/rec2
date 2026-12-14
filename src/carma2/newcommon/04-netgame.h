@@ -140,6 +140,6 @@ extern void C2_HOOK_FASTCALL DefaultNetName(void);
 
 extern void C2_HOOK_FASTCALL AddPlayerToShapeStatusLists(int pPlayer_id, int pCount, tNet_game_player_info* pPlayers);
 
-// RemovePlayerFromShapeStatusLists
+extern void C2_HOOK_FASTCALL RemovePlayerFromShapeStatusLists(int pPlayer_id, int pCount, tNet_game_player_info* pPlayers);
 
 #endif // GUARD_04_NETGAME_H
