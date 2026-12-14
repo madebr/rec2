@@ -69,18 +69,6 @@ br_angle gSky_image_height;
 // GLOBAL: CARMA2_CHEAT 0x007a62d0
 br_angle gSky_image_underground;
 
-// GLOBAL: CARMA2_HW 0x0074caa8
-// GLOBAL: CARMA2_CHEAT 0x00754148
-int gTrack_depth_colour_red;
-
-// GLOBAL: CARMA2_HW 0x0074cf2c
-// GLOBAL: CARMA2_CHEAT 0x007545cc
-int gTrack_depth_colour_green;
-
-// GLOBAL: CARMA2_HW 0x0074cad0
-// GLOBAL: CARMA2_CHEAT 0x00754170
-int gTrack_depth_colour_blue;
-
 // GLOBAL: CARMA2_HW 0x006b75c0
 // GLOBAL: CARMA2_SW 0x006ae2a0
 // GLOBAL: CARMA2_CHEAT 0x006bec60
