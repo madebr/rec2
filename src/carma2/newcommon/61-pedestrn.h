@@ -42,6 +42,7 @@ extern int gGiblet_size_count;
 
 extern int gPed_move_fsm[118][7];
 
+extern const char* gPed_remap_axis_choices[6];
 extern tPedForms_vtable* gPed_vtable;
 
 extern float gPed_cos_table[256];
@@ -125,7 +126,7 @@ extern void C2_HOOK_FASTCALL DisposeMove(tPed_move* pMove);
 
 extern void C2_HOOK_FASTCALL DisposeAllLoadedMoves(void);
 
-// ReadRemap
+extern tPed_remap* C2_HOOK_FASTCALL ReadRemap(const char* pFile_name);
 
 extern void C2_HOOK_FASTCALL DisposeRemap(tPed_remap* pRemap);
 
