@@ -2220,12 +2220,12 @@ void C2_HOOK_FASTCALL DoFragMovement(tSmash_vertex* pFragment, tU32 pTime, float
 #pragma warning(push)
 #pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
 #endif
-        move.v[1] = pFragment->v.v[1] * f_dt - 9.8 / 2 * gGravity_multiplier * f_dt * f_dt;
+        move.v[1] = pFragment->v.v[1] * f_dt - GRAVITY_D / 2 * gGravity_multiplier * f_dt * f_dt;
         move.v[2] = pFragment->v.v[2] * f_dt;
         pFragment->actor->t.t.translate.t.v[0] += move.v[0] / WORLD_SCALE_D;
         pFragment->actor->t.t.translate.t.v[1] += move.v[1] / WORLD_SCALE_D;
         pFragment->actor->t.t.translate.t.v[2] += move.v[2] / WORLD_SCALE_D;
-        pFragment->v.v[1] -= f_dt * gGravity_multiplier * 9.8;
+        pFragment->v.v[1] -= f_dt * gGravity_multiplier * GRAVITY_D;
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
 #endif

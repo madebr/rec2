@@ -33,6 +33,7 @@
 
 #define WORLD_SCALE 6.9f
 #define WORLD_SCALE_D 6.9
+#define GRAVITY_D 9.8
 
 #define GROOVE_FUNK_MAX_PER_CAR 36
 #define REC2_PI 3.141592653589793
