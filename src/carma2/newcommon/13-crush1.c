@@ -750,7 +750,12 @@ void C2_HOOK_FASTCALL CreateDefaultCrushData(br_actor* pActor, tCar_spec* pCar_s
 
 // ReadMasterCrushData
 
-// LoadCrushDataFile
+// STUB: CARMA2_HW 0x0042a280
+// STUB: CARMA2_SW 0x0042a310
+// STUB: CARMA2_CHEAT 0x0042a410
+int C2_HOOK_FASTCALL LoadCrushDataFile(tCar_crush_buffer* pCar_crush_buffer, const char* pPath, tBrender_storage* pBrender_storage, tCar_crush_spec** pCar_crush_spec) {
+    NOT_IMPLEMENTED();
+}
 
 // LinkCrushDataToActor
 
