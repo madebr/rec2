@@ -56,6 +56,8 @@ extern void C2_HOOK_FASTCALL LoadDepthTable(char* pName, br_pixelmap** pTable, i
 
 extern void C2_HOOK_FASTCALL InitDepthEffects(void);
 
+extern void C2_HOOK_FASTCALL ExternalSky(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
+
 // DoHorizon
 
 #ifdef REC2_SW
