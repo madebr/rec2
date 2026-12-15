@@ -239,7 +239,7 @@ extern int C2_HOOK_FASTCALL MorphCharacterBonePositions(tPed_character_instance*
 
 // MungeCharacterAnimation
 
-// SetOnGroundVector
+extern void C2_HOOK_FASTCALL SetOnGroundVector(tPed_character_instance* pCharacter, br_vector3* pPos, br_vector3* pNew_pos);
 
 // ResetAnimation
 
