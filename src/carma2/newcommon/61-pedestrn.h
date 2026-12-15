@@ -139,11 +139,11 @@ extern void C2_HOOK_FASTCALL DisposeAllLoadedRemaps(void);
 
 extern tPed_remap* C2_HOOK_FASTCALL FindOrOpenRemap(const char* pName);
 
-// Flip3DStoBRaxes
+extern void C2_HOOK_FASTCALL Flip3DStoBRaxes(br_matrix34* pMat);
 
-extern tPed_move* C2_HOOK_FASTCALL FindOrOpenMove(const char* pName, tPed_form* pForm, char* pLooping_reset_flags, br_vector3* pMovement_direction, tU32 pFlags);
+extern tPed_move* C2_HOOK_FASTCALL FindOrOpenMove(const char* pName, tPed_form* pForm, const char* pLooping_reset_flags, const br_vector3* pMovement_direction, tU32 pFlags);
 
-extern tPed_move* C2_HOOK_FASTCALL ReadMove(const char* pName, tPed_form* pForm, char* pLooping_reset_flags, br_vector3* pMovement_direction, tU32 pFlags);
+extern tPed_move* C2_HOOK_FASTCALL ReadMove(const char* pName, tPed_form* pForm, const char* pLooping_reset_flags, const br_vector3* pMovement_direction, tU32 pFlags);
 
 extern void C2_HOOK_FASTCALL RemapVector(br_vector3* pV, const tPed_remap_bone* pRemap);
 
