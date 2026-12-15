@@ -57,6 +57,10 @@ extern br_material* gPedestrian_character_cloned_materials[50];
 extern tPed_morph gPed_morphs[20];
 extern int gCount_pedestrian_personality_cloned_materials;
 extern float gFLOAT_00677728;
+
+extern const char* gPed_form_collision_type_names[9];
+extern const char* gPed_form_bone_joint_type_names[10];
+extern const char* gPed_form_joint_limit_type_names[2];
 extern const char* gPed_personality_grounding_type_names[1];
 
 extern tPed_remap* gPed_remaps[10];

@@ -19,6 +19,7 @@
 #include "28-world3.h"
 #include "30-opponent.h"
 #include "32-spark.h"
+#include "36-trig.h"
 #include "41-utility.h"
 #include "42-input.h"
 #include "43-pratcam.h"
@@ -43,6 +44,45 @@
 #include "c2_string.h"
 
 #include <stdarg.h>
+
+// GLOBAL: CARMA2_HW 0x0058f230
+// GLOBAL: CARMA2_SW 0x0058a230
+// GLOBAL: CARMA2_CHEAT 0x00594230
+const char* gPed_form_collision_type_names[9] = {
+    "BOX",
+    "POLYHEDRON",
+    "LINE",
+    "POLYGON",
+    "SPHERE",
+    "",
+    "",
+    "",
+    "NONE",
+};
+
+// GLOBAL: CARMA2_HW 0x0058f258
+// GLOBAL: CARMA2_SW 0x0058a258
+// GLOBAL: CARMA2_CHEAT 0x00594258
+const char* gPed_form_bone_joint_type_names[10] = {
+    "NONE",
+    "HINGE",
+    "UNIVERSAL",
+    "BALLNSOCKET",
+    "QUICKHINGE",
+    "",
+    "",
+    "",
+    "PHANTOM",
+    "FALSE",
+};
+
+// GLOBAL: CARMA2_HW 0x0058f280
+// GLOBAL: CARMA2_SW 0x0058a280
+// GLOBAL: CARMA2_CHEAT 0x00594280
+const char* gPed_form_joint_limit_type_names[2] = {
+    "PLANE",
+    "UNIVERSAL",
+};
 
 // GLOBAL: CARMA2_HW 0x0058f288
 // GLOBAL: CARMA2_SW 0x0058a288
@@ -1075,11 +1115,245 @@ inline void C2_HOOK_FASTCALL RemapModelAxis(br_model* pModel, const tPed_remap_b
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00404f60
-// STUB: CARMA2_SW 0x00404f60
-// STUB: CARMA2_CHEAT 0x00404f60
+// FUNCTION: CARMA2_HW 0x00404f60
+// FUNCTION: CARMA2_SW 0x00404f60
+// FUNCTION: CARMA2_CHEAT 0x00404f60
 tPed_form* C2_HOOK_FASTCALL SetUpCharacterForm(const char* pName) {
-    NOT_IMPLEMENTED();
+    FILE* f;
+    tPed_form* form;
+    tPhysics_joint* joint;
+    tPhysics_joint_limit* limit;
+    tPhysics_object* object;
+    int max_simple_physicing_at_once;
+    int max_boned_physicing_at_once;
+    int max_rendering_at_once;
+    int collision_type;
+    int joint_type;
+    int count_limits;
+    int is_rotate;
+    int done;
+    int i;
+    int j;
+    float mass;
+    float total_mass;
+    br_scalar angle;
+    br_matrix34 mat;
+    char* str;
+    char s[256];
+    tPed_form_move_buffer_item form_moves[100];
+
+    total_mass = 0.0f;
+    f = BonerOpenCharacterForm(pName);
+    if (f == NULL) {
+        FatalError(kFatalError_BonerError_UnableToOpenFile_S, pName);
+    }
+    form = BrMemAllocate(sizeof(tPed_form), kBoner_mem_type_form);
+    if (form == NULL) {
+        FatalError(kFatalError_BonerError_UnableToAllocateMemory, 0);
+    }
+    max_simple_physicing_at_once = GetAnInt(f);
+    max_boned_physicing_at_once = GetAnInt(f);
+    max_rendering_at_once = GetAnInt(f);
+    form->max_stored_dismembered_characters = GetAnInt(f);
+    GetALineAndDontArgue(f, s);
+    form->remap = FindOrOpenRemap(s);
+    done = 0;
+    while (!PFfeof(f) && !done) {
+        GetALineAndDontArgue(f, s);
+        if (strcmp(s, "NEXT BONE") == 0) {
+            form->count_bones++;
+        } else if (strcmp(s, "END OF BONES") == 0) {
+            done = 1;
+            form->count_bones++;
+        }
+    }
+    form->max_simple_physicing_at_once = max_simple_physicing_at_once;
+    form->max_boned_physicing_at_once = max_boned_physicing_at_once;
+    form->max_rendering_at_once = max_rendering_at_once;
+    form->actor_sets = BrMemAllocate(max_rendering_at_once * sizeof(tPed_form_actor_set), kBoner_mem_type_actor_sets);
+    form->simple_physicing = BrMemAllocate(max_simple_physicing_at_once * sizeof(tPed_form_simple_phys), kBoner_mem_type_simple_phys);
+    form->boned_physicing = BrMemAllocate(max_boned_physicing_at_once * sizeof(tPed_form_boned_phys), kBoner_mem_type_boned_phys);
+    form->bones = BrMemAllocate(form->count_bones * sizeof(tPed_form_bone), kBoner_mem_type_bone_info);
+    PFrewind(f);
+    for (i = 0; i < 5; i++) {
+        GetALineAndDontArgue(f, s);
+    }
+    GetALineAndDontArgue(f, s);
+    if (strcmp("START OF BONES", s) != 0) {
+        FatalError(kFatalError_BonerError_SyntaxErrorInFormFileExpected_S, "START OF BONES");
+    }
+    for (i = 0; i < max_boned_physicing_at_once; i++) {
+        form->boned_physicing[i].collision_infos = BrMemAllocate(form->count_bones * sizeof(tPhysics_object*), kBoner_mem_type_boned_coll);
+    }
+    for (i = 0; i < form->count_bones; i++) {
+        GetALineAndDontArgue(f, form->bones[i].name);
+        form->bones[i].remapped_bone = NULL;
+        if (form->remap != NULL) {
+            for (j = 0; j < form->remap->count_bones; j++) {
+                if (strcmp(form->remap->bones[j].name, form->bones[i].name) == 0) {
+                    form->bones[i].remapped_bone = &form->remap->bones[j];
+                    break;
+                }
+            }
+        }
+        mass = (float)(GetAScalar(f) / 1000.0);
+        total_mass += mass;
+        if (mass == 0.0f) {
+            for (j = 0; j < max_boned_physicing_at_once; j++) {
+                form->boned_physicing[j].collision_infos[i] = NULL;
+                form->boned_physicing[j].field_0x0 = 0;
+            }
+        } else {
+            collision_type = GetALineAndInterpretCommand(f, gPed_form_collision_type_names, REC2_ASIZE(gPed_form_collision_type_names));
+            joint_type = GetALineAndInterpretCommand(f, gPed_form_bone_joint_type_names, REC2_ASIZE(gPed_form_bone_joint_type_names));
+            if (joint_type > ePed_form_bone_hinge_none) {
+                form->bones[i].indices[0] = GetAnInt(f);
+            } else {
+                form->bones[i].indices[0] = -1;
+            }
+            if (joint_type > ePed_form_bone_hinge_none && joint_type < ePed_form_bone_hinge_phantom) {
+                count_limits = GetAnInt(f);
+                joint = AllocatePhysicsJoint(count_limits, kMem_physics_joint);
+                joint->type = joint_type;
+                joint->count_limits = count_limits;
+                is_rotate = 0;
+                for (j = 0; j < count_limits; j++) {
+                    limit = &joint->limits[j];
+                    if (is_rotate) {
+                        is_rotate = 0;
+                        angle = GetAScalar(f);
+                        DRVector3SafeCross(&limit->child, &joint->limits[j - 1].child, &joint->limits[j - 1].parent);
+                        BrMatrix34Rotate(&mat, BR_ANGLE_DEG(angle), &joint->limits[j - 1].parent);
+                        BrMatrix34ApplyV(&limit->parent, &limit->child, &mat);
+                    } else {
+                        limit->type = GetALineAndInterpretCommand(f, gPed_form_joint_limit_type_names, REC2_ASIZE(gPed_form_joint_limit_type_names));
+                        GetAVector3(f, &limit->child);
+                        GetAVector3(f, &limit->parent);
+                        RemapVector(&limit->child, form->bones[i].remapped_bone);
+                        RemapVector(&limit->parent, form->bones[form->bones[i].indices[0]].remapped_bone);
+                        if (limit->type == eJoint_limit_universal) {
+                            is_rotate = 1;
+                        }
+                        limit->value = FastFloatCos((int)GetAScalar(f));
+                    }
+                    BrVector3Normalise(&limit->child, &limit->child);
+                    BrVector3Normalise(&limit->parent, &limit->parent);
+                }
+                if (joint_type == ePed_form_bone_hinge_hinge || joint_type == ePed_form_bone_hinge_quick_hinge) {
+                    GetAVector3(f, &joint->hinge_axis);
+                    BrVector3Copy(&joint->parent_bone_axis, &joint->hinge_axis);
+                    RemapVector(&joint->hinge_axis, form->bones[i].remapped_bone);
+                    RemapVector(&joint->parent_bone_axis, form->bones[form->bones[i].indices[0]].remapped_bone);
+                    if ((br_scalar)fabs(joint->hinge_axis.v[0]) > (br_scalar)fabs(joint->hinge_axis.v[1]) && (br_scalar)fabs(joint->hinge_axis.v[0]) > (br_scalar)fabs(joint->hinge_axis.v[2])) {
+                        BrVector3Cross(&joint->hinge_axis2, &joint->hinge_axis, &gPed_y_unit_vector);
+                        BrVector3Cross(&joint->hinge_axis3, &joint->hinge_axis, &gPed_z_unit_vector);
+                    } else if ((br_scalar)fabs(joint->hinge_axis.v[1]) > (br_scalar)fabs(joint->hinge_axis.v[0]) && (br_scalar)fabs(joint->hinge_axis.v[1]) > (br_scalar)fabs(joint->hinge_axis.v[2])) {
+                        BrVector3Cross(&joint->hinge_axis2, &joint->hinge_axis, &gPed_x_unit_vector);
+                        BrVector3Cross(&joint->hinge_axis3, &joint->hinge_axis, &gPed_z_unit_vector);
+                    } else {
+                        BrVector3Cross(&joint->hinge_axis2, &joint->hinge_axis, &gPed_x_unit_vector);
+                        BrVector3Cross(&joint->hinge_axis3, &joint->hinge_axis, &gPed_y_unit_vector);
+                    }
+                }
+            } else {
+                joint = NULL;
+            }
+            form->bones[i].hinge = joint;
+            for (j = 0; j < max_boned_physicing_at_once; j++) {
+                form->boned_physicing[j].collision_infos[i] = BrMemAllocate(sizeof(tPhysics_object), kBoner_mem_type_boned_coll_obj);
+                object = form->boned_physicing[j].collision_infos[i];
+                object->uid = i;
+                object->M = mass;
+                switch (collision_type) {
+                case ePed_form_collision_type_box:
+                    object->shape = (tPhysics_shape*)AllocateShapeBox(kMem_collision_shape);
+                    break;
+                case ePed_form_collision_type_line:
+                    object->shape = (tPhysics_shape*)AllocateShapeWireFrame(2, 1, kMem_collision_shape);
+                    object->shape->wireframe.wireframe.lines[0].index1 = 0;
+                    object->shape->wireframe.wireframe.lines[0].index2 = 1;
+                    break;
+                case ePed_form_collision_type_sphere:
+                    object->shape = (tPhysics_shape*)AllocateShapeSphere(kMem_collision_shape);
+                    break;
+                case ePed_form_collision_type_polyhedron:
+                case ePed_form_collision_type_polygon:
+                case ePed_form_collision_type_none:
+                    object->shape = NULL;
+                    break;
+                }
+                form->boned_physicing[j].field_0x0 = 0;
+            }
+        }
+        GetALineAndDontArgue(f, s);
+        if (strcmp("NEXT BONE", s) != 0 && strcmp("END OF BONES", s) != 0) {
+            FatalError(kFatalError_BonerError_SyntaxErrorInFormFileExpected_S, "NEXT BONE");
+        }
+    }
+    for (i = 0; i < max_simple_physicing_at_once; i++) {
+        form->simple_physicing[i].collision_info = BrMemAllocate(sizeof(tPhysics_object), kBoner_mem_type_simple_coll_obj);
+        object = form->simple_physicing[i].collision_info;
+        object->M = total_mass;
+        object->shape = (tPhysics_shape*)AllocateShapeBox(kMem_collision_shape);
+        form->simple_physicing[i].field_0x0 = 0;
+    }
+    for (i = 0; i < max_rendering_at_once; i++) {
+        form->actor_sets[i].actors = BrMemAllocate(form->count_bones * sizeof(br_actor*), kBoner_mem_type_actor_ptrs);
+        for (j = 0; j < form->count_bones; j++) {
+            form->actor_sets[i].actors[j] = BrActorAllocate(BR_ACTOR_MODEL, NULL);
+            form->actor_sets[i].actors[j]->render_style = BR_RSTYLE_FACES;
+        }
+        form->actor_sets[i].field_0x0 = 0;
+    }
+    GetALineAndDontArgue(f, s);
+    if (strcmp("START OF MOVES", s) != 0) {
+        FatalError(kFatalError_BonerError_SyntaxErrorInFormFileExpected_S, "START OF MOVES");
+    }
+    form->count_moves = 0;
+    do {
+        GetALineAndDontArgue(f, s);
+        if (strcmp(s, "END OF MOVES") == 0) {
+            done = 1;
+        } else {
+            done = 0;
+            str = strtok(s, "\t ,/");
+            sscanf(str, "%d", &form_moves[form->count_moves].id);
+            form_moves[form->count_moves].frametime = 1000 / GetAnInt(f);
+            GetAString(f, form_moves[form->count_moves].looping_reset_flags);
+            GetAVector3(f, &form_moves[form->count_moves].movement_direction);
+            if (DRVector3NonZero(&form_moves[form->count_moves].movement_direction)) {
+                BrVector3Normalise(&form_moves[form->count_moves].movement_direction, &form_moves[form->count_moves].movement_direction);
+            }
+            GetAString(f, form_moves[form->count_moves].biped_export_filename);
+            form_moves[form->count_moves].flags = GetAnInt(f);
+            form->count_moves++;
+        }
+    } while (!PFfeof(f) && !done);
+    if (!done) {
+        FatalError(kFatalError_BonerError_SyntaxErrorInFormFileExpected_S, "END OF MOVES");
+    }
+    if (gPed_vtable->load_form != NULL) {
+        gPed_vtable->load_form(form, f);
+    }
+    PFfclose(f);
+    form->moves = BrMemAllocate(form->count_moves * sizeof(tPed_form_move), kBoner_mem_type_moves);
+    for (i = 0; i < form->count_moves; i++) {
+        form->moves[i].id = form_moves[i].id;
+        form->moves[i].move = FindOrOpenMove(form_moves[i].biped_export_filename, form, form_moves[i].looping_reset_flags, &form_moves[i].movement_direction, form_moves[i].flags);
+        form->moves[i].move->frametime = form_moves[i].frametime;
+    }
+    form->stored_dismembered_characters = BrMemAllocate(form->max_stored_dismembered_characters * sizeof(tPed_form_dismembered_character*), kBoner_mem_type_stored_ptrs);
+    for (i = 0; i < form->max_stored_dismembered_characters; i++) {
+        form->stored_dismembered_characters[i] = BrMemAllocate(form->count_bones * sizeof(tPed_form_dismembered_character), kBoner_mem_type_stored);
+    }
+    strcpy(form->name, pName);
+    for (i = 0; i < (int)REC2_ASIZE(gPed_forms); i++) {
+        if (gPed_forms[i] == NULL) {
+            gPed_forms[i] = form;
+            return form;
+        }
+    }
+    FatalError(kFatalError_BonerError_TooManyFormsLoaded, 0);
 }
 
 #ifdef REC2_MATCHING
@@ -2131,11 +2405,135 @@ tPhysics_object* C2_HOOK_FASTCALL SetSeveredLimbObject(tPed_character_instance* 
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00408c30
-// STUB: CARMA2_SW 0x00408c30
-// STUB: CARMA2_CHEAT 0x00408c40
+// FUNCTION: CARMA2_HW 0x00408c30
+// FUNCTION: CARMA2_SW 0x00408c30
+// FUNCTION: CARMA2_CHEAT 0x00408c40
 int C2_HOOK_FASTCALL MakeCharacterCollideworthy2(tPed_character_instance* pCharacter, int pArg2, int pArg3, int pArg4) {
-    NOT_IMPLEMENTED();
+    tPed_personality* personality;
+    tPed_form* form;
+    tPed_form_boned_phys* boned;
+    tPed_form_simple_phys* simple;
+    tPhysics_object* object;
+    br_actor* actor;
+    br_bounds3* bounds;
+    br_vector3* bone_vec;
+    br_vector3* bone_ptr;
+    int i;
+    int j;
+    int type;
+    int add_to_phil;
+    int got_friction;
+    float friction;
+
+#ifdef REC2_CHEAT
+    if (gAction_replay_mode) {
+        PDFatalError("Spam spam spam spam!");
+    }
+#endif
+    if (((pCharacter->field_0x14 & 0x1) && !pArg2) || ((pCharacter->field_0x14 & 0x2) && pArg2)) {
+        return 0x17;
+    }
+    if (MakeCharacterRenderable(pCharacter) == 1) {
+        return 0x15;
+    }
+    personality = pCharacter->personality;
+    form = personality->form;
+    if (pArg2) {
+        if (pArg4 < 0) {
+            for (i = 0, boned = form->boned_physicing; i < form->max_boned_physicing_at_once; i++, boned++) {
+                if (!boned->field_0x0) {
+                    break;
+                }
+            }
+        } else {
+            boned = &form->boned_physicing[pArg4];
+            i = pArg4;
+        }
+        if (i != form->max_boned_physicing_at_once) {
+            pCharacter->field_0x14 = 0x2;
+            pCharacter->field_0x5 = i;
+            boned->field_0x0 = 1;
+            add_to_phil = 1;
+            got_friction = 0;
+            for (i = 0; i < form->count_bones; i++) {
+                object = boned->collision_infos[i];
+                if (object->shape == NULL) {
+                    continue;
+                }
+                object->flags &= ~0x400;
+                if (personality->bones[i].hinge != NULL) {
+                    boned->collision_infos[i]->physics_joint1 = ClonePhysicsJoint(personality->bones[i].hinge, 0xdb);
+                } else {
+                    boned->collision_infos[i]->physics_joint1 = NULL;
+                }
+                for (j = 0; j < form->count_bones; j++) {
+                    if (form->bones[j].indices[0] == i) {
+                        bone_ptr = &personality->bones[j].field_0x2c;
+                        break;
+                    }
+                }
+                actor = form->actor_sets[pCharacter->field_0x4].actors[i];
+                if (form->bones[i].indices[0] >= 0) {
+                    bone_vec = &personality->bones[i].field_0x20;
+                } else {
+                    bone_vec = NULL;
+                }
+                if (actor->model != NULL) {
+                    bounds = &actor->model->bounds;
+                } else {
+                    bounds = NULL;
+                }
+                if (i < 2) {
+                    type = 1;
+                } else {
+                    type = 2;
+                }
+                SetCollisionObject(pCharacter, boned->collision_infos[i], actor, bounds, NULL, type, pArg3, add_to_phil, i, bone_vec, bone_ptr);
+                add_to_phil = 0;
+                if (got_friction) {
+                    if (boned->collision_infos[i]->physics_joint1 != NULL) {
+                        boned->collision_infos[i]->physics_joint1->friction = friction;
+                    }
+                } else {
+                    got_friction = 1;
+                    friction = boned->collision_infos[i]->I.v[0] / 0.04f;
+                }
+            }
+            PHILSetObjectProperty(boned->collision_infos[0], 1, 1);
+            return 0;
+        }
+    }
+    if (pArg4 < 0) {
+        for (i = 0, simple = form->simple_physicing; i < form->max_simple_physicing_at_once; i++, simple++) {
+            if (!simple->field_0x0) {
+                break;
+            }
+        }
+        if (i == form->max_simple_physicing_at_once) {
+            return 0x15;
+        }
+    } else {
+        simple = &form->simple_physicing[pArg4];
+        i = pArg4;
+    }
+    if (!SetCollisionObject(pCharacter, simple->collision_info, form->actor_sets[pCharacter->field_0x4].actors[0], &personality->bb, &personality->centre_of_mass, 0, pArg3, 1, 0, NULL, NULL)) {
+        return 0x15;
+    }
+    pCharacter->field_0x14 = 0x1;
+    pCharacter->field_0x5 = i;
+    simple->field_0x0 = 1;
+    if (pCharacter->field_0xc != 0 && FindAndSetSeveredPhysicsSet(pCharacter)) {
+        for (i = 1; i < form->count_bones; i++) {
+            if ((pCharacter->field_0xc & gPow2_array[i]) && !(pCharacter->field_0x10 & gPow2_array[i])) {
+                object = SetSeveredLimbObject(pCharacter, i, pArg3, 1);
+                if (object != NULL) {
+                    BrVector3Set(&object->v, 0.0f, 0.0f, 0.0f);
+                    BrVector3Set(&object->omega, 0.0f, 0.0f, 0.0f);
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 #ifdef REC2_MATCHING
@@ -2371,11 +2769,79 @@ void C2_HOOK_FASTCALL StopCharacterMorphing(tPed_character_instance* pCharacter)
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004097b0
-// STUB: CARMA2_SW 0x004097b0
-// STUB: CARMA2_CHEAT 0x00409820
+// FUNCTION: CARMA2_HW 0x004097b0
+// FUNCTION: CARMA2_SW 0x004097b0
+// FUNCTION: CARMA2_CHEAT 0x00409820
 int C2_HOOK_FASTCALL MorphCharacterBonePositions(tPed_character_instance* pPed, tU32 pArg2) {
-    NOT_IMPLEMENTED();
+    tPed_personality* personality;
+    tPed_form* form;
+    tPed_form_actor_set* actor_set;
+    tPed_morph* morph;
+    br_matrix34* mat;
+    br_matrix34* parent_mat;
+    br_matrix34 rotation;
+    br_vector3 old_pos;
+    br_vector3 move;
+    br_vector3 delta;
+    int i;
+    int parent_index;
+
+    pPed->field_0xbc->field_0x0 += pPed->field_0xbc->field_0x4 * (float)pArg2;
+    if (pPed->field_0xbc->field_0x0 >= 1.0f) {
+        StopCharacterMorphing(pPed);
+        return 0;
+    }
+    personality = pPed->personality;
+    form = personality->form;
+    if (pPed->field_0x4 >= 0) {
+        actor_set = &form->actor_sets[pPed->field_0x4];
+    } else {
+        actor_set = NULL;
+    }
+    for (i = 0; i < form->count_bones; i++) {
+        parent_index = form->bones[i].indices[0];
+        if (parent_index >= 0) {
+            if (!(pPed->field_0xc & gPow2_array[i]) && !(pPed->field_0xc & gPow2_array[parent_index]) && actor_set != NULL) {
+                if (pPed->field_0xe8 != NULL) {
+#ifdef REC2_FIX_BUGS
+                    parent_mat = &pPed->field_0xe8[parent_index];
+#else
+                    parent_mat = &pPed->field_0xe8[i];
+#endif
+                } else {
+                    parent_mat = &actor_set->actors[parent_index]->t.t.mat;
+                }
+                if (pPed->field_0xe8 != NULL) {
+                    mat = &pPed->field_0xe8[i];
+                } else {
+                    mat = &actor_set->actors[i]->t.t.mat;
+                }
+                morph = pPed->field_0xbc;
+                SetBoner(pPed, mat, parent_mat, &pPed->field_0x8c,
+                    (tU8)(morph->field_0x2d[i][3] * morph->field_0x0 + morph->field_0x2d[i][0]),
+                    (tU8)(morph->field_0x2d[i][4] * morph->field_0x0 + morph->field_0x2d[i][1]),
+                    (tU8)(morph->field_0x2d[i][5] * morph->field_0x0 + morph->field_0x2d[i][2]),
+                    &personality->bones[i].field_0x20, &personality->bones[i].field_0x2c);
+            }
+        } else if (!(pPed->field_0x14 & 0x4) && !pPed->field_0xbc->field_0x2c) {
+            mat = GetCharacterMatrixPtr(pPed);
+            BrVector3Copy(&old_pos, (br_vector3*)mat->m[3]);
+            morph = pPed->field_0xbc;
+            MakeRotationMatrix(&rotation,
+                (tU8)(morph->field_0x2d[i][3] * morph->field_0x0 + morph->field_0x2d[i][0]),
+                (tU8)(morph->field_0x2d[i][4] * morph->field_0x0 + morph->field_0x2d[i][1]),
+                (tU8)(morph->field_0x2d[i][5] * morph->field_0x0 + morph->field_0x2d[i][2]));
+            BrMatrix34Mul(mat, &rotation, &pPed->field_0x8c);
+            morph = pPed->field_0xbc;
+            // FIXME: Vector3Lerp(&move, &morph->field_0x14, &morph->field_0x8, morph->field_0x0) + BrVector3Scale(&move, &move, (float)pArg2)
+            move.v[0] = (morph->field_0x8.v[0] * (1.0f - morph->field_0x0) + morph->field_0x14.v[0] * morph->field_0x0) * (float)pArg2;
+            move.v[1] = (morph->field_0x8.v[1] * (1.0f - morph->field_0x0) + morph->field_0x14.v[1] * morph->field_0x0) * (float)pArg2;
+            move.v[2] = (morph->field_0x8.v[2] * (1.0f - morph->field_0x0) + morph->field_0x14.v[2] * morph->field_0x0) * (float)pArg2;
+            BrMatrix34ApplyV(&delta, &move, &pPed->field_0x5c);
+            BrVector3Add((br_vector3*)mat->m[3], &delta, &old_pos);
+        }
+    }
+    return 1;
 }
 
 #ifdef REC2_MATCHING
