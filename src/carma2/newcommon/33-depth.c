@@ -1130,6 +1130,7 @@ void C2_HOOK_FASTCALL SetSkyTextureOn(int skyTextureOn) {
 }
 
 // FUNCTION: CARMA2_HW 0x00446e80
+// FUNCTION: CARMA2_SW 0x004470c0
 // FUNCTION: CARMA2_CHEAT 0x004473a0
 void C2_HOOK_FASTCALL ToggleSkyQuietly(void) {
     br_pixelmap* temp;
