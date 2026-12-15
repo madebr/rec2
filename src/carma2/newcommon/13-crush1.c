@@ -18,10 +18,12 @@
 #include "41-utility.h"
 #include "49-physics.h"
 #include "51-smash.h"
+#include "52-errors.h"
 #include "53-controls.h"
 #include "57-drone.h"
 #include "60-phil.h"
 #include "69-sound.h"
+#include "70-packfile.h"
 #include "globvars.h"
 #include "globvrpb.h"
 
@@ -748,13 +750,93 @@ void C2_HOOK_FASTCALL CreateDefaultCrushData(br_actor* pActor, tCar_spec* pCar_s
     DRActorEnumRecurse(pActor, CreateDefaultCrushDataCB, pCar_spec);
 }
 
-// ReadMasterCrushData
+inline void C2_HOOK_FASTCALL ReadMasterCrushData(FILE* pF, tCar_crush_spec* pCarCrush_spec) {
+    int i;
+    int j;
+    int k;
 
-// STUB: CARMA2_HW 0x0042a280
-// STUB: CARMA2_SW 0x0042a310
-// STUB: CARMA2_CHEAT 0x0042a410
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 2; j++) {
+            pCarCrush_spec->count_limits.counts[i][j] = GetAnInt(pF);
+            if (pCarCrush_spec->count_limits.counts[i][j] == 0) {
+                continue;
+            }
+            if (pCarCrush_spec->count_limits.counts[i][j] > 2) {
+                FatalError(kFatalError_TooManyCrushLimits);
+            }
+            for (k = 0; k < pCarCrush_spec->count_limits.counts[i][j]; k++) {
+                pCarCrush_spec->limits.limits[i][j].values[k] = GetAScalar(pF);
+            }
+        }
+    }
+    pCarCrush_spec->field_0x134 = 0;
+    pCarCrush_spec->field_0x144 = 0;
+    pCarCrush_spec->bendability_factor = GetAScalar(pF);
+    pCarCrush_spec->bend_z_min = GetAScalar(pF);
+    pCarCrush_spec->bend_z_max = GetAScalar(pF);
+    pCarCrush_spec->field_0x270 = 0;
+    pCarCrush_spec->field_0x2b0 = 0;
+    pCarCrush_spec->field_0x4b8 = 0;
+    pCarCrush_spec->snappability_factor = GetAScalar(pF);
+    pCarCrush_spec->split_y_pos = GetAScalar(pF);
+    {
+        float x;
+        float y;
+        float z;
+        GetThreeFloats(pF, &x, &y, &z);
+        BrVector3Set(&pCarCrush_spec->driver_position, x, y, z);
+    }
+    pCarCrush_spec->model_actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
+    pCarCrush_spec->actor = BrActorAllocate(BR_ACTOR_NONE, NULL);
+    BrActorAdd(pCarCrush_spec->actor, pCarCrush_spec->model_actor);
+    pCarCrush_spec->actor->identifier = BrResStrDup(pCarCrush_spec->actor, "Sx?!");
+}
+
+// FUNCTION: CARMA2_HW 0x0042a280
+// FUNCTION: CARMA2_SW 0x0042a310
+// FUNCTION: CARMA2_CHEAT 0x0042a410
 int C2_HOOK_FASTCALL LoadCrushDataFile(tCar_crush_buffer* pCar_crush_buffer, const char* pPath, tBrender_storage* pBrender_storage, tCar_crush_spec** pCar_crush_spec) {
-    NOT_IMPLEMENTED();
+    FILE* f;
+    char s[256];
+    int version;
+    int version_le_100;
+    int i;
+
+    *pCar_crush_spec = NULL;
+    pCar_crush_buffer->count_entries = 0;
+    f = DRfopen(pPath, "rt");
+    if (f == NULL) {
+        return 1;
+    }
+    GetALineAndDontArgue(f, s);
+    if (sscanf(s, "VERSION %d", &version) != 1) {
+        FatalError(kFatalError_WrongCrushDataFileVersion_SDD, pPath, 0, 4);
+    }
+    if (version > 100) {
+        version_le_100 = 0;
+        version -= 100;
+    } else {
+        version_le_100 = 1;
+    }
+    if (version != 4) {
+        FatalError(kFatalError_WrongCrushDataFileVersion_SDD, pPath, version, 4);
+    }
+    *pCar_crush_spec = BrMemAllocate(sizeof(tCar_crush_spec), kMem_crush_data);
+    ReadMasterCrushData(f, *pCar_crush_spec);
+    (*pCar_crush_spec)->version_le_100 = version_le_100;
+    (*pCar_crush_spec)->nb_entries = pCar_crush_buffer->count_entries = GetAnInt(f);
+    if (pCar_crush_buffer->count_entries != 0) {
+        if (pCar_crush_buffer->count_entries > kMax_crush_datas) {
+            FatalError(kFatalError_TooManyCrushDatas);
+        }
+        gCrush_data_entry_counter = 1;
+        for (i = 0; i < pCar_crush_buffer->count_entries; i++) {
+            pCar_crush_buffer->entries[i] = BrMemAllocate(sizeof(tCar_crush_buffer_entry), kMem_crush_data);
+            ReadCrushData(f, pCar_crush_buffer->entries[i], pBrender_storage);
+        }
+    }
+    PFfclose(f);
+    return 0;
 }
 
 // LinkCrushDataToActor

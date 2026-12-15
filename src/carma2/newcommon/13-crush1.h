@@ -61,7 +61,7 @@ extern intptr_t C2_HOOK_CDECL CreateDefaultCrushDataCB(br_actor* pActor, void* p
 
 extern void C2_HOOK_FASTCALL CreateDefaultCrushData(br_actor* pActor, tCar_spec* pCar_spec);
 
-// ReadMasterCrushData
+extern void C2_HOOK_FASTCALL ReadMasterCrushData(FILE* pF, tCar_crush_spec* pCarCrush_spec);
 
 extern int C2_HOOK_FASTCALL LoadCrushDataFile(tCar_crush_buffer* pCar_crush_buffer, const char* pPath, tBrender_storage* pBrender_storage, tCar_crush_spec** pCar_crush_spec);
 
