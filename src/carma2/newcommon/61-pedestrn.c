@@ -111,11 +111,6 @@ float gPed_reach_squared;
 // GLOBAL: CARMA2_CHEAT 0x0069be78
 float gPed_min_dist_avoid_collisions_squared;
 
-// GLOBAL: CARMA2_HW 0x007447fc
-// GLOBAL: CARMA2_SW 0x0073b2bc
-// GLOBAL: CARMA2_CHEAT 0x0074be9c
-float gPed_buoyancy_factor;
-
 // GLOBAL: CARMA2_HW 0x0069bc20
 // GLOBAL: CARMA2_SW 0x00695c78
 // GLOBAL: CARMA2_CHEAT 0x006a3798
@@ -875,9 +870,34 @@ inline tPed_remap* C2_HOOK_FASTCALL FindOrOpenRemap(const char* pName) {
 
 // Flip3DStoBRaxes
 
-// ReadMove
+// FUNCTION: CARMA2_HW 0x004047b0
+// FUNCTION: CARMA2_SW 0x004047b0
+// FUNCTION: CARMA2_CHEAT 0x004047b0
+tPed_move* C2_HOOK_FASTCALL FindOrOpenMove(const char* pName, tPed_form* pForm, char* pLooping_reset_flags, br_vector3* pMovement_direction, tU32 pFlags) {
+    int i;
 
-// FindOrOpenMove
+    for (i = 0; i < (int)REC2_ASIZE(gPed_moves); i++) {
+        if (gPed_moves[i] != NULL && strcmp(pName, gPed_moves[i]->name) == 0) {
+            return gPed_moves[i];
+        }
+    }
+    return ReadMove(pName, pForm, pLooping_reset_flags, pMovement_direction, pFlags);
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x00404840
+// STUB: CARMA2_SW 0x00404840
+// STUB: CARMA2_CHEAT 0x00404840
+tPed_move* C2_HOOK_FASTCALL ReadMove(const char* pName, tPed_form* pForm, char* pLooping_reset_flags, br_vector3* pMovement_direction, tU32 pFlags) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 inline void C2_HOOK_FASTCALL RemapVector(br_vector3* pV, const tPed_remap_bone* pRemap) {
     int i;
