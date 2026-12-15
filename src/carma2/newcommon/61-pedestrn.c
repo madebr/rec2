@@ -887,7 +887,7 @@ void C2_HOOK_FASTCALL DisposeRemap(tPed_remap* pRemap) {
 void C2_HOOK_FASTCALL DisposeAllLoadedRemaps(void) {
     int i;
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < (int)REC2_ASIZE(gPed_remaps); i++) {
         if (gPed_remaps[i] != NULL) {
             DisposeRemap(gPed_remaps[i]);
             gPed_remaps[i] = NULL;
@@ -2860,17 +2860,173 @@ inline void C2_HOOK_FASTCALL SetOnGroundVector(tPed_character_instance* pCharact
     BrVector3Set(pNew_pos, pPos->v[0], y + pCharacter->personality->moves[pCharacter->field_0x7].grounding_offset, pPos->v[2]);
 }
 
-// ResetAnimation
+inline void C2_HOOK_FASTCALL ResetAnimation(tPed_character_instance* pCharacter) {
+
+    pCharacter->field_0x1c = 0;
+    pCharacter->field_0x24 = 0;
+    pCharacter->field_0x18 = 0;
+    pCharacter->field_0x8 = -1;
+    if (pCharacter->field_0xbc != NULL) {
+        pCharacter->field_0xbc->field_0x4 = 0.0f;
+        pCharacter->field_0xbc = NULL;
+    }
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0040a050
-// STUB: CARMA2_SW 0x0040a050
-// STUB: CARMA2_CHEAT 0x0040a0c0
+// FUNCTION: CARMA2_HW 0x0040a050
+// FUNCTION: CARMA2_SW 0x0040a050
+// FUNCTION: CARMA2_CHEAT 0x0040a0c0
 int C2_HOOK_FASTCALL SetCharacterMove(tPed_character_instance* pPed, int pMove_action, float pSpeed, int pArg4, int pArg5, tU32 pTime) {
-    NOT_IMPLEMENTED();
+    tPed_personality* personality;
+    tPed_form* form;
+    tPed_move* original_ped_move;
+    tPed_move* ped_move;
+    tPed_move_frame* ped_frame;
+    br_matrix34* character_matrix;
+    int restart;
+    int i;
+    int original_move_index;
+    tS16 original_speed;
+    tS16 speed;
+    float new_speed;
+    float sum;
+    br_euler e;
+    br_vector3 offset;
+
+    personality = pPed->personality;
+    form = personality->form;
+    if (pPed->field_0x7 >= 0) {
+        original_ped_move = pPed->personality->form->moves[pPed->field_0x7].move;
+    } else {
+        original_ped_move = NULL;
+    }
+    character_matrix = GetCharacterMatrixPtr(pPed);
+    restart = pMove_action & 0x40000000;
+    pMove_action &= ~0x40000000;
+    original_move_index = pPed->field_0x7;
+    if (0 <= pMove_action) {
+        for (i = 0; i < form->count_moves; i++) {
+            if (form->moves[i].id == pMove_action) {
+                if (pArg4 < 0) {
+                    pPed->field_0x8 = i;
+                    if (pArg5 != 0) {
+                        pPed->field_0x9 |= 0x4;
+                    } else {
+                        pPed->field_0x9 &= ~0x4;
+                    }
+                } else {
+                    pPed->field_0x7 = i;
+                    if (pArg5 != 0) {
+                        pPed->field_0x9 |= 0x2;
+                    } else {
+                        pPed->field_0x9 &= ~0x2;
+                    }
+                    pPed->field_0x8 = -1;
+                }
+                break;
+            }
+        }
+        if (i == form->count_moves) {
+            return 2;
+        }
+    }
+    original_speed = pPed->field_0x1e;
+    if (pSpeed >= 0.0f) {
+        new_speed = pSpeed;
+    } else {
+        new_speed = -(form->moves[pPed->field_0x7].move->frametime * pSpeed);
+    }
+    speed = (tS16)new_speed;
+    if (pArg4 < 0) {
+        pPed->field_0x20 = speed;
+    } else {
+        pPed->field_0x1e = speed;
+    }
+    if (original_move_index >= 0 && ((form->moves[original_move_index].id == pMove_action && !restart) || pMove_action < 0 || pArg4 < 0)) {
+        return 1;
+    }
+    ped_move = personality->form->moves[pPed->field_0x7].move;
+    BrVector3Set(&offset, 0.0f, 0.0f, 0.0f);
+    if (original_ped_move != NULL && original_ped_move->field_0x2a == 0 && !gPed_overall_movement_disabled) {
+        for (i = pPed->field_0x1c; i > 0; i--) {
+            BrVector3Accumulate(&offset, (br_vector3*)original_ped_move->frames[i].mat.m[3]);
+        }
+    }
+    if (original_ped_move != NULL) {
+        ped_frame = &original_ped_move->frames[pPed->field_0x1c];
+    }
+    ResetAnimation(pPed);
+    if (pArg4 != 0 && original_ped_move != NULL && pTime != 0) {
+        for (i = 0; i < (int)REC2_ASIZE(gPed_morphs); i++) {
+            if (gPed_morphs[i].field_0x4 == 0.0f) {
+                pPed->field_0xbc = &gPed_morphs[i];
+                break;
+            }
+        }
+    }
+    if (pPed->field_0xbc == NULL) {
+        pArg4 = 0;
+    }
+    if (pArg4 != 0) {
+        pPed->field_0xbc->field_0x20 = original_ped_move->field_0x40;
+        sum = 0.0f;
+        if (original_speed != 0 && original_ped_move->field_0x2a == 0) {
+            pPed->field_0xbc->field_0x8.v[0] = (br_scalar)(pPed->field_0xbc->field_0x20.v[0] / (double)(original_ped_move->count_frames * original_speed));
+            pPed->field_0xbc->field_0x8.v[1] = (br_scalar)(pPed->field_0xbc->field_0x20.v[1] / (double)(original_ped_move->count_frames * original_speed));
+            pPed->field_0xbc->field_0x8.v[2] = (br_scalar)(pPed->field_0xbc->field_0x20.v[2] / (double)(original_ped_move->count_frames * original_speed));
+        } else {
+            BrVector3Set(&pPed->field_0xbc->field_0x8, 0.0f, 0.0f, 0.0f);
+        }
+        if (speed != 0 && ped_move->field_0x2a == 0) {
+            pPed->field_0xbc->field_0x14.v[0] = (br_scalar)(ped_move->field_0x34.v[0] / (double)(ped_move->count_frames * speed));
+            pPed->field_0xbc->field_0x14.v[1] = (br_scalar)(ped_move->field_0x34.v[1] / (double)(ped_move->count_frames * speed));
+            pPed->field_0xbc->field_0x14.v[2] = (br_scalar)(ped_move->field_0x34.v[2] / (double)(ped_move->count_frames * speed));
+        } else {
+            BrVector3Set(&pPed->field_0xbc->field_0x14, 0.0f, 0.0f, 0.0f);
+        }
+        e.order = 0;
+        BrMatrix34ToEuler(&e, &ped_frame->mat);
+        pPed->field_0xbc->field_0x2d[0][0] = e.a >> 8;
+        pPed->field_0xbc->field_0x2d[0][1] = e.b >> 8;
+        pPed->field_0xbc->field_0x2d[0][2] = e.c >> 8;
+        BrMatrix34ToEuler(&e, &ped_move->frames[0].mat);
+        pPed->field_0xbc->field_0x2d[0][3] = (e.a >> 8) - pPed->field_0xbc->field_0x2d[0][0];
+        pPed->field_0xbc->field_0x2d[0][4] = (e.b >> 8) - pPed->field_0xbc->field_0x2d[0][1];
+        pPed->field_0xbc->field_0x2d[0][5] = (e.c >> 8) - pPed->field_0xbc->field_0x2d[0][2];
+        for (i = 1; i < form->count_bones; i++) {
+            pPed->field_0xbc->field_0x2d[i][0] = ped_frame->axis[i].euler1;
+            pPed->field_0xbc->field_0x2d[i][1] = ped_frame->axis[i].euler2;
+            pPed->field_0xbc->field_0x2d[i][2] = ped_frame->axis[i].euler3;
+            pPed->field_0xbc->field_0x2d[i][3] = ped_move->frames[0].axis[i].euler1 - ped_frame->axis[i].euler1;
+            pPed->field_0xbc->field_0x2d[i][4] = ped_move->frames[0].axis[i].euler2 - ped_frame->axis[i].euler2;
+            pPed->field_0xbc->field_0x2d[i][5] = ped_move->frames[0].axis[i].euler3 - ped_frame->axis[i].euler3;
+            sum += abs(pPed->field_0xbc->field_0x2d[i][3]) + abs(pPed->field_0xbc->field_0x2d[i][4]) + abs(pPed->field_0xbc->field_0x2d[i][5]);
+        }
+        pPed->field_0xbc->field_0x2c = (pArg4 & 0x40000000) != 0;
+        pPed->field_0xbc->field_0x0 = 0.0f;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
+        pPed->field_0xbc->field_0x4 = 1.0 / (sum / (form->count_bones * 3.0) * (float)(pArg4 & ~0x40000000) / 64.0);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+        pPed->field_0x24 = 0;
+    }
+    if (gPed_retain_root_mode) {
+        RecalculateOrientationOfRoot(pPed);
+        SetCharacterBonePositions(pPed, 3, 0);
+    } else {
+        if (personality->moves[pPed->field_0x7].grounding_mode == ePed_personality_grounded) {
+            SetOnGroundVector(pPed, (br_vector3*)character_matrix->m[3], (br_vector3*)character_matrix->m[3]);
+        }
+        SetCharacterBonePositions(pPed, 0, 0);
+    }
+    return 0;
 }
 
 #ifdef REC2_MATCHING
