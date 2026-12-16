@@ -20,10 +20,15 @@
 #include "globvars.h"
 #include "platform.h"
 
-// MakeVertexAndOffsetIt
+inline void C2_HOOK_FASTCALL MakeVertexAndOffsetIt(br_scalar pX, br_scalar pY, br_scalar pZ, br_model* pModel, int pVertex_num, const br_vector3* pOffset) {
+
+    BrVector3Set(&pModel->vertices[pVertex_num].p, pX, pY, pZ);
+    BrVector3Accumulate(&pModel->vertices[pVertex_num].p, pOffset);
+}
 
 // FUNCTION: CARMA2_HW 0x00401f90
 // FUNCTION: CARMA2_SW 0x00401f90
+// FUNCTION: CARMA2_CHEAT 0x00401f90
 void C2_HOOK_FASTCALL MakeFaceAndTextureIt(br_model* pModel, int pFace_num, br_uint_16 pV0, br_uint_16 pV1, br_uint_16 pV2, br_material* pMaterial) {
 
     pModel->faces[pFace_num].vertices[0] = pV0;
@@ -174,5 +179,25 @@ br_material* C2_HOOK_FASTCALL CreateSimpleMaterial(int pIndex) {
 
 // CalcNegativeXVector
 
-// MakeAISimpleEditSectionHere
+// FUNCTION: CARMA2_HW 0x004020e0
+// FUNCTION: CARMA2_SW 0x004020e0
+// FUNCTION: CARMA2_CHEAT 0x004020e0
+void C2_HOOK_FASTCALL MakeAISimpleEditSectionHere(br_model* pModel, int pVertex_index, int pFace_index, const br_vector3* pStart, const br_vector3* pFinish, br_material* pMaterial_1, br_material* pMaterial_2) {
+    br_vector3 start;
+    br_vector3 finish;
+    br_vector3 offset_up;
+    br_vector3 offset_down;
 
+    BrVector3Set(&offset_up, 0.0f, 0.1f, 0.0f);
+    BrVector3Set(&offset_down, 0.0f, -0.1f, 0.0f);
+    BrVector3Copy(&start, pStart);
+    BrVector3Copy(&finish, pFinish);
+    start.v[1] += 0.15f;
+    finish.v[1] += 0.15f;
+    MakeVertexAndOffsetIt(start.v[0], start.v[1], start.v[2], pModel, pVertex_index, &offset_up);
+    MakeVertexAndOffsetIt(finish.v[0], finish.v[1], finish.v[2], pModel, pVertex_index + 1, &offset_up);
+    MakeVertexAndOffsetIt(start.v[0], start.v[1], start.v[2], pModel, pVertex_index + 2, &offset_down);
+    MakeVertexAndOffsetIt(finish.v[0], finish.v[1], finish.v[2], pModel, pVertex_index + 3, &offset_down);
+    MakeFaceAndTextureIt(pModel, pFace_index + 0, pVertex_index + 1, pVertex_index + 3, pVertex_index + 2, pMaterial_1);
+    MakeFaceAndTextureIt(pModel, pFace_index + 1, pVertex_index + 0, pVertex_index + 1, pVertex_index + 2, pMaterial_2);
+}
