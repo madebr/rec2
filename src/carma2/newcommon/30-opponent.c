@@ -14,6 +14,7 @@
 #include "13-crush1.h"
 #include "23-piping.h"
 #include "26-oppoproc.h"
+#include "39-oil.h"
 #include "41-utility.h"
 #include "53-controls.h"
 #include "56-aiworld.h"
@@ -24,10 +25,12 @@
 #include "c2_stdio.h"
 #include "platform.h"
 #include "rec2_macros.h"
+#include <math.h>
 #include <stdarg.h>
 #include <string.h>
 
 #define CAR_SPEC_IS_ROZZER(CAR_SPEC) (VEHICLE_TYPE_FROM_ID((tU16)(CAR_SPEC)->car_ID) == eVehicle_rozzer)
+#define CAR_SPEC_IS_OPPONENT(CAR_SPEC) (VEHICLE_TYPE_FROM_ID((tU16)(CAR_SPEC)->car_ID) == eVehicle_opponent)
 #define GET_CAR_SPEED_FACTOR(CAR) (CAR_SPEC_IS_ROZZER(CAR) ? gCop_speed_factor : gOpponent_speed_factor)
 
 // GLOBAL: CARMA2_HW 0x0065a3bc
@@ -59,6 +62,11 @@ int gMinTimeOpponentRepair;
 // GLOBAL: CARMA2_SW 0x00741148
 // GLOBAL: CARMA2_CHEAT 0x00751d28
 int gMaxTimeOpponentRepair;
+
+// GLOBAL: CARMA2_HW 0x00691728
+// GLOBAL: CARMA2_SW 0x0068b780
+// GLOBAL: CARMA2_CHEAT 0x006990d4
+tU32 gAcme_frame_count;
 
 // GLOBAL: CARMA2_HW 0x0069173c
 // GLOBAL: CARMA2_SW 0x0068b794
@@ -2026,6 +2034,88 @@ void C2_HOOK_FASTCALL TwoCarsHitEachOther(tCar_spec* pA_car, tCar_spec* pAnother
     }
 }
 
-// RecordOpponentTwattageOccurrence
+// FUNCTION: CARMA2_HW 0x004aeef0
+// FUNCTION: CARMA2_SW 0x004ab060
+// FUNCTION: CARMA2_CHEAT 0x004b0450
+void C2_HOOK_FASTCALL RecordOpponentTwattageOccurrence(tCar_spec* pTwatter, tCar_spec* pTwattee) {
+    int bangness;
+    int twatter_index;
+    int twattee_index;
+    int grudginess_caused_by_damage;
+    int new_grudge_value;
+    float damage;
+    tOpponent_spec* twattee_opponent_spec;
+    tOpponent_spec* twatter_opponent_spec;
+
+    if ((pTwatter == NULL || pTwatter->driver != eDriver_oppo) && (pTwattee == NULL || pTwattee->driver != eDriver_oppo)) {
+        return;
+    }
+    damage = pTwattee->damage_magnitude_accumulator;
+    bangness = (int)MIN(100.0, sqrt(damage * 3.0 * 100000.0));
+    grudginess_caused_by_damage = bangness / 10 + 50 * CAR_SPEC_IS_ROZZER(pTwattee);
+    DoNotDprintf("Frame %0.6d: %s hit %s, damage %f, bangness %d, gBig_bang %d, grudginess %d",
+        gAcme_frame_count,
+        pTwatter->driver_name,
+        pTwattee->driver_name,
+        damage,
+        bangness,
+        gBig_bang,
+        grudginess_caused_by_damage);
+    if (bangness < 5) {
+        return;
+    }
+    pTwatter->last_collision_time = gTime_stamp_for_this_munging;
+    pTwatter->last_person_we_hit = pTwattee;
+    pTwattee->last_collision_time = gTime_stamp_for_this_munging;
+    pTwattee->last_person_to_hit_us = pTwatter;
+    pTwattee->grudge_raised_recently = 1;
+    if (bangness >= gBig_bang || CAR_SPEC_IS_ROZZER(pTwattee)) {
+        pTwattee->big_bang = 1;
+    }
+    if (bangness >= 80) {
+        pTwattee->scary_bang = 1;
+    }
+    if (pTwatter != NULL && pTwatter->driver == eDriver_local_human) {
+        twattee_opponent_spec = GetOpponentSpecFromCarSpec(pTwattee);
+        if (pTwattee->scary_bang && gOpponents[twattee_opponent_spec->index].strength_rating < 5) {
+            StunTheBugger(twattee_opponent_spec, 30 * MIN(100, bangness) + 1000);
+        }
+        twattee_index = twattee_opponent_spec->index;
+        new_grudge_value = grudginess_caused_by_damage + gOpponents[twattee_index].psyche.grudge_against_player;
+        if (new_grudge_value > 100) {
+            new_grudge_value = 100;
+        }
+        gOpponents[twattee_index].psyche.grudge_against_player = new_grudge_value;
+    } else if (pTwattee != NULL && pTwattee->driver == eDriver_local_human) {
+        twatter_opponent_spec = GetOpponentSpecFromCarSpec(pTwatter);
+        if (twatter_opponent_spec->current_objective == eOOT_pursue_and_twat && twatter_opponent_spec->pursue_car_data.pursuee == pTwattee) {
+            twatter_opponent_spec->pursue_car_data.time_last_twatted_em = gTime_stamp_for_this_munging;
+        }
+        twatter_index = twatter_opponent_spec->index;
+        new_grudge_value = gOpponents[twatter_index].psyche.grudge_against_player - (twatter_opponent_spec->current_objective == eOOT_pursue_and_twat ? 0 : 2 * grudginess_caused_by_damage);
+        if (new_grudge_value < 0) {
+            new_grudge_value = 0;
+        }
+        gOpponents[twatter_index].psyche.grudge_against_player = new_grudge_value;
+    } else {
+        twatter_opponent_spec = GetOpponentSpecFromCarSpec(pTwatter);
+        twattee_opponent_spec = GetOpponentSpecFromCarSpec(pTwattee);
+        if (pTwattee->scary_bang && gOpponents[twattee_opponent_spec->index].strength_rating < 5) {
+            StunTheBugger(twattee_opponent_spec, 30 * bangness + 1000);
+        }
+        twatter_index = twatter_opponent_spec->index;
+        twattee_index = twattee_opponent_spec->index;
+        if (twatter_opponent_spec->current_objective == eOOT_pursue_and_twat && twatter_opponent_spec->pursue_car_data.pursuee == pTwattee) {
+            twatter_opponent_spec->pursue_car_data.time_last_twatted_em = gTime_stamp_for_this_munging;
+        }
+        if (CAR_SPEC_IS_OPPONENT(pTwatter) && CAR_SPEC_IS_ROZZER(pTwattee)) {
+            new_grudge_value = grudginess_caused_by_damage + gOpponents[twattee_index].psyche.grudge_against_player;
+            if (new_grudge_value > 100) {
+                new_grudge_value = 100;
+            }
+            gOpponents[twattee_index].psyche.grudge_against_player = new_grudge_value;
+        }
+    }
+}
 
 // GetOpponentMood
