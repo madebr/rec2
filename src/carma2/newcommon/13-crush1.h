@@ -101,7 +101,7 @@ extern void C2_HOOK_FASTCALL InitPhysMasterCrushData(tCar_spec* pCar_spec);
 
 // CheckHingePointOrder
 
-// FindNearestVertex
+extern tU16 C2_HOOK_FASTCALL FindNearestVertex(const br_vector3* pPoint, const br_model* pModel);
 
 // DistanceToBounds
 
