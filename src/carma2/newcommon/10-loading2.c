@@ -55,6 +55,8 @@
 
 #include "c2_string.h"
 
+#include <ctype.h>
+
 // GLOBAL: CARMA2_HW 0x0068c6ec
 // GLOBAL: CARMA2_SW 0x0068673c
 // GLOBAL: CARMA2_CHEAT 0x00693f8c
@@ -1525,13 +1527,90 @@ intptr_t C2_HOOK_CDECL AllocateCarModelData(br_actor* pActor, void* pData) {
     return 0;
 }
 
-// AddCarModelToList
+inline void C2_HOOK_FASTCALL AddCarModelToList(tUser_crush_data* pUser_crush_data, br_model* pModel, int pCount, int pIndex) {
+    int i;
 
-// STUB: CARMA2_HW 0x0048bfa0
-// STUB: CARMA2_SW 0x004891e0
-// STUB: CARMA2_CHEAT 0x0048c380
+    if (pIndex >= 0) {
+        if (pIndex >= pCount) {
+            return;
+        }
+    } else {
+        for (pIndex = 0; pIndex < pCount; pIndex++) {
+            if (pUser_crush_data->models[pIndex] == NULL || pModel->nvertices > pUser_crush_data->models[pIndex]->nvertices) {
+                break;
+            }
+        }
+        if (pIndex == pCount) {
+            return;
+        }
+    }
+    if (pUser_crush_data->models[pIndex] != NULL && pIndex < pCount - 1) {
+#ifdef REC2_FIX_BUGS
+        /* Shift the models up instead of copying models[pIndex] into every later slot */
+        for (i = pCount - 1; i > pIndex; i--) {
+            pUser_crush_data->models[i] = pUser_crush_data->models[i - 1];
+        }
+#else
+        for (i = pIndex; i < pCount - 1; i++) {
+            pUser_crush_data->models[i + 1] = pUser_crush_data->models[i];
+        }
+#endif
+    }
+    pUser_crush_data->models[pIndex] = pModel;
+}
+
+// FUNCTION: CARMA2_HW 0x0048bfa0
+// FUNCTION: CARMA2_SW 0x004891e0
+// FUNCTION: CARMA2_CHEAT 0x0048c380
 intptr_t C2_HOOK_CDECL LinkCarModel(br_actor* pActor, void* pContext) {
-    NOT_IMPLEMENTED();
+    tCrush_model_pool* pool;
+    tUser_crush_data* user_crush_data;
+    br_model* model;
+    char* actor_dot;
+    char* model_dot;
+    int actor_name_length;
+    int model_name_length;
+    int i;
+    int index;
+    int count;
+
+    pool = pContext;
+    if (pActor == NULL || pActor->identifier == NULL) {
+        return 0;
+    }
+    user_crush_data = pActor->user;
+    if (user_crush_data == NULL) {
+        return 0;
+    }
+    actor_dot = strrchr(pActor->identifier, '.');
+    if (actor_dot == NULL) {
+        actor_name_length = strlen(pActor->identifier);
+    } else {
+        actor_name_length = actor_dot - pActor->identifier;
+    }
+    for (i = 0; i < pool->model_count; i++) {
+        model = pool->models[i];
+        if (model == NULL || model->identifier == NULL) {
+            continue;
+        }
+        model_dot = strrchr(model->identifier, '.');
+        if (model_dot == NULL) {
+            model_name_length = strlen(model->identifier);
+        } else {
+            model_name_length = model_dot - model->identifier;
+        }
+        if (model_name_length != actor_name_length || strncmp(model->identifier, pActor->identifier, actor_name_length) != 0) {
+            continue;
+        }
+        count = pool->count_detail_levels;
+        if (model_dot != NULL && isdigit(model_dot[1])) {
+            index = model_dot[1] - '0';
+        } else {
+            index = -1;
+        }
+        AddCarModelToList(user_crush_data, model, count, index);
+    }
+    return 0;
 }
 
 inline void C2_HOOK_FASTCALL LinkCarModelsToActor(br_actor* pActor, br_model** pModels, int pModel_count, int pCount_detail_levels) {

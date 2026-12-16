@@ -78,7 +78,7 @@ extern intptr_t C2_HOOK_CDECL AllocateCarActorData(br_actor* pActor, void* pData
 
 extern intptr_t C2_HOOK_CDECL AllocateCarModelData(br_actor* pActor, void* pData);
 
-// AddCarModelToList
+extern void C2_HOOK_FASTCALL AddCarModelToList(tUser_crush_data* pUser_crush_data, br_model* pModel, int pCount, int pIndex);
 
 extern intptr_t C2_HOOK_CDECL LinkCarModel(br_actor* pActor, void* pContext);
 
