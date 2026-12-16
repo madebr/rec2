@@ -8,8 +8,8 @@
 
 #include "01-network.h"
 
-#include "04-netgame.h"
 #include "00-car.h"
+#include "04-netgame.h"
 #include "08-loading1.h"
 #include "10-loading2.h"
 #include "13-crush1.h"
@@ -34,8 +34,6 @@
 #include "platform.h"
 #include "globvars.h"
 #include "globvrpb.h"
-#include "04-netgame.h"
-#include "41-utility.h"
 
 #include "rec2_macros.h"
 

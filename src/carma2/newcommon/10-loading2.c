@@ -1187,6 +1187,7 @@ void C2_HOOK_FASTCALL ReadMechanicsShapes(tPhysics_shape** pShapes, FILE* pF) {
     char s[256];
     br_vector3 points[64];
 
+    /* Number of 'Bounding shapes' entries. */
     count = GetAnInt(pF);
     for (i = 0; i < count; i++) {
         GetAString(pF, s);
@@ -1197,6 +1198,7 @@ void C2_HOOK_FASTCALL ReadMechanicsShapes(tPhysics_shape** pShapes, FILE* pF) {
             GetThreeFloats(pF, &max_x, &max_y, &max_z);
             BrVector3Set(&shape->box.common.bb.max, max_x, max_y, max_z);
         } else if (DRStricmp(s, "polyhedron") == 0) {
+            /* number of points */
             count_points = GetAnInt(pF);
             if (count_points > 32) {
                 sprintf(s, "Ow! Physics shape is mad (having %d points is silly)", count_points);
