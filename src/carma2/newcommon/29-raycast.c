@@ -427,11 +427,23 @@ int C2_HOOK_CDECL FindHighestCallBack__raycast(br_actor* pActor, br_model* pMode
     return 0;
 }
 
-// STUB: CARMA2_HW 0x004e3bc0
-// STUB: CARMA2_SW 0x004dff50
-// STUB: CARMA2_CHEAT 0x004e9740
+// FUNCTION: CARMA2_HW 0x004e3bc0
+// FUNCTION: CARMA2_SW 0x004dff50
+// FUNCTION: CARMA2_CHEAT 0x004e9740
 void C2_HOOK_FASTCALL FindBestY(br_vector3* pPosition, br_actor* pWorld, br_scalar pStarting_height, br_scalar* pNearest_y_above, br_scalar* pNearest_y_below, br_model** pNearest_above_model, br_model** pNearest_below_model, int* pNearest_above_face_index, int* pNearest_below_face_index) {
-    NOT_IMPLEMENTED();
+
+    gLowest_y_above = 30000.0f;
+    gHighest_y_below = -30000.0f;
+    gCurrent_y = pPosition->v[1] + 1 / (1.28f * 65536.0f);
+    gY_picking_camera->t.t.translate.t = *pPosition;
+    gY_picking_camera->t.t.translate.t.v[1] += pStarting_height;
+    DRScenePick2D(pWorld, gY_picking_camera, FindHighestCallBack__raycast, NULL);
+    *pNearest_y_above = gLowest_y_above;
+    *pNearest_y_below = gHighest_y_below;
+    *pNearest_above_model = gAbove_model;
+    *pNearest_below_model = gBelow_model;
+    *pNearest_above_face_index = gAbove_face_index;
+    *pNearest_below_face_index = gBelow_face_index;
 }
 
 // FUNCTION: CARMA2_HW 0x004e45b0
