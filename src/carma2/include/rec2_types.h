@@ -214,6 +214,7 @@ typedef enum {
 typedef enum {
     eDrone_state_START = 0,
     eDrone_state_RUN = 1,
+    eDrone_state_PAUSE = 2,
     eDrone_state_DEFAULT = 3,
     eDrone_state_STOP = 4,
 } tDroneStateFuncState;

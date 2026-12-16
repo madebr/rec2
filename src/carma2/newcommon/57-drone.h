@@ -17,6 +17,9 @@ extern const char* gAxis_names[3];
 extern const char* gFunk_speed_control_names[2];
 extern const char* gReverseness_type_names[2];
 extern br_vector3 gRender_bounds_centre;
+extern int gDrones_unmodified;
+extern undefined4 gDAT_006820d4;
+extern undefined4 gDAT_006844fc;
 extern int gINT_00681fb0;
 extern const char* gDrone_type_names[4];
 extern int gFrame;
@@ -55,7 +58,7 @@ extern void C2_HOOK_FASTCALL InitDroneCollisionObject(tDrone_spec* pDrone);
 
 extern int C2_HOOK_FASTCALL ReallyAddDroneToPHIL(tDrone_spec* pDrone);
 
-// AddDroneToPHIL
+extern int C2_HOOK_FASTCALL AddDroneToPHIL(tDrone_spec* pDrone);
 
 extern void C2_HOOK_FASTCALL PreprocessDronePaths(void);
 
@@ -89,7 +92,7 @@ extern void C2_HOOK_FASTCALL LoadDrone(int pIndex);
 
 extern void C2_HOOK_FASTCALL PauseDroneState(tDrone_spec* pDrone);
 
-// UnPauseDroneState
+extern void C2_HOOK_FASTCALL UnPauseDroneState(tDrone_spec* pDrone);
 
 extern void C2_HOOK_FASTCALL NewDroneState(tDrone_spec* pDrone, int pNew_state);
 
@@ -111,7 +114,7 @@ extern void C2_HOOK_FASTCALL InitDroneSpec(tDrone_spec* pDrone_spec, int pNode);
 
 // DroneOrientationChanged
 
-// DroneyObjectInSensiblePlace
+extern int C2_HOOK_FASTCALL DroneyObjectInSensiblePlace(tPhysics_object* pObject, tPhysics_object* pList);
 
 extern void C2_HOOK_FASTCALL StopRenderingThisDrone(tDrone_spec* pDrone);
 
@@ -119,9 +122,9 @@ extern void C2_HOOK_FASTCALL StopProcessingThisDrone(tDrone_spec* pDrone, int pF
 
 extern void C2_HOOK_FASTCALL StartRenderingThisDrone(tDrone_spec* pDrone);
 
-// CheckDroneInSensiblePlaceBeforeStartingToProcessTheCuntingThing
+extern int C2_HOOK_FASTCALL CheckDroneInSensiblePlaceBeforeStartingToProcessTheCuntingThing(tDrone_spec* pDrone);
 
-// StartProcessingThisDrone
+extern void C2_HOOK_FASTCALL StartProcessingThisDrone(tDrone_spec* pDrone);
 
 extern int C2_HOOK_FASTCALL DroneCarWithinProcessingDistance(const br_vector3* pPos);
 
