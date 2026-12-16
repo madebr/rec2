@@ -21,6 +21,7 @@
 #include "60-phil.h"
 #include "70-packfile.h"
 #include "globvars.h"
+#include "globvrkm.h"
 #include "globvrme.h"
 #include "globvrpb.h"
 #include "c2_stdio.h"
@@ -121,6 +122,7 @@ tU8* gBit_per_node;
 
 // GLOBAL: CARMA2_HW 0x00691764
 // GLOBAL: CARMA2_SW 0x0068b7bc
+// GLOBAL: CARMA2_CHEAT 0x00699114
 float gIn_view_distance;
 
 // GLOBAL: CARMA2_HW 0x0069176c
@@ -152,6 +154,11 @@ int gStart_jumped;
 // GLOBAL: CARMA2_SW 0x0068b7a8
 // GLOBAL: CARMA2_CHEAT 0x006990fc
 int gAcknowledged_start;
+
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x00699100
+int gProcessing_opponents;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0074c7c0
 // GLOBAL: CARMA2_SW 0x00742e80
@@ -201,6 +208,7 @@ float gCop_pursuit_speed_percentage_multiplier;
 
 // GLOBAL: CARMA2_HW 0x00691768
 // GLOBAL: CARMA2_SW 0x0068b7c0
+// GLOBAL: CARMA2_CHEAT 0x00699118
 float gHead_on_cos_value;
 
 // FUNCTION: CARMA2_HW 0x004a8160
@@ -1070,9 +1078,33 @@ void C2_HOOK_FASTCALL ChooseNewObjective(tOpponent_spec* pOpponent_spec, int pMu
 
 // ProcessThisOpponent
 
-// IsNetCarActive
+static inline int C2_HOOK_FASTCALL IsNetCarActive(br_vector3* pPoint) {
+    br_vector3 tv;
 
-// NoteCarsCurrentlyUsed
+    BrVector3Sub(&tv, &gProgram_state.current_car.car_master_actor->t.t.translate.t, pPoint);
+    if (BrVector3LengthSquared(&tv) < 100.0f) {
+        return 1;
+    } else if (gCar_to_view != &gProgram_state.current_car) {
+        BrVector3Sub(&tv, &gCar_to_view->car_master_actor->t.t.translate.t, pPoint);
+        if (BrVector3LengthSquared(&tv) < 100.0f) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static inline void C2_HOOK_FASTCALL NoteCarsCurrentlyUsed(tPhysics_object** pCollision_infos, int* pCount) {
+    tPhysics_object* current;
+    tPhysics_object* next;
+
+    for (current = PHILGetFirstObject(); current != NULL; current = next) {
+        next = PHILGetNextObject(current);
+        if (current != NULL && current->owner != NULL && current->flags_0x238 == 1 && ((tCar_spec*)current->owner)->driver > 5) {
+            pCollision_infos[*pCount] = current;
+            *pCount += 1;
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004a7ea0
 // FUNCTION: CARMA2_SW 0x004a4010
@@ -1105,11 +1137,93 @@ void C2_HOOK_FASTCALL RemoveAnythingStillInList(tPhysics_object** pList, int pCo
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004a7a80
-// STUB: CARMA2_SW 0x004a3bf0
-// STUB: CARMA2_CHEAT 0x004a8d90
+// FUNCTION: CARMA2_HW 0x004a7a80
+// FUNCTION: CARMA2_SW 0x004a3bf0
+// FUNCTION: CARMA2_CHEAT 0x004a8d90
 void C2_HOOK_FASTCALL RebuildActiveCarList(void) {
-    NOT_IMPLEMENTED();
+    int new_count_active_cars;
+    int count_used_cars;
+    tPhysics_object* used_cars[1000];
+    int i;
+
+    new_count_active_cars = gNum_active_cars;
+    if (gActive_car_list_rebuild_required) {
+        gActive_car_list_rebuild_required = 0;
+        count_used_cars = 0;
+        NoteCarsCurrentlyUsed(used_cars, &count_used_cars);
+        new_count_active_cars = 0;
+        for (i = 0; i < 1; i++) { /* GetCarCount(eVehicle_self) */
+            tCar_spec* car;
+
+            if (i > 0) {
+                PDFatalError("mGet_car_count( eVehicle_self ) > 1 - I didn't know this could happen!");
+            }
+            car = &gProgram_state.current_car;
+            if (!car->disabled || gAction_replay_mode) {
+                gActive_car_list[new_count_active_cars] = car;
+                new_count_active_cars++;
+                car->active = 1;
+                AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+            }
+        }
+        if (gNet_mode == eNet_mode_host) {
+            for (i = 0; i < GetCarCount(eVehicle_net_player); i++) {
+                tCar_spec* car;
+
+                car = GetCarSpec(eVehicle_net_player, i);
+                if (!car->disabled) {
+                    gActive_car_list[new_count_active_cars] = car;
+                    new_count_active_cars++;
+                    car->active = 1;
+                    AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+                } else {
+                    car->active = 0;
+                }
+            }
+        } else if (gNet_mode == eNet_mode_client) {
+            for (i = 0; i < GetCarCount(eVehicle_net_player); i++) {
+                tCar_spec* car;
+
+                car = GetCarSpec(eVehicle_net_player, i);
+                if (!car->disabled && IsNetCarActive(&car->car_master_actor->t.t.translate.t)) {
+                    gActive_car_list[new_count_active_cars] = car;
+                    new_count_active_cars++;
+                    car->active = 1;
+                    AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+                } else {
+                    car->active = 0;
+                }
+            }
+        }
+        for (i = 0; i < gProgram_state.AI_vehicles.number_of_opponents; i++) {
+            tCar_spec* car;
+
+            car = GetCarSpec(eVehicle_opponent, i);
+            if (gProgram_state.AI_vehicles.opponents[i].physics_me || gAction_replay_mode) {
+                gActive_car_list[new_count_active_cars] = car;
+                new_count_active_cars++;
+                car->active = 1;
+                AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+            } else {
+                car->active = 0;
+            }
+        }
+        for (i = 0; i < gNumber_of_cops_before_faffage; i++) {
+            tCar_spec* car;
+
+            car = GetCarSpec(eVehicle_rozzer, i);
+            if (gProgram_state.AI_vehicles.cops[i].physics_me || gAction_replay_mode) {
+                gActive_car_list[new_count_active_cars] = car;
+                new_count_active_cars++;
+                car->active = 1;
+                AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+            }
+        }
+        RemoveAnythingStillInList(used_cars, count_used_cars);
+    }
+    if (gNum_active_cars != new_count_active_cars) {
+        gNum_active_cars = new_count_active_cars;
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -1824,6 +1938,9 @@ void C2_HOOK_FASTCALL InitOpponents(tRace_info* pRace_info) {
 
     gNext_grudge_reduction = gTime_stamp_for_this_munging + 10000;
     gGrudge_reduction_per_period = 3 - gProgram_state.skill_level;
+#ifdef REC2_CHEAT
+    gProcessing_opponents = 1;
+#endif
     gFirst_frame = 1;
     gAcknowledged_start = 0;
     gStart_jumped = 0;
@@ -2205,6 +2322,7 @@ void C2_HOOK_FASTCALL InitOpponentPsyche(int pOpponent_index) {
 
 // FUNCTION: CARMA2_HW 0x004aeeb0
 // FUNCTION: CARMA2_SW 0x004ab020
+// FUNCTION: CARMA2_CHEAT 0x004b0410
 void C2_HOOK_FASTCALL TwoCarsHitEachOther(tCar_spec* pA_car, tCar_spec* pAnother_car) {
 
     if (pA_car != NULL && pA_car->driver == eDriver_local_human) {
