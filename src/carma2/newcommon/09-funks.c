@@ -17,6 +17,7 @@
 #include "38-flicplay.h"
 #include "41-utility.h"
 #include "52-errors.h"
+#include "57-drone.h"
 #include "63-loading3.h"
 #include "70-packfile.h"
 #include "globvars.h"
@@ -54,11 +55,6 @@ const char* gFunk_nature_names[4] = { "constant", "distance", "lastlap", "otherl
 // GLOBAL: CARMA2_SW 0x00650a98
 // GLOBAL: CARMA2_CHEAT 0x0065c430
 const char* gGroove_nature_names[2] = { "constant", "distance" };
-
-// GLOBAL: CARMA2_HW 0x00655bb8
-// GLOBAL: CARMA2_SW 0x00650aa0
-// GLOBAL: CARMA2_CHEAT 0x0065c438
-const char* gAxis_names[3] = { "x", "y", "z" };
 
 // GLOBAL: CARMA2_HW 0x00655bc8
 // GLOBAL: CARMA2_SW 0x00650ab0

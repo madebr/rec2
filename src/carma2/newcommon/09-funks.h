@@ -26,7 +26,6 @@ extern const char* gTime_mode_names[2];
 extern const char* gFunk_move_names[7];
 extern const char* gFunk_nature_names[4];
 extern const char* gGroove_nature_names[2];
-extern const char* gAxis_names[3];
 extern const char* gLollipop_names[3];
 extern const char* gGroove_path_names[2];
 extern const char* gGroove_object_names[4];
