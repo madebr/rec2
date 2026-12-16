@@ -247,7 +247,7 @@ int C2_HOOK_FASTCALL DRModelPick2D_finteray(br_model* pModel, br_material* pMate
                 this_material = pMaterial;
             }
             d = BrVector3Dot(&fp->eqn, pRay_dir);
-            if ((float)fabs(d) < 2.3841858e-7f) {
+            if ((float)fabs(d) < 2 * BR_SCALAR_EPSILON) {
                 continue;
             }
             if (this_material != NULL && this_material->identifier != NULL
