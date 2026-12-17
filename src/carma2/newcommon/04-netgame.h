@@ -52,7 +52,7 @@ extern void C2_HOOK_FASTCALL FillInSimpleCarPos(tNet_message_chunk* pContents, i
 
 extern void C2_HOOK_FASTCALL ReceivedCopInfo(void);
 
-// SendAllNonCarPositions
+extern void C2_HOOK_FASTCALL SendAllNonCarPositions(tNet_game_player_info* pPlayer);
 
 // ReceivedNonCarPosition
 
@@ -122,7 +122,7 @@ extern void C2_HOOK_FASTCALL InitPlayers(void);
 
 extern void C2_HOOK_FASTCALL UseGeneralScore(int pScore);
 
-// NetSendEnvironmentChanges
+extern void C2_HOOK_FASTCALL NetSendEnvironmentChanges(tNet_game_player_info* pPlayer);
 
 extern void C2_HOOK_FASTCALL CheckForNeedyEnvironmentRecipients(void);
 
