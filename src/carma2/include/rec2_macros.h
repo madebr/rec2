@@ -31,6 +31,8 @@
 
 #define V11MODEL(model) (((v11model*)model->prepared))
 
+#define ACTOR_AS_CAMERA(A) ((br_camera*)(A)->type_data)
+
 #define WORLD_SCALE 6.9f
 #define WORLD_SCALE_D 6.9
 #define GRAVITY_D 9.8
