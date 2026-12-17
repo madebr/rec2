@@ -223,7 +223,7 @@ void C2_HOOK_FASTCALL CalcNegativeXVector(br_vector3* pNegative_x_vector, const 
 
     BrVector3Sub(&path_vector, pFinish, pStart);
     BrVector3Set(&positive_y_vector, 0.0f, 1.0f, 0.0f);
-    BrVector3Cross(pNegative_x_vector, &positive_y_vector, &path_vector);
+    BrVector3Cross(pNegative_x_vector, &path_vector, &positive_y_vector);
     BrVector3Normalise(pNegative_x_vector, pNegative_x_vector);
     BrVector3Scale(pNegative_x_vector, pNegative_x_vector, pLength);
 }
@@ -243,7 +243,7 @@ void C2_HOOK_FASTCALL MakeAISimpleEditSectionHere(br_model* pModel, int pVertex_
     BrVector3Copy(&finish, pFinish);
     start.v[1] += 0.15f;
     finish.v[1] += 0.15f;
-    MakeVertexAndOffsetIt(start.v[0], start.v[1], start.v[2], pModel, pVertex_index, &offset_up);
+    MakeVertexAndOffsetIt(start.v[0], start.v[1], start.v[2], pModel, pVertex_index + 0, &offset_up);
     MakeVertexAndOffsetIt(finish.v[0], finish.v[1], finish.v[2], pModel, pVertex_index + 1, &offset_up);
     MakeVertexAndOffsetIt(start.v[0], start.v[1], start.v[2], pModel, pVertex_index + 2, &offset_down);
     MakeVertexAndOffsetIt(finish.v[0], finish.v[1], finish.v[2], pModel, pVertex_index + 3, &offset_down);
