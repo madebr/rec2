@@ -3622,7 +3622,13 @@ void C2_HOOK_FASTCALL FireSomeBitsOffCar(tCar_spec* pCar) {
 
 // DoSpams
 
-// CrushBendFlapRend
+// STUB: CARMA2_HW 0x00436170
+// STUB: CARMA2_SW 0x004361a0
+// STUB: CARMA2_CHEAT 0x00436360
+void C2_HOOK_FASTCALL CrushBendFlapRend(void) {
+
+    NOT_IMPLEMENTED();
+}
 
 inline void C2_HOOK_FASTCALL SphericizeModel(br_model* pModel, br_vector3* pCenter, br_scalar pRadius) {
     tU16 i;

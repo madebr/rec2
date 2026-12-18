@@ -1413,6 +1413,7 @@ address,type,x-text
 0x005a1c38,string,"Stat2 : yyy"
 0x005a1c88,string,"stat4 : blab"
 0x005a2d68,string,"Junkyard"
+0x00653360,string,"\xf9%s %s"
 0x0065bf38,string,"NETDEFLT.TXT"
 0x0065bf4c,string,"Error - Menu item number mismatch "
 0x0065bf70,string,"INTRFACE"

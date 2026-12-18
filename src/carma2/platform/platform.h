@@ -164,6 +164,12 @@ extern int C2_HOOK_FASTCALL PDGetJoy1X(void);
 
 extern int C2_HOOK_FASTCALL PDGetJoy1Y(void);
 
+#ifdef REC2_CHEAT
+extern int C2_HOOK_FASTCALL  PDGetJoy2X_004594d0(void);
+
+extern int C2_HOOK_FASTCALL  PDGetJoy2Y_004597f0(void);
+#endif
+
 extern tU32 C2_HOOK_FASTCALL PDGetJoy2Button1(void);
 
 extern tU32 C2_HOOK_FASTCALL PDGetJoy2Button2(void);

@@ -3814,5 +3814,11 @@ void C2_HOOK_FASTCALL DoQueuedNetSmashes(void) {
 
 // ReceivedSmashShraps
 
-// MungeSmashEdgeTriggers
+// STUB: CARMA2_HW 0x004f64d0
+// STUB: CARMA2_SW 0x004f2130
+// STUB: CARMA2_CHEAT 0x004fc170
+void C2_HOOK_FASTCALL MungeSmashEdgeTriggers(tU32 pTime) {
+
+    NOT_IMPLEMENTED();
+}
 

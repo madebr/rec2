@@ -66,4 +66,10 @@ extern void C2_HOOK_FASTCALL ShowSpecialVolumes(void);
 
 extern void C2_HOOK_FASTCALL HideSpecialVolumes(void);
 
+#ifdef REC2_CHEAT
+extern void C2_HOOK_FASTCALL FUN_00516c10(void);
+
+extern void C2_HOOK_FASTCALL FUN_00516c20(void);
+#endif
+
 #endif // GUARD_11_WORLD1_H

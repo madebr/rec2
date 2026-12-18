@@ -181,6 +181,7 @@ inline void C2_HOOK_FASTCALL PerformTreeSurgery(tBrender_storage* pStorage, br_m
 }
 
 inline void C2_HOOK_FASTCALL PossibleTreeSurgery(br_model* pModel) {
+#ifdef REC2_HW
     char name_replacement[36];
 
     if (pModel == NULL || pModel->identifier == NULL) {
@@ -189,6 +190,10 @@ inline void C2_HOOK_FASTCALL PossibleTreeSurgery(br_model* pModel) {
     if (ModelIsATree(pModel, name_replacement)) {
         PerformTreeSurgery(&gTrack_storage_space, pModel, name_replacement);
     }
+#endif
+#ifdef REC2_SW
+    (void)pModel;
+#endif
 }
 
 inline void C2_HOOK_FASTCALL AddExceptionToList(tMaterial_exception** pList, tMaterial_exception* pItem) {
@@ -368,7 +373,9 @@ void C2_HOOK_FASTCALL LoadTrack(const char* pFile_name, tTrack_spec* pTrack_spec
     char short_track_name[32];
     char local_directory[256];
     char local_name[256];
+#ifdef REC2_HW
     char local_race_path[256];
+#endif
     char race_lighting_path[256];
     char race_desc_path[256];
     char actor_path[256];
@@ -393,9 +400,11 @@ void C2_HOOK_FASTCALL LoadTrack(const char* pFile_name, tTrack_spec* pTrack_spec
     strcpy(local_name, gCurrent_load_name);
 
     PathCat(gRace_path, gApplication_path, local_directory);
-    strcpy(local_race_path, gRace_path);
 
+#ifdef REC2_HW
+    strcpy(local_race_path, gRace_path);
     LoadExceptionsFileForTrack(local_race_path);
+#endif
 
     PathCat(gRace_path, gRace_path, local_name);
     twt = OpenPackFileAndSetTiffLoading(gRace_path);
@@ -1062,7 +1071,13 @@ void C2_HOOK_FASTCALL ProcessTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, b
     }
 }
 
-// AnimateSky
+// STUB: CARMA2_HW 0x00506e80
+// STUB: CARMA2_SW 0x005022d0
+// STUB: CARMA2_CHEAT 0x0050c870
+void C2_HOOK_FASTCALL AnimateSky(void) {
+
+    NOT_IMPLEMENTED();
+}
 
 // CombineBounds
 

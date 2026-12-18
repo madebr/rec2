@@ -49,15 +49,15 @@ extern void C2_HOOK_FASTCALL DoActionReplayHeadups(void);
 
 // PostProcess
 
-// DoActionReplay
+extern void C2_HOOK_FASTCALL DoActionReplay(tU32 pFrame_period);
 
 // MoveToEndOfReplay
 
 // MoveToStartOfReplay
 
-// PollActionReplayControls
+extern void C2_HOOK_FASTCALL PollActionReplayControls(tU32* pFrame_period, tU32* pAverage_frame_period);
 
-// CheckReplayTurnOn
+extern void C2_HOOK_FASTCALL CheckReplayTurnOn(void);
 
 // InitializeActionReplayPix
 

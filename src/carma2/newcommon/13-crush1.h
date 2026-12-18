@@ -401,7 +401,7 @@ extern void C2_HOOK_FASTCALL FireSomeBitsOffCar(tCar_spec* pCar);
 
 // DoSpams
 
-// CrushBendFlapRend
+extern void C2_HOOK_FASTCALL CrushBendFlapRend(void);
 
 extern void C2_HOOK_FASTCALL SphericizeModel(br_model* pModel, br_vector3* pCenter, br_scalar pRadius);
 

@@ -217,11 +217,6 @@ tU32 gLast_time_credit_amount;
 // GLOBAL: CARMA2_CHEAT 0x007a6144
 int gNet_ped_headup;
 
-// GLOBAL: CARMA2_HW 0x0079eaa8
-// GLOBAL: CARMA2_SW 0x00795008
-// GLOBAL: CARMA2_CHEAT 0x007a6148
-int gCredits_won_headup;
-
 // GLOBAL: CARMA2_HW 0x0079eac0
 // GLOBAL: CARMA2_SW 0x00795020
 // GLOBAL: CARMA2_CHEAT 0x007a6160
@@ -231,6 +226,16 @@ int gOld_times[10];
 // GLOBAL: CARMA2_SW 0x00795048
 // GLOBAL: CARMA2_CHEAT 0x007a6188
 int gNet_cash_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eb00
+// GLOBAL: CARMA2_SW 0x00795060
+// GLOBAL: CARMA2_CHEAT 0x007a61a0
+char gHeadup_oppo_ped_text[64];
+
+// GLOBAL: CARMA2_HW 0x0079eaa8
+// GLOBAL: CARMA2_SW 0x00795008
+// GLOBAL: CARMA2_CHEAT 0x007a6148
+int gCredits_won_headup;
 
 // GLOBAL: CARMA2_HW 0x0079eaec
 // GLOBAL: CARMA2_SW 0x0079504c
@@ -252,13 +257,11 @@ int gPed_kill_count_headup;
 // GLOBAL: CARMA2_CHEAT 0x007a6198
 int gCar_kill_count_headup;
 
-// GLOBAL: CARMA2_HW 0x0079eb00
-char gHeadup_oppo_ped_text[64];
-
 // GLOBAL: CARMA2_HW 0x0079eb40
 // GLOBAL: CARMA2_SW 0x007950a0
 // GLOBAL: CARMA2_CHEAT 0x007a61e0
 int gTime_awarded_headup;
+
 
 // GLOBAL: CARMA2_HW 0x0067f888
 // GLOBAL: CARMA2_SW 0x00679ff4
@@ -519,6 +522,14 @@ inline void C2_HOOK_FASTCALL KillOldestQueuedHeadup(void) {
 
     gQueued_headup_count -= 1;
     memcpy(&gQueued_headups[0], &gQueued_headups[1], gQueued_headup_count * sizeof(tQueued_headup));
+}
+
+// STUB: CARMA2_HW 0x004497b0
+// STUB: CARMA2_SW 0x00449900
+// STUB: CARMA2_CHEAT 0x00449cc0
+void C2_HOOK_FASTCALL ClearQueuedHeadups(void) {
+
+    NOT_IMPLEMENTED();
 }
 
 #ifdef REC2_MATCHING

@@ -219,35 +219,50 @@ static int C2_HOOK_FASTCALL InitDirectInput(void) {
     return 0;
 }
 
-static int C2_HOOK_FASTCALL AcquireDInputJoystickDevice(int pIndex) {
+// FUNCTION: CARMA2_CHEAT 0x00459130
+inline int C2_HOOK_FASTCALL AcquireDInputJoystickDevice(int pIndex) {//
     IDirectInputDevice2A *device;
     HRESULT result;
 
-    if (gDirectInputJoystickHandle == NULL) {
-        return -1;
-    }
-    device = gDirectInputJoystickDevices[pIndex];
-    if (device == NULL) {
-        return -1;
-    }
-    result = IDirectInputDevice2_Acquire(device);
-    if (result == DI_OK) {
-        dr_dprintf("Joystick #%d acquired\n", pIndex);
-        return 1;
-    } else if (result == DI_NOEFFECT) {
-        dr_dprintf("Joystick #%d already acquired\n", pIndex);
-        return 1;
-    } else if (result == DIERR_INVALIDPARAM) {
-        dr_dprintf("Joystick %d DIERR_INVALIDPARAM\n", pIndex);
-        return 0;
-    } else if (result == DIERR_OTHERAPPHASPRIO) {
-        dr_dprintf("Joystick %d DIERR_OTHERAPPHASPRIO\n", pIndex);
-        return 0;
+    if (gDirectInputJoystickHandle != NULL && gDirectInputJoystickDevices[pIndex] != NULL) {
+        device = gDirectInputJoystickDevices[pIndex];
+        if (device == NULL) {
+            return -1;
+        }
+        device = gDirectInputJoystickDevices[pIndex];
+        result = IDirectInputDevice2_Acquire(device);
+        if (result == DI_OK) {
+            dr_dprintf("Joystick #%d acquired\n", pIndex);
+            return 1;
+        } else if (result == DI_NOEFFECT) {
+            dr_dprintf("Joystick #%d already acquired\n", pIndex);
+            return 1;
+        } else if (result == DIERR_INVALIDPARAM) {
+            dr_dprintf("Joystick %d DIERR_INVALIDPARAM\n", pIndex);
+            return 0;
+        } else if (result == DIERR_OTHERAPPHASPRIO) {
+            dr_dprintf("Joystick %d DIERR_OTHERAPPHASPRIO\n", pIndex);
+            return 0;
+        } else {
+            dr_dprintf("Unknown Error acquiring joystick %d\n", pIndex);
+            return 0;
+        }
     } else {
-        dr_dprintf("Unknown Error acquiring joystick %d\n", pIndex);
-        return 0;
+        return -1;
     }
 }
+
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x004594d0
+int C2_HOOK_FASTCALL  PDGetJoy2X_004594d0(void) {
+    NOT_IMPLEMENTED();
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004597f0
+int C2_HOOK_FASTCALL  PDGetJoy2Y_004597f0(void) {
+    NOT_IMPLEMENTED();
+}
+#endif
 
 // FUNCTION: CARMA2_HW 0x004589d0
 // FUNCTION: CARMA2_SW 0x00458760

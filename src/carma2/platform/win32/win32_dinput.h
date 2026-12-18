@@ -90,4 +90,6 @@ extern tJoystick_force_effect* C2_HOOK_FASTCALL GetJoystickEffect(int pIndex);
 
 extern void C2_HOOK_FASTCALL DownloadDinputFFBEffectAtIndex(int index);
 
+extern int C2_HOOK_FASTCALL AcquireDInputJoystickDevice(int pIndex);
+
 #endif // C2_WIN32_INPUT_H

@@ -85,6 +85,11 @@ float gCamera_cockpit_hither;
 // GLOBAL: CARMA2_CHEAT 0x007a6648
 tActionReplayCameraMode gAction_replay_camera_mode;
 
+// GLOBAL: CARMA2_HW 0x0058f624
+// GLOBAL: CARMA2_SW 0x0058a624
+// GLOBAL: CARMA2_CHEAT 0x005946b4
+float gInternal_camera_position = 1.0f;
+
 // DoCameraControls
 
 // FrozenCamera

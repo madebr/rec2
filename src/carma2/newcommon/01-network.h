@@ -22,6 +22,8 @@ extern int rr_mid;
 extern int rr_max;
 extern int gInitialised_grid;
 extern int gReceived_game_scores;
+extern float gReceive_packet_rate;
+extern float gSend_packet_rate;
 #ifdef REC2_HW
 extern br_actor* gNetscore_box_universe;
 extern br_material* gNetscore_box_materials[4];
