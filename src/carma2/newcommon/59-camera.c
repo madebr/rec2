@@ -138,7 +138,7 @@ tActionReplayCameraMode gAction_replay_camera_mode;
 // GLOBAL: CARMA2_HW 0x0058f624
 // GLOBAL: CARMA2_SW 0x0058a624
 // GLOBAL: CARMA2_CHEAT 0x005946b4
-float gInternal_camera_position = 1.0f;
+float gMounted_camera_position = 1.0f;
 
 inline void C2_HOOK_FASTCALL DoCameraControls(tCamera_key_flags* pCamera_controls, tU32 pTime) {
     int flag;
@@ -614,7 +614,92 @@ void C2_HOOK_FASTCALL ToggleCockpit(void) {
     }
 }
 
-// PositionCarMountedCamera
+// FUNCTION: CARMA2_HW 0x0040f590
+// FUNCTION: CARMA2_SW 0x0040f570
+// FUNCTION: CARMA2_CHEAT 0x0040f650
+void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
+    // GLOBAL: CARMA2_HW 0x00679300
+    // GLOBAL: CARMA2_SW 0x00673a70
+    // GLOBAL: CARMA2_CHEAT 0x00680bb0
+    static float speed;
+#ifdef REC2_CHEAT
+    // GLOBAL: CARMA2_CHEAT 0x00680bd8
+    static float dev_speed;
+#endif
+    br_matrix34* mat;
+    br_matrix34* car_mat;
+    br_vector3 offset;
+    br_scalar p;
+    br_scalar inv;
+    br_scalar bx;
+    br_scalar by;
+    br_scalar bz;
+    br_scalar cx;
+    br_scalar cy;
+    br_scalar cz;
+
+    mat = &gCamera->t.t.mat;
+    car_mat = &pCar->car_master_actor->t.t.mat;
+#ifdef REC2_CHEAT
+    if (PDKeyDown(25) && (gMounted_camera_position == 0.0f || gMounted_camera_position == 1.0f)) {
+        int camera_index;
+
+        dev_speed = (float)(dev_speed + 1e-5);
+        camera_index = (int)gMounted_camera_position;
+        if (gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[2] -= dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit2 && !gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[2] += dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit1 && gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[1] -= dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit2 && gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[1] += dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit3) {
+            pCar->camera_positions[camera_index].v[0] -= dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit4) {
+            pCar->camera_positions[camera_index].v[0] += dev_speed * (float) pTime;
+        } else {
+            dev_speed = 0.0f;
+        }
+    } else
+#endif
+    {
+        if (gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit0 && speed >= 0.0f) {
+            speed = -0.0002f;
+        } else if (gCamera_key_flags.field_0x0_bit2 && !gCamera_key_flags.field_0x0_bit0 && speed <= 0.0f) {
+            speed = 0.0002f;
+        }
+        gMounted_camera_position += speed * pTime;
+        if (gMounted_camera_position > 1.0f) {
+            speed = 0.0f;
+            gMounted_camera_position = 1.0f;
+        } else if (gMounted_camera_position < 0.0f) {
+            speed = 0.0f;
+            gMounted_camera_position = 0.0f;
+        }
+    }
+    p = gMounted_camera_position;
+    // FIXME: Vector3Lerp(&offset, &pCar->camera_positions[1], &pCar->camera_positions[0], p);
+    bx = pCar->camera_positions[0].v[0];
+    by = pCar->camera_positions[0].v[1];
+    inv = 1.0f - p;
+    bz = pCar->camera_positions[0].v[2];
+    cx = pCar->camera_positions[1].v[0];
+    cy = pCar->camera_positions[1].v[1];
+    cz = pCar->camera_positions[1].v[2];
+    offset.v[0] = cx * p + bx * inv;
+    offset.v[1] = cy * p + by * inv;
+    offset.v[2] = cz * p + bz * inv;
+    BrMatrix34Copy(mat, car_mat);
+    BrMatrix34PreTranslate(mat, offset.v[0], offset.v[1], offset.v[2]);
+    if (speed < 0.0f) {
+        speed = (float)(speed - 0.0001);
+    }
+    if (speed > 0.0f) {
+        speed = (float)(speed + 0.0001);
+    }
+    CollideCamera2(&pCar->pos, (br_vector3*)mat->m[3], NULL, 0, NULL);
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)

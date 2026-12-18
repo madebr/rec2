@@ -30,7 +30,7 @@ extern br_actor* gPed_actor;
 
 extern float gCamera_cockpit_hither;
 extern tActionReplayCameraMode gAction_replay_camera_mode;
-extern float gInternal_camera_position;
+extern float gMounted_camera_position;
 
 extern void C2_HOOK_FASTCALL DoCameraControls(tCamera_key_flags* pCamera_controls, tU32 pTime);
 
@@ -62,7 +62,7 @@ extern void C2_HOOK_FASTCALL ChangeCameraType(void);
 
 extern void C2_HOOK_FASTCALL ToggleCockpit(void);
 
-// PositionCarMountedCamera
+extern void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime);
 
 extern void C2_HOOK_FASTCALL PositionExternalCamera(tCar_spec* pCar_spec, tU32 pTime);
 

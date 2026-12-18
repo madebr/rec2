@@ -340,9 +340,9 @@ inline void C2_HOOK_FASTCALL MungeHeadups(void) {
     } else {
         if (gAction_replay_camera_mode == kActionReplayCameraMode_Internal && PDKeyDown(25)) {
             sprintf(the_text, "Camera pos  %8.3f,  %8.3f, %8.3f",
-                gCar_to_view->camera_positions[(int)gInternal_camera_position].v[0],
-                gCar_to_view->camera_positions[(int)gInternal_camera_position].v[1],
-                gCar_to_view->camera_positions[(int)gInternal_camera_position].v[2]);
+                gCar_to_view->camera_positions[(int)gMounted_camera_position].v[0],
+                gCar_to_view->camera_positions[(int)gMounted_camera_position].v[1],
+                gCar_to_view->camera_positions[(int)gMounted_camera_position].v[2]);
             ChangeHeadupText(gProgram_state.frame_rate_headup, the_text);
         } else if (gNet_mode != eNet_mode_none) {
             sprintf(the_text, "Received %5.1f, Sent %5.1f",
