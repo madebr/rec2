@@ -223,6 +223,11 @@ int gCount_rendered_drones;
 // GLOBAL: CARMA2_CHEAT 0x0068bdd4
 int gShow_drone_paths;
 
+// GLOBAL: CARMA2_HW 0x005947c0
+// GLOBAL: CARMA2_SW 0x0058f720
+// GLOBAL: CARMA2_CHEAT 0x0059b118
+br_vector3 gDefault_drone_direction = { { 0.0f, 0.0f, -1.0f } };
+
 // GLOBAL: CARMA2_HW 0x006820d8
 // GLOBAL: CARMA2_SW 0x0067c818
 // GLOBAL: CARMA2_CHEAT 0x00689980
@@ -1253,6 +1258,7 @@ void C2_HOOK_FASTCALL SetTrafficOn(int pTraffic_on) {
 // FUNCTION: CARMA2_SW 0x0044eaa0
 // FUNCTION: CARMA2_CHEAT 0x0044f250
 int C2_HOOK_FASTCALL OtherPerambulatoryInstasificationIsEnablificated(void) {
+
     return !gTraffic_disabled;
 }
 
@@ -1718,7 +1724,18 @@ br_matrix34* C2_HOOK_FASTCALL GetCurrentViewDroneMat(void) {
     return &gDrone_specs[gCurrent_selected_drone].actor->t.t.mat;
 }
 
-// GetCurrentViewDroneDirection
+// FUNCTION: CARMA2_HW 0x004526c0
+// FUNCTION: CARMA2_SW 0x00452450
+// FUNCTION: CARMA2_CHEAT 0x00452c20
+br_vector3* C2_HOOK_FASTCALL GetCurrentViewDroneDirection(void) {
+
+    StartRenderingThisDrone(&gDrone_specs[gCurrent_selected_drone]);
+    if (BrVector3LengthSquared(&gDrone_specs[gCurrent_selected_drone].field_0x18) > 0.0f) {
+        return &gDrone_specs[gCurrent_selected_drone].field_0x18;
+    } else {
+        return &gDefault_drone_direction;
+    }
+}
 
 // ApplyDroneRender2
 
