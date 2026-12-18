@@ -217,7 +217,7 @@ extern int C2_HOOK_FASTCALL NetworkStartJoin(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetworkStartHost(tFrontend_spec* pFrontend);
 
-// NetHostChooseThisRace
+extern int C2_HOOK_FASTCALL NetHostChooseThisRace(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetCancel(tFrontend_spec* pFrontend);
 
