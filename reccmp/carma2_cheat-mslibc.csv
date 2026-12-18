@@ -20,6 +20,7 @@ address,type,name
 0x0057ba40,library,_floor
 0x0057bb40,library,_strncat
 0x0057bc70,library,_memmove
+0x0057bfb0,library,__CIasin
 0x0057c080,library,_qsort
 0x0057c2c0,library,_strncpy
 0x0057c3c0,library,_strstr
