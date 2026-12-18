@@ -15,11 +15,16 @@
 #include "21-mainloop.h"
 #include "22-replay.h"
 #include "23-piping.h"
+#include "30-opponent.h"
 #include "34-finteray.h"
 #include "37-brucetrk.h"
 #include "41-utility.h"
 #include "42-input.h"
+#include "49-physics.h"
+#include "53-controls.h"
+#include "54-runtime.h"
 #include "57-drone.h"
+#include "61-pedestrn.h"
 #include "globvars.h"
 #include "globvrkm.h"
 #include "globvrme.h"
@@ -40,6 +45,26 @@ int gNet_player_to_view_index = -1;
 // GLOBAL: CARMA2_SW 0x006739e8
 // GLOBAL: CARMA2_CHEAT 0x00680b28
 int gAction_replay_manual_camera_target_type;
+
+// GLOBAL: CARMA2_HW 0x0067927c
+// GLOBAL: CARMA2_SW 0x006739ec
+// GLOBAL: CARMA2_CHEAT 0x00680b2c
+br_vector3 gAction_replay_manual_camera_target_pos;
+
+// GLOBAL: CARMA2_HW 0x00679288
+// GLOBAL: CARMA2_SW 0x006739f8
+// GLOBAL: CARMA2_CHEAT 0x00680b38
+tCar_spec* gAction_replay_manual_camera_target_car;
+
+// GLOBAL: CARMA2_HW 0x0067928c
+// GLOBAL: CARMA2_SW 0x006739fc
+// GLOBAL: CARMA2_CHEAT 0x00680b3c
+tPedestrian* gAction_replay_manual_camera_target_ped;
+
+// GLOBAL: CARMA2_HW 0x00679290
+// GLOBAL: CARMA2_SW 0x00673a00
+// GLOBAL: CARMA2_CHEAT 0x00680b40
+br_actor* gAction_replay_manual_camera_target_actor;
 
 // GLOBAL: CARMA2_HW 0x00679294
 // GLOBAL: CARMA2_SW 0x00673a04
@@ -76,6 +101,16 @@ tSave_camera gSave_camera[2];
 // GLOBAL: CARMA2_CHEAT 0x00680b90
 br_angle gOld_yaw__car;
 
+// GLOBAL: CARMA2_HW 0x006792e4
+// GLOBAL: CARMA2_SW 0x00673a54
+// GLOBAL: CARMA2_CHEAT 0x00680b94
+br_angle gOld_zoom;
+
+// GLOBAL: CARMA2_HW 0x006792e8
+// GLOBAL: CARMA2_SW 0x00673a58
+// GLOBAL: CARMA2_CHEAT 0x00680b98
+br_vector3 gCamera_pos_before_collide;
+
 // GLOBAL: CARMA2_HW 0x006792f4
 // GLOBAL: CARMA2_SW 0x00673a64
 // GLOBAL: CARMA2_CHEAT 0x00680ba4
@@ -105,9 +140,198 @@ tActionReplayCameraMode gAction_replay_camera_mode;
 // GLOBAL: CARMA2_CHEAT 0x005946b4
 float gInternal_camera_position = 1.0f;
 
-// DoCameraControls
+inline void C2_HOOK_FASTCALL DoCameraControls(tCamera_key_flags* pCamera_controls, tU32 pTime) {
+    int flag;
+    int swirl_mode;
+    int up_and_down_mode;
+    int going_down;
+    // GLOBAL: CARMA2_HW 0x0067930c
+    // GLOBAL: CARMA2_SW 0x00673a7c
+    // GLOBAL: CARMA2_CHEAT 0x00680bbc
+    static int last_swirl_mode;
 
-// FrozenCamera
+    flag = 0;
+    swirl_mode = !GetRuntimeVariable(99) && gRace_finished && !gAction_replay_mode
+        && (gCar_to_view == &gProgram_state.current_car || gCar_to_view->knackered);
+    up_and_down_mode = swirl_mode && !gCamera_has_collided;
+    going_down = gCamera_zoom > 1.0f;
+    if (last_swirl_mode != swirl_mode) {
+        if (swirl_mode) {
+            SaveCameraPosition(0);
+        } else {
+            RestoreCameraPosition(0);
+        }
+        last_swirl_mode = swirl_mode;
+    }
+    if (gMap_view != 2 && !gProgram_state.cockpit_on && (!gAction_replay_mode || gAction_replay_camera_mode <= kActionReplayCameraMode_Standard)) {
+        if (pCamera_controls->field_0x0_bit2 || (up_and_down_mode && !going_down)) {
+            gCamera_zoom += (float)pTime * 0.0005f / (float)(2 * swirl_mode + 1);
+            if (gCamera_zoom > 2.0f) {
+                gCamera_zoom = 2.0f;
+            }
+            if (up_and_down_mode && gCamera_zoom > 1.0f) {
+                gCamera_zoom = 1.0f;
+            }
+        }
+        if (pCamera_controls->field_0x0_bit1 || (up_and_down_mode && going_down)) {
+            gCamera_zoom -= (float)pTime * 0.0005f / (float)(2 * swirl_mode + 1);
+#define CAMERA_MIN_ZOOM() (gAction_replay_camera_mode == kActionReplayCameraMode_Peds ? 0.001 : 0.1)
+            if (gCamera_zoom < CAMERA_MIN_ZOOM()) {
+                gCamera_zoom = (br_scalar)CAMERA_MIN_ZOOM();
+                if (up_and_down_mode && gCamera_zoom < 1.0f) {
+                    gCamera_zoom = 1.0f;
+                }
+            }
+#undef CAMERA_MIN_ZOOM
+        }
+        if (swirl_mode && gProgram_state.current_car.speedo_speed < 0.001449275362318841) {
+            pCamera_controls->field_0x0_bit3 = 1;
+            pCamera_controls->field_0x0_bit4 = 0;
+        }
+        if (gCamera_sign ? pCamera_controls->field_0x0_bit3 : pCamera_controls->field_0x0_bit4) {
+            if (!gCamera_reset) {
+                gCamera_yaw += BrDegreeToAngle((float)pTime * 0.05f);
+            }
+            flag = 1;
+        }
+        if (gCamera_sign ? pCamera_controls->field_0x0_bit4 : pCamera_controls->field_0x0_bit3) {
+            if (!gCamera_reset) {
+                gCamera_yaw -= BrDegreeToAngle((float)pTime * 0.05f);
+            }
+            if (flag) {
+                gCamera_yaw = 0;
+                gCamera_reset = 1;
+            }
+        } else if (!flag) {
+            gCamera_reset = 0;
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0040ef90
+// FUNCTION: CARMA2_SW 0x0040ef70
+// FUNCTION: CARMA2_CHEAT 0x0040f050
+void C2_HOOK_FASTCALL FrozenCamera(tCar_spec* pCar, tU32 pTime) {
+    br_vector3* pos;
+    br_vector3 old_camera_pos;
+    br_vector3 tv;
+    br_vector3 centre;
+    br_scalar dist;
+    br_scalar min_dist;
+    br_scalar l;
+    // GLOBAL: CARMA2_HW 0x00679310
+    // GLOBAL: CARMA2_SW 0x00673a80
+    // GLOBAL: CARMA2_CHEAT 0x00680bc0
+    static br_scalar yaw_speed;
+    // GLOBAL: CARMA2_HW 0x00679314
+    // GLOBAL: CARMA2_SW 0x00673a84
+    // GLOBAL: CARMA2_CHEAT 0x00680bc4
+    static br_scalar zoom_speed;
+    // GLOBAL: CARMA2_HW 0x00679318
+    // GLOBAL: CARMA2_SW 0x00673a88
+    // GLOBAL: CARMA2_CHEAT 0x00680bc8
+    static br_scalar height_speed;
+
+    if (gCamera_key_flags.field_0x0_bit3 && gCamera_key_flags.field_0x0_bit4) {
+        InitialiseExternalCamera();
+        NormalPositionExternalCamera(pCar, pTime);
+        gAction_replay_manual_camera_target_type = 0;
+    } else if (gCamera_key_flags.field_0x0_bit3) {
+        yaw_speed -= 0.00025f;
+    } else if (gCamera_key_flags.field_0x0_bit4) {
+        yaw_speed += 0.00025f;
+    } else {
+        yaw_speed = 0.0f;
+    }
+    if (!gCamera_key_flags.field_0x0_bit0) {
+        height_speed = 0.0f;
+        if (!gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit2) {
+            zoom_speed = 0.0f;
+        } else {
+            if (gCamera_key_flags.field_0x0_bit1) {
+                zoom_speed += 0.00025f;
+            }
+            if (gCamera_key_flags.field_0x0_bit2) {
+                zoom_speed -= 0.00025f;
+            }
+        }
+    } else {
+        zoom_speed = 0.0f;
+        if (!gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit2) {
+            height_speed = 0.0f;
+        } else {
+            if (gCamera_key_flags.field_0x0_bit1) {
+                height_speed += 0.00025f;
+                if (gCamera->t.t.mat.m[3][1] > pCar->collision_info->transform_matrix.m[3][1] + 10.0f) {
+                    height_speed = 0.0f;
+                }
+            }
+            if (gCamera_key_flags.field_0x0_bit2) {
+                height_speed -= 0.00025f;
+            }
+        }
+    }
+    BrVector3Copy(&old_camera_pos, &gCamera->t.t.translate.t);
+    gCamera->t.t.mat.m[3][1] += height_speed * (float)pTime;
+    min_dist = 0.2f;
+    switch (gAction_replay_manual_camera_target_type) {
+    case 0:
+        pos = &pCar->pos;
+        min_dist = pCar->collision_info->bb1.max.v[2] - pCar->collision_info->bb1.min.v[2];
+        break;
+    case 1:
+        pos = &gAction_replay_manual_camera_target_pos;
+        break;
+    case 2:
+        pos = &gAction_replay_manual_camera_target_pos;
+        BrMatrix34ApplyP(pos, &gAction_replay_manual_camera_target_car->collision_info->cmpos,
+            &gAction_replay_manual_camera_target_car->car_master_actor->t.t.mat);
+        break;
+    case 3:
+        pos = &gAction_replay_manual_camera_target_pos;
+        if (gAction_replay_manual_camera_target_ped->flags & 0x1) {
+            BrVector3Add(&centre,
+                &gAction_replay_manual_camera_target_ped->character->personality->bb.min,
+                &gAction_replay_manual_camera_target_ped->character->personality->bb.max);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+            BrVector3Scale(&centre, &centre, 0.5);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+            BrMatrix34ApplyP(pos, &centre, &gAction_replay_manual_camera_target_actor->t.t.mat);
+        }
+        break;
+    }
+    BrVector3Sub(&tv, &gCamera->t.t.translate.t, pos);
+    dist = BR_LENGTH2(tv.v[0], tv.v[2]);
+    if (zoom_speed != 0.0f) {
+        BrVector3Set(&tv, gCamera->t.t.mat.m[2][0], 0.0f, gCamera->t.t.mat.m[2][2]);
+        l = zoom_speed * (float)pTime;
+        BrVector3Normalise(&tv, &tv);
+        if (dist - l < min_dist) {
+            l = dist - min_dist;
+        }
+        BrVector3Scale(&tv, &tv, -l);
+        BrVector3Accumulate(&gCamera->t.t.translate.t, &tv);
+    }
+    if (yaw_speed != 0.0f) {
+        BrVector3Sub(&gCamera->t.t.translate.t, &gCamera->t.t.translate.t, pos);
+        BrMatrix34PostRotateY(&gCamera->t.t.mat, BrRadianToAngle(yaw_speed * (float)pTime / dist));
+        BrVector3Accumulate(&gCamera->t.t.translate.t, pos);
+    }
+    CollideCameraWithOtherCars(pos, &gCamera->t.t.translate.t);
+    CollideCamera2(&old_camera_pos, &gCamera->t.t.translate.t, NULL, 1, pCar->collision_info);
+    if (gCamera_has_collided) {
+        yaw_speed = 0.0f;
+        zoom_speed = 0.0f;
+        height_speed = 0.0f;
+        BrVector3Copy(&gCamera->t.t.translate.t, &old_camera_pos);
+    }
+    PointCameraAtCar(pos, &gCamera->t.t.mat, 1.0f);
+}
 
 // CheckCameraHither
 
@@ -532,15 +756,188 @@ inline void C2_HOOK_FASTCALL DrVector3RotateY(br_vector3* v, br_angle t) {
     v->v[0] = ts;
 }
 
-// GeneralisedPositionExternalCamera
+// FUNCTION: CARMA2_HW 0x00410c60
+// FUNCTION: CARMA2_SW 0x00410c40
+// FUNCTION: CARMA2_CHEAT 0x00410eb0
+void C2_HOOK_FASTCALL GeneralisedPositionExternalCamera(tCar_spec* pCar, br_matrix34* pMat, br_vector3* pPos, float pSpeed, float pSpeedo_speed, br_vector3* pDirection, br_vector3* pOmega, tU32 pTime) {
+    br_matrix34* m1;
+    br_vector3 old_camera_pos;
+    br_vector3 vn;
+    br_vector3 a;
+    br_scalar d;
+    br_scalar l;
+    br_scalar dist;
+    br_scalar height_inc;
+    br_scalar time;
+    tPhysics_object* collision_info;
+    int swoop;
+    int manual_swing;
+    int manual_zoom;
 
-// NormalPositionExternalCamera
+    m1 = &gCamera->t.t.mat;
+    swoop = gCountdown != 0 && pPos->v[1] + 0.001 < gCamera_height;
+    BrVector3Copy(&old_camera_pos, (br_vector3*)m1->m[3]);
+    if (!gProgram_state.cockpit_on) {
+        DoCameraControls(&gCamera_key_flags, pTime);
+        manual_swing = gCamera_key_flags.field_0x0_bit3 || gCamera_key_flags.field_0x0_bit4 || swoop;
+        manual_zoom = gCamera_key_flags.field_0x0_bit1 || gCamera_key_flags.field_0x0_bit2;
+        if (swoop) {
+            manual_swing = 1;
+            gCamera_yaw = 0;
+        }
+        if (fabs(pSpeedo_speed) > 0.0006 && gCamera_mode > 0) {
+            gCamera_mode = -1;
+            if (gAction_replay_camera_mode == kActionReplayCameraMode_Standard) {
+                gCamera_sign = 0;
+            } else if (BrVector3Dot((br_vector3*)pMat->m[2], pDirection) > 0.0f) {
+                gCamera_sign = 1;
+            } else {
+                gCamera_sign = 0;
+            }
+        }
+        if (pCar != NULL && pCar->frame_collision_flag && gCamera_mode != -2
+                && (!gAction_replay_mode || ARReplayForwards())) {
+            gCamera_mode = 1;
+        }
+        if (gCar_flying || gCamera_reset || gCamera_mode == -2
+                || gAction_replay_camera_mode == kActionReplayCameraMode_Rigid) {
+            gCamera_mode = 0;
+        }
+        d = (br_scalar)sqrt(gCamera_zoom) + 4.0f / WORLD_SCALE;
+        if (gCamera_mode == 0 || gCamera_mode == -1) {
+            if (gAction_replay_camera_mode == kActionReplayCameraMode_Rigid) {
+                BrVector3Negate(&vn, (br_vector3*)pMat->m[2]);
+            } else {
+                BrVector3Copy(&vn, pDirection);
+            }
+            MoveWithWheels(pCar, &vn, manual_swing);
+            vn.v[1] = 0.0f;
+            BrVector3Normalise(&vn, &vn);
+            if (gCar_flying || gAction_replay_camera_mode == kActionReplayCameraMode_Rigid) {
+                gCamera_sign = 0;
+            }
+            if (gAction_replay_mode && ARReplayIsReallyPaused()) {
+                SwingCamera(pMat, m1, &vn, pOmega, pSpeed, pSpeedo_speed, 0, pCar);
+            } else {
+                SwingCamera(pMat, m1, &vn, pOmega, pSpeed, pSpeedo_speed, pTime, pCar);
+            }
+            BrVector3Scale(&a, &vn, d);
+            BrVector3Sub((br_vector3*)m1->m[3], pPos, &a);
+            BrVector3Copy(&gView_direction, &vn);
+        } else {
+            gSwing_camera_omega = 0;
+            gSwing_camera_fast = 0;
+        }
+        if (gCamera_mode == 1) {
+            BrVector3Copy(&old_camera_pos, &gCamera_pos_before_collide);
+            BrVector3Sub(&a, pPos, &old_camera_pos);
+            a.v[1] = 0.0f;
+            if (manual_swing) {
+                DrVector3RotateY(&a, (gCamera_sign == 0 ? 1 : -1) * (gCamera_yaw - gOld_yaw__car));
+                gCamera_yaw = gOld_yaw__car;
+            }
+            BrVector3Normalise(&vn, &a);
+            if (gAction_replay_camera_mode != kActionReplayCameraMode_Standard || manual_swing
+                    || BrVector3Dot((br_vector3*)pMat->m[2], &vn) < BrVector3Dot((br_vector3*)pMat->m[2], &gView_direction)) {
+                BrVector3Copy(&gView_direction, &vn);
+            }
+            BrVector3Scale(&vn, &gView_direction, -d);
+            BrVector3Accumulate(&a, &vn);
+            dist = BrVector3Length(&a);
+            l = (float)pTime / 1000.0f * (dist + 1.0f) / dist;
+            if (gAction_replay_camera_mode != kActionReplayCameraMode_Standard
+                    && l < 1.0f && BrVector3Dot(&a, &vn) > 0.0f) {
+                BrVector3Scale(&a, &a, l - 1.0f);
+                BrVector3Accumulate(&vn, &a);
+            }
+            BrVector3Add((br_vector3*)m1->m[3], pPos, &vn);
+        }
+        height_inc = gCamera_zoom * gCamera_zoom + 0.3f;
+        time = (float)pTime * 0.001f;
+        if (!gCamera_frozen && (!gAction_replay_mode || !ARReplayIsReallyPaused())) {
+            if (pTime >= 5000) {
+                gCamera_height = pPos->v[1];
+            } else if (swoop) {
+                if (time > 0.2f) {
+                    time = 0.2f;
+                }
+                gCamera_height -= time * 5.0f;
+                if (gCamera_height < pPos->v[1]) {
+                    gCamera_height = pPos->v[1];
+                }
+            } else {
+                gCamera_height += pPos->v[1] * 5.0f * time;
+                gCamera_height /= 5.0f * time + 1.0f;
+            }
+        }
+        l = pDirection->v[1] * d;
+        if (l > 0.0f) {
+            l = pPos->v[1] - l - height_inc / 2.0f;
+            if (l > gCamera_height) {
+                gCamera_height = l;
+            }
+        }
+        m1->m[3][1] = gCamera_height + height_inc;
+        BrVector3Copy(&gCamera_pos_before_collide, (br_vector3*)m1->m[3]);
+        CollideCameraWithOtherCars(pPos, (br_vector3*)m1->m[3]);
+        if (pCar != NULL) {
+            collision_info = pCar->collision_info;
+        } else {
+            collision_info = NULL;
+        }
+        CollideCamera2(pPos, (br_vector3*)m1->m[3], &old_camera_pos, manual_swing || manual_zoom, collision_info);
+        if (gCamera_has_collided && swoop) {
+            gCamera_height = pPos->v[1];
+        }
+        PointCameraAtCar(pPos, m1, 1.0f);
+    }
+    gOld_yaw__car = gCamera_yaw;
+    gOld_zoom = (br_angle)gCamera_zoom;
+}
+
+inline void C2_HOOK_FASTCALL NormalPositionExternalCamera(tCar_spec* pCar, tU32 pTime) {
+
+    GeneralisedPositionExternalCamera(pCar, &pCar->car_master_actor->t.t.mat, &pCar->pos,
+        pCar->speed, pCar->speedo_speed, &pCar->direction, &pCar->collision_info->omega, pTime);
+}
 
 // PositionPedCam
 
 // PositionDroneCam
 
-// MoveWithWheels
+inline void C2_HOOK_FASTCALL MoveWithWheels(tCar_spec* pCar, br_vector3* pDir, int pManual_swing) {
+    br_angle yaw;
+    br_angle theta;
+    // GLOBAL: CARMA2_HW 0x0058f638
+    // GLOBAL: CARMA2_SW 0x0058a638
+    // GLOBAL: CARMA2_CHEAT 0x005946c8
+    static int move_with_wheels = 1;
+
+    if (pCar != NULL && pCar->speed <= 0.0001f && gCamera_mode == 0) {
+        if (pManual_swing) {
+            if (gCamera_yaw > BR_ANGLE_DEG(180)) {
+                yaw = gCamera_yaw - BR_ANGLE_DEG(180);
+            } else {
+                yaw = gCamera_yaw;
+            }
+            if (yaw > BR_ANGLE_DEG(45) && yaw < BR_ANGLE_DEG(135)) {
+                if (move_with_wheels) {
+                    theta = BrRadianToAngle(atan2(pCar->wpos[0].v[2] * pCar->curvature, 1.0));
+                    gCamera_yaw += (1 - 2 * gCamera_sign) * theta;
+                    move_with_wheels = 0;
+                }
+            } else if (!move_with_wheels) {
+                theta = BrRadianToAngle(atan2(pCar->wpos[0].v[2] * pCar->curvature, 1.0));
+                gCamera_yaw -= (1 - 2 * gCamera_sign) * theta;
+                move_with_wheels = 1;
+            }
+        }
+        if (move_with_wheels && !gCar_flying && gAction_replay_camera_mode != kActionReplayCameraMode_Rigid) {
+            theta = BrRadianToAngle(atan2(pCar->wpos[0].v[2] * pCar->curvature, 1.0));
+            DrVector3RotateY(pDir, theta);
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x00411980
 // FUNCTION: CARMA2_SW 0x00411960
@@ -744,20 +1141,283 @@ void C2_HOOK_FASTCALL PointCamera(const br_vector3* pPos, br_matrix34* pMat) {
     BrMatrix34PreRotateX(pMat, camera_ptr->field_of_view / 5 - theta);
 }
 
-// CollideCamera2
+// FUNCTION: CARMA2_HW 0x004122b0
+// FUNCTION: CARMA2_SW 0x00412290
+// FUNCTION: CARMA2_CHEAT 0x00412500
+int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, br_vector3* pOld_camera_pos, int pManual_move, tPhysics_object* pCollision_info) {
+    int i;
+    int j;
+    int k;
+    int count;
+    int count_min_dots;
+    int loop_done;
+    int index_min_dots[3];
+    br_scalar hither;
+    br_scalar dist;
+    br_scalar ts;
+    br_scalar t;
+    br_scalar d;
+    br_scalar cos_coll;
+    br_scalar delta_hither;
+    br_scalar min_dot;
+    br_scalar a;
+    br_scalar b;
+    br_scalar discr;
+    br_scalar dot;
+    br_vector3 delta;
+    br_vector3 dir;
+    br_vector3 nor;
+    br_vector3 new_cam_pos;
+    br_vector3 cam_hither_pos;
+    br_vector3 car_coll_pos;
+    br_vector3 p1;
+    br_vector3 p2;
+    br_vector3 tv;
+    br_vector3 tv2;
+    br_vector3 temp_normal;
+    br_material* material;
+    br_actor* actor;
+    tBounds bnds;
+    br_matrix34 mat;
+    tFace_ref face_list[6];
+    br_scalar face_dots[6];
 
-// FUNCTION: CARMA2_HW 0x00413570
-// FUNCTION: CARMA2_SW 0x004135a0
-// FUNCTION: CARMA2_CHEAT 0x004137d0
-int C2_HOOK_FASTCALL CollideCameraWithOtherCars(br_vector3* pPos, br_vector3* pCamera_pos) {
-    (void)pPos;
-    (void)pCamera_pos;
-    return 0;
+    hither = ((br_camera*)gCamera->type_data)->hither_z * 3.0f;
+    gCamera_has_collided = 0;
+    loop_done = 0;
+    for (;;) {
+        BrVector3Sub(&delta, pCam_pos, pCar_pos);
+        dist = BrVector3Length(&delta);
+        BrVector3Scale(&delta, &delta, 1.25f);
+        ActorFindFace(pCar_pos, &delta, gTrack_actor, &nor, &ts, &material, &actor);
+        if (ts < 1.0f) {
+            gCamera_has_collided = 1;
+            BrVector3Scale(&tv, &delta, ts);
+            BrVector3Add(&new_cam_pos, pCar_pos, &tv);
+        } else {
+            BrVector3Copy(&new_cam_pos, pCam_pos);
+        }
+        BrVector3Normalise(&dir, &delta);
+        BrVector3Scale(&tv, &dir, -hither);
+        BrVector3Add(&cam_hither_pos, &new_cam_pos, &tv);
+        BrVector3Add(&car_coll_pos, pCar_pos, &delta);
+        for (i = 0; i < gNum_active_non_cars; i++) {
+            if (gActive_non_car_list[i]->flags & 0x80000) {
+                DrMatrix34ApplyLPInverse(&p1, &cam_hither_pos, &gActive_non_car_list[i]->collision_info->actor->t.t.mat);
+                DrMatrix34ApplyLPInverse(&p2, &car_coll_pos, &gActive_non_car_list[i]->collision_info->actor->t.t.mat);
+                if (ShapeRayCast(&p1, &p2, gActive_non_car_list[i]->collision_info->shape, &new_cam_pos, &t, &temp_normal)) {
+                    gCamera_has_collided = 1;
+                    DrMatrix34ApplyLPInverse(&p1, pCar_pos, &gActive_non_car_list[i]->collision_info->actor->t.t.mat);
+                    DrMatrix34ApplyLPInverse(&p2, &car_coll_pos, &gActive_non_car_list[i]->collision_info->actor->t.t.mat);
+                    if (ShapeRayCast(&p1, &p2, gActive_non_car_list[i]->collision_info->shape, &new_cam_pos, &t, &temp_normal) && t < ts) {
+                        ts = t;
+                        BrVector3Copy(&nor, &temp_normal);
+                        actor = NULL;
+                        BrMatrix34ApplyP(&tv, &new_cam_pos, &gActive_non_car_list[i]->collision_info->actor->t.t.mat);
+                        BrVector3Copy(&new_cam_pos, &tv);
+                    }
+                }
+            }
+        }
+        if (ts > 1.0f) {
+            break;
+        }
+        cos_coll = BrVector3Dot(&nor, &delta);
+        if (cos_coll > 0.0f) {
+            BrVector3Negate(&nor, &nor);
+        } else {
+            cos_coll = -cos_coll;
+        }
+        if (loop_done) {
+            break;
+        }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+        delta_hither = cos_coll / 1.25 + hither - cos_coll * ts;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+        if (delta_hither <= 0.0f) {
+            break;
+        }
+        if (nor.v[1] < -0.7) {
+            BrVector3Set(&tv, nor.v[0], nor.v[1] - 3.0f, nor.v[2]);
+        } else {
+            BrVector3Set(&tv, nor.v[0], nor.v[1] + 3.0f, nor.v[2]);
+        }
+        BrVector3Scale(&tv, &tv, delta_hither / BrVector3Length(&tv) * (br_scalar)fabs(nor.v[1]));
+        BrVector3Accumulate(pCam_pos, &tv);
+        BrVector3Sub(&delta, pCam_pos, pCar_pos);
+        BrVector3Normalise(&delta, &delta);
+        loop_done = 1;
+        BrVector3Scale(&tv, &delta, dist);
+        BrVector3Add(pCam_pos, pCar_pos, &tv);
+    }
+    if (ts <= 1.0f) {
+        gCamera_has_collided = 1;
+        if (actor != NULL && actor->identifier != NULL && actor->identifier[0] == '&') {
+            BrMatrix34ApplyV(&tv, &nor, &actor->t.t.mat);
+            BrVector3Copy(&nor, &tv);
+        }
+        d = -(hither / BrVector3Dot(&delta, &nor));
+        ts -= d;
+        if (ts * dist < 1.0f) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+            ts = MIN(ts + d - 0.001, 1.0f / dist);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+        }
+        if (ts > 0.8) {
+            ts = 0.8f;
+        }
+        BrVector3Scale(&delta, &delta, ts);
+        dist = BrVector3Length(&delta);
+        BrVector3Add(pCam_pos, pCar_pos, &delta);
+        if (dist < gMin_camera_car_distance && !loop_done) {
+            BrVector3Scale(&tv, &nor, -nor.v[1]);
+            tv.v[1] += 1.0f;
+            if (gProgram_state.current_car.car_master_actor->t.t.mat.m[1][1] < 0.0f) {
+                BrVector3Negate(&tv, &tv);
+            }
+            a = BrVector3LengthSquared(&tv);
+            b = BrVector3Dot(&tv, &delta);
+            discr = b * b - 4.0f * (a * (BrVector3LengthSquared(&delta) - REC2_SQR(gMin_camera_car_distance)));
+            if (discr >= 0.0f && a != 0.0f) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+                BrVector3Scale(&tv, &tv, (-b + (br_scalar)sqrt(discr)) / (2.0 * a));
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+                FindFace(pCam_pos, &tv, &nor, &ts, &material);
+                if (ts < 1.0f) {
+                    BrVector3Scale(&tv, &tv, ts);
+                }
+                BrVector3Set(&tv2, delta.v[0], 0.0f, delta.v[2]);
+                BrVector3Normalise(&tv2, &tv2);
+                BrVector3Accumulate(&delta, &tv);
+                dot = BrVector3Dot(&delta, &tv2);
+                if (dot < 0.03f && !gAction_replay_mode) {
+                    BrVector3Normalise(&tv, &tv);
+                    d = BrVector3Dot(&tv, &tv2);
+                    if (d < -0.03f) {
+                        BrVector3Scale(&tv, &tv, (0.03f - dot) / d);
+                        BrVector3Accumulate(&delta, &tv);
+                    }
+                }
+            }
+            BrVector3Add(pCam_pos, pCar_pos, &delta);
+        }
+    }
+    bnds.mat = &mat;
+    BrMatrix34Identity(bnds.mat);
+    BrVector3Set(&tv, hither, hither, hither);
+    BrVector3Sub(&bnds.original_bounds.min, pCam_pos, &tv);
+    BrVector3Add(&bnds.original_bounds.max, pCam_pos, &tv);
+    count = FindFacesInBox(&bnds, face_list, REC2_ASIZE(face_list), NULL);
+    for (i = 0; i < count; i++) {
+        if ((face_list[i].material->flags & BR_MATF_TWO_SIDED) && BrVector3Dot(&face_list[i].normal, &delta) > 0.0f) {
+            BrVector3Negate(&face_list[i].normal, &face_list[i].normal);
+        }
+        BrVector3Sub(&tv, pCam_pos, &face_list[i].v[0]);
+        face_dots[i] = BrVector3Dot(&tv, &face_list[i].normal);
+    }
+    count_min_dots = 0;
+    for (i = 0; i < (int)REC2_ASIZE(index_min_dots); i++) {
+        min_dot = 100.0f;
+        for (j = 0; j < count; j++) {
+            if (face_dots[j] > 0.0f && face_dots[j] < min_dot) {
+                index_min_dots[i] = j;
+                min_dot = face_dots[j];
+            }
+        }
+        if (min_dot == 100.0f) {
+            break;
+        }
+        count_min_dots++;
+        face_dots[index_min_dots[i]] = -100.0f;
+    }
+    if (count_min_dots > 0) {
+        BrVector3Sub(&tv, pCam_pos, &face_list[index_min_dots[0]].v[0]);
+        d = BrVector3Dot(&tv, &face_list[index_min_dots[0]].normal);
+        if (d < hither) {
+            BrVector3Scale(&tv, &face_list[index_min_dots[0]].normal, hither - d);
+            BrVector3Accumulate(pCam_pos, &tv);
+        }
+        if (count_min_dots > 1) {
+            d = BrVector3Dot(&face_list[index_min_dots[0]].normal, &face_list[index_min_dots[1]].normal);
+            if (d > 0.95f && count_min_dots > 2) {
+                count_min_dots = 2;
+                d = BrVector3Dot(&face_list[index_min_dots[0]].normal, &face_list[index_min_dots[2]].normal);
+                index_min_dots[1] = index_min_dots[2];
+            }
+            if (d <= 0.95f) {
+                BrVector3Sub(&tv, pCam_pos, &face_list[index_min_dots[1]].v[0]);
+                d = BrVector3Dot(&tv, &face_list[index_min_dots[1]].normal);
+                if (d < hither) {
+                    a = BrVector3Dot(&face_list[index_min_dots[0]].normal, &face_list[index_min_dots[1]].normal);
+                    BrVector3Scale(&tv2, &face_list[index_min_dots[0]].normal, a);
+                    BrVector3Sub(&face_list[index_min_dots[1]].normal, &face_list[index_min_dots[1]].normal, &tv2);
+                    BrVector3Scale(&tv, &face_list[index_min_dots[1]].normal, hither - d);
+                    BrVector3Accumulate(pCam_pos, &tv);
+                }
+            }
+            if (count_min_dots > 2) {
+                BrVector3Sub(&tv, pCam_pos, &face_list[index_min_dots[1]].v[0]);
+                d = BrVector3Dot(&tv, &face_list[index_min_dots[1]].normal);
+                if (d < hither && d >= 0.0f) {
+                    BrVector3Cross(&tv2, &face_list[index_min_dots[0]].normal, &face_list[index_min_dots[1]].normal);
+                    if (BrVector3Dot(&tv2, &face_list[index_min_dots[2]].normal) < 0.0f) {
+                        BrVector3Negate(&tv2, &tv2);
+                    }
+                    if (d > 0.5f) {
+                        BrVector3Scale(&tv, &tv2, (hither - d) / BrVector3Dot(&tv2, &face_list[index_min_dots[2]].normal));
+                        BrVector3Accumulate(pCam_pos, &tv);
+                    }
+                }
+            }
+        }
+    }
+    if (pCollision_info != NULL && gAction_replay_camera_mode != kActionReplayCameraMode_Manual) {
+        do {
+            BrVector3Sub(&delta, pCam_pos, pCar_pos);
+            BrVector3Normalise(&delta, &delta);
+            BrVector3Scale(&delta, &delta, hither);
+            BrVector3Sub(&tv, pCam_pos, &delta);
+            DrMatrix34ApplyLPInverse(&p1, pCam_pos, &pCollision_info->actor->t.t.mat);
+            DrMatrix34ApplyLPInverse(&p2, &tv, &pCollision_info->actor->t.t.mat);
+            k = ShapeRayCast(&p1, &p2, pCollision_info->shape, &new_cam_pos, &ts, &temp_normal);
+            if (k != 0) {
+                if (k > 0) {
+                    BrMatrix34ApplyP(pCam_pos, &new_cam_pos, &pCollision_info->actor->t.t.mat);
+                }
+                BrVector3Accumulate(pCam_pos, &delta);
+            }
+        } while (k < 0);
+    }
+    return loop_done;
 }
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
+
+// FUNCTION: CARMA2_HW 0x00413570
+// FUNCTION: CARMA2_SW 0x004135a0
+// FUNCTION: CARMA2_CHEAT 0x004137d0
+int C2_HOOK_FASTCALL CollideCameraWithOtherCars(const br_vector3* pPos, const br_vector3* pCamera_pos) {
+    (void)pPos;
+    (void)pCamera_pos;
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x00413580
 // FUNCTION: CARMA2_SW 0x004135b0
@@ -793,10 +1453,6 @@ void C2_HOOK_FASTCALL InitialiseExternalCamera(void) {
     }
 }
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
-
 // FUNCTION: CARMA2_HW 0x00413770
 // FUNCTION: CARMA2_SW 0x004137a0
 // FUNCTION: CARMA2_CHEAT 0x004139d0
@@ -829,9 +1485,119 @@ void C2_HOOK_FASTCALL GetAverageGridPosition(tRace_info* pThe_race) {
     }
 }
 
-// FindACar
+inline tCar_spec* C2_HOOK_FASTCALL FindACar(const br_vector3* pPos, br_vector3* pDir, br_scalar* pT) {
+    int i;
+    int count;
+    tVehicle_type type;
+    tCar_spec* car;
+    tCar_spec* found;
+    br_vector3 start;
+    br_vector3 dir;
+    br_vector3 end;
+    br_vector3 point;
 
-// FindAPed
+    found = NULL;
+    *pT = 1.0f;
+    for (type = eVehicle_self; type <= eVehicle_drone; type++) {
+        if (type == eVehicle_self) {
+            count = 1;
+        } else {
+            count = GetCarCount(type);
+        }
+        for (i = 0; i < count; i++) {
+            if (type == eVehicle_self) {
+                car = &gProgram_state.current_car;
+            } else {
+                car = GetCarSpec(type, i);
+            }
+            DrMatrix34ApplyLPInverse(&start, pPos, &car->car_master_actor->t.t.mat);
+            BrMatrix34TApplyV(&dir, pDir, &car->car_master_actor->t.t.mat);
+            BrVector3Add(&end, &start, &dir);
+            LineBoxColl(&start, &end, &car->collision_info->bb2, &point, pT);
+            if (*pT < 1.0f) {
+                BrVector3Scale(pDir, pDir, *pT);
+                *pT = 1.0f;
+                found = car;
+            }
+        }
+    }
+    return found;
+}
 
-// MouseClickInActionReplay
+inline tPedestrian* C2_HOOK_FASTCALL FindAPed(const br_vector3* pPos, br_vector3* pDir, br_scalar* pT, br_actor** pActor) {
+    int i;
+    tPedestrian* ped;
+    tPedestrian* found;
+    br_actor* actor;
+    br_vector3 start;
+    br_vector3 dir;
+    br_vector3 end;
+    br_vector3 point;
+
+    found = NULL;
+    for (i = 0; i < gPed_count; i++) {
+        ped = &gPedestrian_array[i];
+        if (ped->flags & 0x1) {
+            actor = GetCharacterActorPtr(ped->character);
+            DrMatrix34ApplyLPInverse(&start, pPos, &actor->t.t.mat);
+            BrMatrix34TApplyV(&dir, pDir, &actor->t.t.mat);
+            BrVector3Add(&end, &start, &dir);
+            LineBoxColl(&start, &end, &ped->character->personality->bb, &point, pT);
+            if (*pT < 1.0f) {
+                BrVector3Scale(pDir, pDir, *pT);
+                *pActor = actor;
+                *pT = 1.0f;
+                found = ped;
+            }
+        }
+    }
+    return found;
+}
+
+// FUNCTION: CARMA2_HW 0x00413860
+// FUNCTION: CARMA2_SW 0x00413890
+// FUNCTION: CARMA2_CHEAT 0x00413ac0
+void C2_HOOK_FASTCALL MouseClickInActionReplay(int pX_coord, int pY_coord, int pUnknown) {
+    br_camera* camera_ptr;
+    br_vector3 dir;
+    br_vector3 tv;
+    br_vector3 normal;
+    br_scalar t;
+    br_scalar ts;
+    br_material* material;
+    br_actor* actor;
+
+    camera_ptr = gCamera->type_data;
+    if (gAction_replay_camera_mode == kActionReplayCameraMode_Manual && pUnknown == 0) {
+        BrVector3Scale(&dir, (br_vector3*)gCamera->t.t.mat.m[2], -camera_ptr->yon_z);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+        ts = (br_scalar)(camera_ptr->yon_z * tan(BrAngleToRadian(camera_ptr->field_of_view / 2))) * ((240 - pY_coord) / 240.0);
+        BrVector3Scale(&tv, (br_vector3*)gCamera->t.t.mat.m[1], ts);
+        BrVector3Accumulate(&dir, &tv);
+        ts = (br_scalar)(camera_ptr->yon_z * tan(BrAngleToRadian(camera_ptr->field_of_view / 2))) * ((pX_coord - 320) / 240.0);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+        BrVector3Scale(&tv, (br_vector3*)gCamera->t.t.mat.m[0], ts);
+        BrVector3Accumulate(&dir, &tv);
+        ActorFindFace(&gCamera->t.t.translate.t, &dir, gTrack_actor, &normal, &t, &material, &actor);
+        if (t < 1.0f) {
+            BrVector3Scale(&dir, &dir, t);
+        }
+        BrVector3Add(&gAction_replay_manual_camera_target_pos, &gCamera->t.t.translate.t, &dir);
+        gAction_replay_manual_camera_target_type = 1;
+        gAction_replay_manual_camera_target_car = FindACar(&gCamera->t.t.translate.t, &dir, &t);
+        if (gAction_replay_manual_camera_target_car != NULL) {
+            gAction_replay_manual_camera_target_type = 2;
+        }
+        gAction_replay_manual_camera_target_ped = FindAPed(&gCamera->t.t.translate.t, &dir, &t, &actor);
+        if (gAction_replay_manual_camera_target_ped != NULL) {
+            gAction_replay_manual_camera_target_type = 3;
+            gAction_replay_manual_camera_target_actor = actor;
+        }
+    }
+}
 

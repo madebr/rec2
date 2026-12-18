@@ -260,7 +260,7 @@ inline int C2_HOOK_FASTCALL DRScenePick2D(br_actor* world, br_actor* camera, dr_
 // FUNCTION: CARMA2_HW 0x004e3d90
 // FUNCTION: CARMA2_SW 0x004e0120
 // FUNCTION: CARMA2_CHEAT 0x004e9910
-int C2_HOOK_FASTCALL DRModelPick2D_raycast(br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, dr_modelpick2d_raycast_cbfn* pCallback, void* pArg) {
+int C2_HOOK_FASTCALL DRModelPick2D_raycast(br_model* pModel, br_material* pMaterial, const br_vector3* pRay_pos, const br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, dr_modelpick2d_raycast_cbfn* pCallback, void* pArg) {
     int f;
     int axis_m;
     int axis_0;
@@ -396,7 +396,7 @@ int C2_HOOK_FASTCALL DRModelPick2D_raycast(br_model* pModel, br_material* pMater
 // FUNCTION: CARMA2_HW 0x004e4300
 // FUNCTION: CARMA2_SW 0x004e0690
 // FUNCTION: CARMA2_CHEAT 0x004e9e80
-int C2_HOOK_CDECL FindHighestPolyCallBack__raycast(br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT, int pF, int pE, int pV, br_vector3* pPoint, br_vector2* pMap, void* pArg) {
+int C2_HOOK_CDECL FindHighestPolyCallBack__raycast(br_model* pModel, br_material* pMaterial, const br_vector3* pRay_pos, const br_vector3* pRay_dir, br_scalar pT, int pF, int pE, int pV, br_vector3* pPoint, br_vector2* pMap, void* pArg) {
     br_scalar the_y;
 
     the_y = pPoint->v[1];
@@ -419,7 +419,7 @@ int C2_HOOK_CDECL FindHighestPolyCallBack__raycast(br_model* pModel, br_material
 // FUNCTION: CARMA2_HW 0x004e3d50
 // FUNCTION: CARMA2_SW 0x004e00e0
 // FUNCTION: CARMA2_CHEAT 0x004e98d0
-int C2_HOOK_CDECL FindHighestCallBack__raycast(br_actor* pActor, br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, void* pArg) {
+int C2_HOOK_CDECL FindHighestCallBack__raycast(br_actor* pActor, br_model* pModel, br_material* pMaterial, const br_vector3* pRay_pos, const br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, void* pArg) {
 
     if (gProgram_state.current_car.car_actor != pActor) {
         DRModelPick2D_raycast(pModel, pMaterial, pRay_pos, pRay_dir, pT_near, pT_far, FindHighestPolyCallBack__raycast, pArg);
@@ -449,7 +449,7 @@ void C2_HOOK_FASTCALL FindBestY(br_vector3* pPosition, br_actor* pWorld, br_scal
 // FUNCTION: CARMA2_HW 0x004e45b0
 // FUNCTION: CARMA2_SW 0x004e0940
 // FUNCTION: CARMA2_CHEAT 0x004ea130
-int C2_HOOK_CDECL FindYVerticallyBelowPolyCallBack(br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, float pT, int pF, int pE, int pV, br_vector3* pPoint, br_vector2* pMap, void* pContext) {
+int C2_HOOK_CDECL FindYVerticallyBelowPolyCallBack(br_model* pModel, br_material* pMaterial, const br_vector3* pRay_pos, const br_vector3* pRay_dir, float pT, int pF, int pE, int pV, br_vector3* pPoint, br_vector2* pMap, void* pContext) {
     br_scalar the_y;
 
     if (pMaterial != NULL && pMaterial->identifier != NULL
@@ -467,7 +467,7 @@ int C2_HOOK_CDECL FindYVerticallyBelowPolyCallBack(br_model* pModel, br_material
 // FUNCTION: CARMA2_HW 0x004e4570
 // FUNCTION: CARMA2_SW 0x004e0900
 // FUNCTION: CARMA2_CHEAT 0x004ea0f0
-int C2_HOOK_CDECL FindYVerticallyBelowCallBack(br_actor* pActor, br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, float pT_near, float pT_far, void* pArg) {
+int C2_HOOK_CDECL FindYVerticallyBelowCallBack(br_actor* pActor, br_model* pModel, br_material* pMaterial, const br_vector3* pRay_pos, const br_vector3* pRay_dir, float pT_near, float pT_far, void* pArg) {
 
     if (gProgram_state.current_car.car_actor != pActor) {
         DRModelPick2D_raycast(pModel, pMaterial, pRay_pos, pRay_dir, pT_near, pT_far, FindYVerticallyBelowPolyCallBack, pArg);

@@ -65,7 +65,7 @@ inline void C2_HOOK_FASTCALL DRVector2AccumulateScale__finteray(br_vector2* a, b
 // FUNCTION: CARMA2_HW 0x0045cd90
 // FUNCTION: CARMA2_SW 0x0045c7d0
 // FUNCTION: CARMA2_CHEAT 0x0045d200
-int C2_HOOK_FASTCALL PickBoundsTestRay_finteray(br_bounds* pBounds, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, br_scalar* pNew_t_near, br_scalar* pNew_t_far) {
+int C2_HOOK_FASTCALL PickBoundsTestRay_finteray(br_bounds* pBounds, const br_vector3* pRay_pos, const br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, br_scalar* pNew_t_near, br_scalar* pNew_t_far) {
     int i;
     br_scalar inverse;
     br_scalar t;
@@ -117,7 +117,7 @@ int C2_HOOK_FASTCALL PickBoundsTestRay_finteray(br_bounds* pBounds, br_vector3* 
 // FUNCTION: CARMA2_HW 0x0045cb70
 // FUNCTION: CARMA2_SW 0x0045c5b0
 // FUNCTION: CARMA2_CHEAT 0x0045cfe0
-int C2_HOOK_FASTCALL ActorRayPick2D(br_actor* pActor, br_vector3* pPosition, br_vector3* pDir, br_model* pModel, br_material* pMaterial, dr_pick2d_cbfn* pCallback) {
+int C2_HOOK_FASTCALL ActorRayPick2D(br_actor* pActor, const br_vector3* pPosition, const br_vector3* pDir, br_model* pModel, br_material* pMaterial, dr_pick2d_cbfn* pCallback) {
     br_actor* a;
     br_model* this_model;
     br_material* this_material;
@@ -207,7 +207,7 @@ int C2_HOOK_FASTCALL ActorRayPick2D(br_actor* pActor, br_vector3* pPosition, br_
 // FUNCTION: CARMA2_HW 0x0045cf60
 // FUNCTION: CARMA2_SW 0x0045c9a0
 // FUNCTION: CARMA2_CHEAT 0x0045d3d0
-int C2_HOOK_FASTCALL DRModelPick2D_finteray(br_model* pModel, br_material* pMaterial, br_actor* pActor, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, dr_modelpick2d_cbfn* pCallback, void* pArg) {
+int C2_HOOK_FASTCALL DRModelPick2D_finteray(br_model* pModel, br_material* pMaterial, br_actor* pActor, const br_vector3* pRay_pos, const br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, dr_modelpick2d_cbfn* pCallback, void* pArg) {
     int f;
     int axis_m;
     int axis_0;
@@ -353,7 +353,7 @@ int C2_HOOK_FASTCALL DRModelPick2D_finteray(br_model* pModel, br_material* pMate
 // FUNCTION: CARMA2_HW 0x0045d570
 // FUNCTION: CARMA2_SW 0x0045cfb0
 // FUNCTION: CARMA2_CHEAT 0x0045d9e0
-int C2_HOOK_CDECL FindHighestPolyCallBack(br_model* pModel, br_actor* pActor, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, float pT, int pF, int pE, int pV, br_vector3* pPoint, br_vector2* pMap, void* pData) {
+int C2_HOOK_CDECL FindHighestPolyCallBack(br_model* pModel, br_actor* pActor, br_material* pMaterial, const br_vector3* pRay_pos, const br_vector3* pRay_dir, float pT, int pF, int pE, int pV, br_vector3* pPoint, br_vector2* pMap, void* pData) {
 
     if (pT < gNearest_T) {
         gNearest_T = pT;
@@ -368,7 +368,7 @@ int C2_HOOK_CDECL FindHighestPolyCallBack(br_model* pModel, br_actor* pActor, br
 // FUNCTION: CARMA2_HW 0x0045cf20
 // FUNCTION: CARMA2_SW 0x0045c960
 // FUNCTION: CARMA2_CHEAT 0x0045d390
-int C2_HOOK_CDECL FindHighestCallBack(br_actor* pActor, br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, void* pArg) {
+int C2_HOOK_CDECL FindHighestCallBack(br_actor* pActor, br_model* pModel, br_material* pMaterial, const br_vector3* pRay_pos, const br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, void* pArg) {
 
     DRModelPick2D_finteray(pModel, pMaterial, pActor, pRay_pos, pRay_dir, pT_near, pT_far, FindHighestPolyCallBack, pArg);
     return 0;
@@ -377,7 +377,7 @@ int C2_HOOK_CDECL FindHighestCallBack(br_actor* pActor, br_model* pModel, br_mat
 // FUNCTION: CARMA2_HW 0x0045ca60
 // FUNCTION: CARMA2_SW 0x0045c4a0
 // FUNCTION: CARMA2_CHEAT 0x0045ced0
-void C2_HOOK_FASTCALL ActorFindFace(br_vector3* pPosition, br_vector3* pDir, br_actor* pWorld, br_vector3* pNormal, br_scalar* pT, br_material** pMaterial, br_actor** pActor) {
+void C2_HOOK_FASTCALL ActorFindFace(const br_vector3* pPosition, const br_vector3* pDir, br_actor* pWorld, br_vector3* pNormal, br_scalar* pT, br_material** pMaterial, br_actor** pActor) {
     int group;
 
     gNearest_T = 100.f;
