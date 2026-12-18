@@ -183,9 +183,9 @@ extern int C2_HOOK_FASTCALL FRONTEND_NewGameMenuHandler(tFrontend_spec* pFronten
 
 extern void C2_HOOK_FASTCALL UpdateNetGameTypeScroller(tFrontend_spec* pFrontend);
 
-// NetGameTypeUp
+extern int C2_HOOK_FASTCALL NetGameTypeUp(tFrontend_spec* pFrontend);
 
-// NetGameTypeDn
+extern int C2_HOOK_FASTCALL NetGameTypeDn(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL MultiplayerSetup(tFrontend_spec* pFrontend);
 

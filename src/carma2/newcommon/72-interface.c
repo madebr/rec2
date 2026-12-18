@@ -1712,7 +1712,6 @@ int C2_HOOK_FASTCALL NetRaceUp(tFrontend_spec* pFrontend) {
 // FUNCTION: CARMA2_SW 0x00466b30
 // FUNCTION: CARMA2_CHEAT 0x004671f0
 int C2_HOOK_FASTCALL NetRaceDn(tFrontend_spec* pFrontend) {
-
     gFrontend_net_current_roll = PDGetTotalTime();
     if ((int)(gFrontend_net_current_roll - gFrontend_net_last_roll) < 300) {
         return 0;
@@ -2050,9 +2049,31 @@ inline void C2_HOOK_FASTCALL UpdateNetGameTypeScroller(tFrontend_spec* pFrontend
     FuckWithWidths(pFrontend);
 }
 
-// NetGameTypeUp
+// FUNCTION: CARMA2_HW 0x00467ce0
+// FUNCTION: CARMA2_SW 0x00467a60
+// FUNCTION: CARMA2_CHEAT 0x00468110
+int C2_HOOK_FASTCALL NetGameTypeUp(tFrontend_spec* pFrontend) {
 
-// NetGameTypeDn
+    if (PDGetTotalTime() - gFrontend_last_scroll > 400) {
+        gFrontend_last_scroll = PDGetTotalTime();
+        ScrollUp(pFrontend, 0);
+    }
+    UpdateNetGameTypeScroller(pFrontend);
+    return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x00467dc0
+// FUNCTION: CARMA2_SW 0x00467b40
+// FUNCTION: CARMA2_CHEAT 0x004681f0
+int C2_HOOK_FASTCALL NetGameTypeDn(tFrontend_spec* pFrontend) {
+
+    if (PDGetTotalTime() - gFrontend_last_scroll > 400) {
+        gFrontend_last_scroll = PDGetTotalTime();
+        ScrollDn(pFrontend, 0);
+    }
+    UpdateNetGameTypeScroller(pFrontend);
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x00467eb0
 // FUNCTION: CARMA2_SW 0x00467c30
