@@ -413,7 +413,8 @@ typedef struct {
 typedef enum {
     eIncident_ped = 0,
     eIncident_car = 1,
-    eIncident_wall = 2
+    eIncident_wall = 2,
+    eNo_incident = 3,
 } tIncident_type;
 
 typedef struct {

@@ -1294,7 +1294,7 @@ int C2_HOOK_FASTCALL CheckIncident(tPipe_chunk* pChunk_ptr, int pChunk_count, tU
 // FUNCTION: CARMA2_HW 0x004c6c90
 // FUNCTION: CARMA2_SW 0x004c33c0
 // FUNCTION: CARMA2_CHEAT 0x004cc7b0
-int C2_HOOK_FASTCALL GetNextIncident(int pOffset_time, tIncident_type* pIncident_type, float* pSeverity, tIncident_info* pInfo, int* pTime_away) {
+int C2_HOOK_FASTCALL GetNextIncident(int pOffset_time, tIncident_type* pIncident_type, float* pSeverity, tIncident_info* pInfo, tU32* pTime_away) {
     tU8* temp_ptr;
     tCar_spec* car;
 
@@ -1330,6 +1330,10 @@ int C2_HOOK_FASTCALL GetNextIncident(int pOffset_time, tIncident_type* pIncident
         case eIncident_wall:
             BrVector3Copy(&pInfo->wall_info.pos, &gIncident_chunk->data.incident.wall.position);
             break;
+#ifdef REC2_FIX_BUGS
+        default:
+            REC2_UNREACHABLE();
+#endif
         }
     }
     return gTrigger_time;
