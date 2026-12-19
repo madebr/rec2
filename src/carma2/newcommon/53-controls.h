@@ -33,6 +33,9 @@ extern int gRecovery_voucher_count;
 extern int gToo_late;
 extern int gRecover_timer;
 extern int gHad_auto_recover;
+extern int gRepair_last_time;
+extern tU32 gLast_repair_time;
+extern int gAuto_repair;
 extern int gCancel_recover;
 extern tRace_over_reason gRace_over_reason;
 extern tU32 gPalette_fade_time;
@@ -132,21 +135,21 @@ extern int C2_HOOK_FASTCALL CarWorldOffFallenCheckThingy(tCar_spec* pCar, int pC
 
 extern int C2_HOOK_FASTCALL HasCarFallenOffWorld(tCar_spec* pCar);
 
-// CheckForBeingOutOfThisWorld
+extern void C2_HOOK_FASTCALL CheckForBeingOutOfThisWorld(void);
 
-// CheckHornLocal
+extern void C2_HOOK_FASTCALL CheckHornLocal(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL CheckHorn3D(tCar_spec* pCar);
 
-// CheckHorns
+extern void C2_HOOK_FASTCALL CheckHorns(void);
 
-// SetQuickRecovery
+extern void C2_HOOK_FASTCALL SetQuickRecovery(void);
 
 extern void C2_HOOK_FASTCALL SetRecovery(void);
 
-// RecoverCar
+extern void C2_HOOK_FASTCALL RecoverCar(void);
 
-// CheckMapRenderMove
+extern void C2_HOOK_FASTCALL CheckMapRenderMove(void);
 
 // ExplodeCar
 
@@ -158,7 +161,7 @@ extern void C2_HOOK_FASTCALL CheckOtherRacingKeys(void);
 
 extern int C2_HOOK_FASTCALL CheckRecoverCost(void);
 
-// SortOutRecover
+extern void C2_HOOK_FASTCALL SortOutRecover(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL SetFlipUpCar(tCar_spec* pCar);
 

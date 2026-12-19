@@ -18,18 +18,24 @@
 #include "15-displays.h"
 #include "16-graphics1.h"
 #include "17-world2.h"
+#include "18-graphics2.h"
 #include "18b-graphics2.h"
 #include "19-font.h"
 #include "21-mainloop.h"
+#include "23-piping.h"
 #include "24-loadsave.h"
 #include "25-grafdata.h"
 #include "27-powerup.h"
 #include "29-raycast.h"
+#include "30-opponent.h"
+#include "32-spark.h"
 #include "37-brucetrk.h"
 #include "41-utility.h"
 #include "42-input.h"
 #include "43-pratcam.h"
+#include "49-physics.h"
 #include "52-errors.h"
+#include "58-crush2.h"
 #include "59-camera.h"
 #include "62-graphics3.h"
 #include "69-sound.h"
@@ -141,10 +147,20 @@ int gINT_0067c3f0 = 0;
 // GLOBAL: CARMA2_CHEAT 0x00683ca8
 int gRecovery_voucher_count;
 
+// GLOBAL: CARMA2_HW 0x0067c45c
+// GLOBAL: CARMA2_SW 0x00676bd4
+// GLOBAL: CARMA2_CHEAT 0x00683d0c
+int gRepair_last_time;
+
 // GLOBAL: CARMA2_HW 0x0067c460
 // GLOBAL: CARMA2_SW 0x00676bd8
 // GLOBAL: CARMA2_CHEAT 0x00683d10
 int gHad_auto_recover;
+
+// GLOBAL: CARMA2_HW 0x0067c464
+// GLOBAL: CARMA2_SW 0x00676bdc
+// GLOBAL: CARMA2_CHEAT 0x00683d14
+tU32 gLast_repair_time;
 
 #ifdef REC2_CHEAT
 // GLOBAL: CARMA2_CHEAT 0x00597888
@@ -800,9 +816,67 @@ int C2_HOOK_FASTCALL HasCarFallenOffWorld(tCar_spec* pCar) {
     return CarWorldOffFallenCheckThingy(pCar, 1);
 }
 
-// CheckForBeingOutOfThisWorld
+inline void C2_HOOK_FASTCALL CheckForBeingOutOfThisWorld(void) {
+    // GLOBAL: CARMA2_HW 0x0067c3f4
+    // GLOBAL: CARMA2_SW 0x00676b6c
+    // GLOBAL: CARMA2_CHEAT 0x00683ca4
+    static tU32 the_time;
+    // GLOBAL: CARMA2_HW 0x0067c480
+    // GLOBAL: CARMA2_SW 0x00676bf8
+    // GLOBAL: CARMA2_CHEAT 0x00683d28
+    static tU32 sLast_check;
+    int time_step;
 
-// CheckHornLocal
+    time_step = PDGetTotalTime() - the_time;
+    the_time += time_step;
+    if (gProgram_state.current_car.disabled) {
+        gRecover_timer = 0;
+        return;
+    }
+    if (gRecover_timer != 0) {
+        if ((gProgram_state.current_car.frame_collision_flag || gProgram_state.current_car.number_of_wheels_on_ground) && !IsCarInTheSea()) {
+            gRecover_timer = 0;
+        } else {
+            gRecover_timer -= gFrame_period;
+            if (gRecover_timer <= 0 || IsCarInTheSea() == 2) {
+                gRecover_timer = 0;
+                SetQuickRecovery();
+                gHad_auto_recover = 1;
+            }
+            return;
+        }
+    }
+    if (the_time - sLast_check > 200) {
+        sLast_check = the_time;
+        if (HasCarFallenOffWorld(&gProgram_state.current_car)) {
+            gRecover_timer = 3000;
+        }
+    }
+    if (IsCarInTheSea()) {
+        if (gRecover_timer == 0) {
+            gRecover_timer = 3000;
+        }
+    }
+}
+
+inline void C2_HOOK_FASTCALL CheckHornLocal(tCar_spec* pCar) {
+
+    if (pCar->keys.horn && pCar->horn_sound_tag == 0) {
+        pCar->horn_sound_tag = DRS3StartSound(gEffects_outlet, 5209);
+    } else if (!pCar->keys.horn && pCar->horn_sound_tag != 0) {
+        while (S3SoundStillPlaying(pCar->horn_sound_tag)) {
+            DRS3StopSound(pCar->horn_sound_tag);
+            DRS3StopOutletSound(gEffects_outlet);
+        }
+        if (!S3SoundStillPlaying(pCar->horn_sound_tag)) {
+            pCar->horn_sound_tag = 0;
+        }
+    }
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
 // FUNCTION: CARMA2_HW 0x00443ba0
 // FUNCTION: CARMA2_SW 0x00443c80
@@ -824,9 +898,36 @@ void C2_HOOK_FASTCALL CheckHorn3D(tCar_spec* pCar) {
     }
 }
 
-// CheckHorns
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
-// SetQuickRecovery
+inline void C2_HOOK_FASTCALL CheckHorns(void) {
+    int i;
+
+    if (gNet_mode == eNet_mode_none) {
+        CheckHornLocal(&gProgram_state.current_car);
+    } else {
+        for (i = 0; i < gNumber_of_net_players; i++) {
+            CheckHorn3D(gNet_players[i].car);
+        }
+    }
+}
+
+inline void C2_HOOK_FASTCALL SetQuickRecovery(void) {
+
+    if (gNet_mode == eNet_mode_none) {
+        RecoverCar();
+    } else if (gProgram_state.current_car.time_to_recover == 0 && !CheckRecoverCost()) {
+        NewTextHeadupSlot(4, 0, 1000, -4, GetMiscString(eMiscString_cant_afford_to_recover));
+        DoFancyHeadup(27);
+        KnackerThisCar(&gProgram_state.current_car);
+        SendGameplayToHost(eNet_gameplay_suicide, 0, 0, 0, 0);
+    } else if (gProgram_state.current_car.time_to_recover == 0 || GetRaceTime() + 500 < gProgram_state.current_car.time_to_recover) {
+        gProgram_state.current_car.time_to_recover = GetRaceTime() + 500;
+        gCancel_recover = 0;
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x00442300
 // FUNCTION: CARMA2_SW 0x004423e0
@@ -878,9 +979,61 @@ void C2_HOOK_FASTCALL SetRecovery(void) {
     }
 }
 
-// RecoverCar
+inline void C2_HOOK_FASTCALL RecoverCar(void) {
 
-// CheckMapRenderMove
+    if (gNet_mode == eNet_mode_none || gPalette_fade_time == 0) {
+        gRecover_car = 1;
+    }
+    gProgram_state.current_car.time_to_recover = 0;
+}
+
+inline void C2_HOOK_FASTCALL CheckMapRenderMove(void) {
+    int amount;
+    float old_x;
+    float old_y;
+
+    old_x = gMap_render_x;
+    old_y = gMap_render_y;
+    if (gMap_view == 2) {
+        amount = (int)(gFrame_period * 0.1);
+        KeyIsDown(8);
+        if (KeyIsDown(31)) {
+            gMap_render_y -= (float)amount;
+        } else if (KeyIsDown(32)) {
+            gMap_render_y += (float)amount;
+        }
+        if (KeyIsDown(33)) {
+            gMap_render_x -= (float)amount;
+        } else if (KeyIsDown(34)) {
+            gMap_render_x += (float)amount;
+        }
+        if (old_x != gMap_render_x || old_y != gMap_render_y) {
+            SetIntegerMapRenders();
+            if (gMap_render_x_i < gCurrent_graf_data->map_render_x_marg) {
+                gMap_render_x = gGraf_data_index
+                    ? (float)((gCurrent_graf_data->map_render_x_marg + 3) & ~0x3)
+                    : (float)((gCurrent_graf_data->map_render_x_marg + 3) & ~0x3);
+            }
+            if (gMap_render_y_i < gCurrent_graf_data->map_render_y_marg) {
+                gMap_render_y = gGraf_data_index
+                    ? (float)((gCurrent_graf_data->map_render_y_marg + 1) & ~0x1)
+                    : (float)((gCurrent_graf_data->map_render_y_marg + 1) & ~0x1);
+            }
+            if (gMap_render_x_i > gBack_screen->width - gMap_render_width_i - gCurrent_graf_data->map_render_x_marg) {
+                gMap_render_x = gGraf_data_index
+                    ? (float)((gBack_screen->width - gMap_render_width_i - gCurrent_graf_data->map_render_x_marg) & ~0x3)
+                    : (float)((gBack_screen->width - gMap_render_width_i - gCurrent_graf_data->map_render_x_marg) & ~0x3);
+            }
+            if (gMap_render_y_i > gBack_screen->height - gMap_render_height_i - gCurrent_graf_data->map_render_y_marg) {
+                gMap_render_y = gGraf_data_index
+                    ? (float)((gBack_screen->height - gMap_render_height_i - gCurrent_graf_data->map_render_y_marg) & ~0x1)
+                    : (float)((gBack_screen->height - gMap_render_height_i - gCurrent_graf_data->map_render_y_marg) & ~0x1);
+            }
+            SetIntegerMapRenders();
+            AdjustRenderScreenSize();
+        }
+    }
+}
 
 // ExplodeCar
 
@@ -916,11 +1069,180 @@ inline int C2_HOOK_FASTCALL TradeInAPO(int pCost) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00442f90
-// STUB: CARMA2_SW 0x00443070
-// STUB: CARMA2_CHEAT 0x004430b0
+// FUNCTION: CARMA2_HW 0x00442f90
+// FUNCTION: CARMA2_SW 0x00443070
+// FUNCTION: CARMA2_CHEAT 0x004430b0
 void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
-    NOT_IMPLEMENTED();
+    int i;
+    int new_level;
+    int old_level;
+    char s[256];
+    tU32 cost;
+    br_scalar ts;
+    tCar_spec* car;
+    br_scalar bodywork_repair_amount;
+    // GLOBAL: CARMA2_HW 0x0067c484
+    // GLOBAL: CARMA2_SW 0x00676bfc
+    // GLOBAL: CARMA2_CHEAT 0x00683d2c
+    static tU32 total_repair_cost;
+    // GLOBAL: CARMA2_HW 0x0067c488
+    // GLOBAL: CARMA2_SW 0x00676c00
+    // GLOBAL: CARMA2_CHEAT 0x00683d30
+    static tS3_sound_tag sound_tag;
+    // GLOBAL: CARMA2_HW 0x0067c3fc
+    // GLOBAL: CARMA2_SW 0x00676b74
+    // GLOBAL: CARMA2_CHEAT 0x00683cac
+    static br_scalar amount;
+    // GLOBAL: CARMA2_HW 0x0067c48c
+    // GLOBAL: CARMA2_SW 0x00676c04
+    // GLOBAL: CARMA2_CHEAT 0x00683d34
+    static int NeedToExpandBoundingBox;
+    // GLOBAL: CARMA2_HW 0x0067c3c0
+    // GLOBAL: CARMA2_SW 0x00676b38
+    // GLOBAL: CARMA2_CHEAT 0x00683c70
+    static int total_difference;
+    // GLOBAL: CARMA2_HW 0x0067c490
+    // GLOBAL: CARMA2_SW 0x00676c08
+    // GLOBAL: CARMA2_CHEAT 0x00683d38
+    static int stopped_repairing;
+
+    car = GetCarSpec(eVehicle_self, 0);
+    CheckMapRenderMove();
+    CheckHorns();
+    CheckForBeingOutOfThisWorld();
+    if (gPalette_fade_time != 0) {
+        SortOutRecover(car);
+    } else {
+        if (gNet_mode != eNet_mode_none && NetGetPlayerStatus() == ePlayer_status_recovering) {
+            NetPlayerStatusChanged(ePlayer_status_racing);
+        }
+    }
+    if ((gAuto_repair || KeyIsDown(45))
+        && !gRace_finished
+        && !gProgram_state.current_car.knackered
+        && !gWait_for_it
+        && !gEntering_message) {
+        if (gProgram_state.current_car.car_crush_spec != NULL && gProgram_state.current_car.car_crush_spec->field_0x4b8 != 0) {
+            FlipUpCar(&gProgram_state.current_car);
+        }
+        if (!gAuto_repair && gRepair_last_time == 0 && GetTotalTime() - gLast_repair_time < 1200) {
+            gAuto_repair = 1;
+        }
+        gLast_repair_time = GetTotalTime();
+        gRepair_last_time = 1;
+        if (!NeedToExpandBoundingBox) {
+            bodywork_repair_amount = RepairCar(gProgram_state.current_car.car_ID, gFrame_period, &amount);
+            if (bodywork_repair_amount > 0.0f) {
+                NeedToExpandBoundingBox = 1;
+            } else {
+                NeedToExpandBoundingBox = 0;
+            }
+            cost = 0;
+            for (i = 0; i < REC2_ASIZE(gProgram_state.current_car.damage_units); i++) {
+                old_level = gProgram_state.current_car.damage_units[i].damage_level;
+                if (amount != 0.0f) {
+                    new_level = (int)(old_level - floor(old_level * (bodywork_repair_amount / amount)));
+                } else {
+                    new_level = 0;
+                }
+                if (new_level < 0) {
+                    gProgram_state.current_car.damage_units[i].damage_level = 0;
+                } else if (new_level >= 100) {
+                    gProgram_state.current_car.damage_units[i].damage_level = 99;
+                } else {
+                    gProgram_state.current_car.damage_units[i].damage_level = new_level;
+                }
+                gProgram_state.current_car.damage_units[i].smoke_last_level = gProgram_state.current_car.damage_units[i].damage_level;
+                if (gNet_mode != eNet_mode_none) {
+                    ts = gRepair_cost.initial_network[gCurrent_net_game->type];
+                } else {
+                    ts = gRepair_cost.initial[gProgram_state.skill_level];
+                }
+                cost = (tU32)((old_level - gProgram_state.current_car.damage_units[i].damage_level) * ts + cost);
+                total_difference += old_level - new_level;
+            }
+            total_difference %= 100;
+            cost = (cost / 10) * 10;
+            if (((total_repair_cost == 0 && cost != 0) || bodywork_repair_amount != 0.0f) && sound_tag == 0) {
+                sound_tag = DRS3StartSound(gCar_outlet, eSoundId_DamageRepair);
+            }
+            StopCarSmoking(&gProgram_state.current_car);
+            if (cost == 0 && bodywork_repair_amount == 0.0f) {
+                gAuto_repair = 0;
+            }
+            if (!gFree_repairs) {
+                if ((tU32)gProgram_state.credits < cost) {
+                    TradeInAPO(cost);
+                }
+                SpendCredits(cost);
+            }
+            total_repair_cost += cost;
+            if (total_repair_cost != 0) {
+                if (gFree_repairs) {
+                    NewTextHeadupSlot(4, 0, 1000, -4, GetMiscString(eMiscString_repairing_for_free));
+                } else {
+                    sprintf(s, "%s %d", GetMiscString(eMiscString_repair_cost_colon), total_repair_cost);
+                    NewTextHeadupSlot(4, 0, 1000, -4, s);
+                }
+            }
+        }
+    } else {
+        (void)stopped_repairing;
+        gRepair_last_time = 0;
+        stopped_repairing = 0;
+        total_repair_cost = 0;
+        total_difference = 0;
+        if (sound_tag != 0) {
+            while (S3SoundStillPlaying(sound_tag)) {
+                DRS3StopSound(sound_tag);
+            }
+            sound_tag = 0;
+        }
+    }
+    if (NeedToExpandBoundingBox) {
+        NeedToExpandBoundingBox = gProgram_state.current_car.car_crush_spec->expand_bounding_box;
+    }
+    if (gToo_poor_for_recovery_timeout != 0) {
+        if (PDGetTotalTime() < gToo_poor_for_recovery_timeout) {
+            if (PDKeyDown(51)) {
+                NewTextHeadupSlot(4, 0, 1000, -4, GetMiscString(eMiscString_cant_afford_to_recover));
+                DoFancyHeadup(27);
+                KnackerThisCar(&gProgram_state.current_car);
+                SendGameplayToHost(eNet_gameplay_suicide, 0, 0, 0, 0);
+            }
+        } else {
+            gToo_poor_for_recovery_timeout = 0;
+        }
+    }
+    if (!gRecover_car || gProgram_state.current_car.knackered) {
+        gHad_auto_recover = 0;
+    } else {
+        SetFlipUpCar(car);
+        if (gNet_mode != eNet_mode_none) {
+            NewTextHeadupSlot(4, 0, 1500, -4, " ");
+        }
+        if (gRecovery_voucher_count != 0
+            || (gNet_mode != eNet_mode_none && NetPlayerFromCar(&gProgram_state.current_car) != NULL && NetPlayerFromCar(&gProgram_state.current_car)->field_0x80 != 0)) {
+            if (gRecovery_voucher_count != 0) {
+                gRecovery_voucher_count -= 1;
+            }
+            sprintf(s, "%s", GetMiscString(eMiscString_recovering_for_free));
+            NewTextHeadupSlot(4, 0, 1500, -4, s);
+        } else {
+            if (gNet_mode == eNet_mode_none) {
+                if (!gProgram_state.current_car.knackered
+                    && gProgram_state.credits < (gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level])) {
+                    TradeInAPO((int)(gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level]));
+                }
+                SpendCredits((int)(gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level]));
+            }
+            sprintf(s, "%s %d", GetMiscString(eMiscString_recovery_cost_colon), (int)(gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level]));
+            NewTextHeadupSlot(4, 0, 1500, -4, s);
+        }
+        CancelPendingCunningStunt();
+        PipeSingleSpecial(ePipe_special_action_recovery);
+    }
+    gRecover_car = 0;
 }
 
 #ifdef REC2_MATCHING
@@ -953,7 +1275,39 @@ int C2_HOOK_FASTCALL CheckRecoverCost(void) {
     return 1;
 }
 
-// SortOutRecover
+inline void C2_HOOK_FASTCALL SortOutRecover(tCar_spec* pCar) {
+    int the_time;
+    int val;
+    // GLOBAL: CARMA2_HW 0x0067c494
+    // GLOBAL: CARMA2_SW 0x00676c0c
+    // GLOBAL: CARMA2_CHEAT 0x00683d3c
+    static int old_time;
+
+    the_time = GetRaceTime() - gPalette_fade_time;
+    if (the_time < 0) {
+        gPalette_fade_time = 0;
+        old_time = 0;
+    }
+    if (the_time >= 500) {
+        if (old_time < 500) {
+            FlipUpCar(pCar);
+            PipeSingleSpecial(ePipe_special_action_recovery);
+        }
+        val = ((the_time - 1000) * 256) / 500;
+        if (val >= 256) {
+            val = 256;
+            gPalette_fade_time = 0;
+            old_time = 0;
+            SetHierarchyDoingNothingFlag(pCar->collision_info, 0);
+        } else if (!pCar->collision_info->disable_move_rotate) {
+            SetHierarchyDoingNothingFlag(pCar->collision_info, 1);
+        }
+    } else {
+        val = 256 - (the_time * 256) / 500;
+    }
+    SetFadedPalette(val > 0 ? val : 0);
+    old_time = the_time;
+}
 
 // FUNCTION: CARMA2_HW 0x00442970
 // FUNCTION: CARMA2_SW 0x00442a50
@@ -996,6 +1350,7 @@ void C2_HOOK_FASTCALL AlignChildren(tPhysics_object* pCollision_info) {
 
 // STUB: CARMA2_HW 0x004429b0
 // STUB: CARMA2_SW 0x00442a90
+// STUB: CARMA2_CHEAT 0x00442ad0
 void C2_HOOK_FASTCALL FlipUpCar(tCar_spec* pCar_spec) {
     NOT_IMPLEMENTED();
 }
