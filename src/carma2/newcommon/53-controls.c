@@ -1265,6 +1265,7 @@ void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
     // GLOBAL: CARMA2_CHEAT 0x00683d38
     static int stopped_repairing;
 
+    (void)total_difference;
     car = GetCarSpec(eVehicle_self, 0);
     CheckMapRenderMove();
     CheckHorns();
