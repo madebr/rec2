@@ -16,6 +16,16 @@
 // GLOBAL: CARMA2_CHEAT 0x0059cd40
 int gPling_materials = 1;
 
+// GLOBAL: CARMA2_HW 0x005964c4
+// GLOBAL: CARMA2_SW 0x00591408
+// GLOBAL: CARMA2_CHEAT 0x0059cd44
+int gActorBoxPick_StopGroovidelics = 1;
+
+// GLOBAL: CARMA2_HW 0x0079d858
+// GLOBAL: CARMA2_SW 0x00793db8
+// GLOBAL: CARMA2_CHEAT 0x007a4ef8
+tFace_ref* gPling_face;
+
 // GLOBAL: CARMA2_HW 0x00686190
 // GLOBAL: CARMA2_SW 0x006808d0
 // GLOBAL: CARMA2_CHEAT 0x0068da38
@@ -608,22 +618,366 @@ void C2_HOOK_FASTCALL FillInBounds(tBounds* pBounds) {
     }
 }
 
-// STUB: CARMA2_HW 0x0045f8c0
-// STUB: CARMA2_SW 0x0045f330
-// STUB: CARMA2_CHEAT 0x0045fd30
+// FUNCTION: CARMA2_HW 0x0045f8c0
+// FUNCTION: CARMA2_SW 0x0045f330
+// FUNCTION: CARMA2_CHEAT 0x0045fd30
 int C2_HOOK_FASTCALL ActorBoxPick(tBounds* bnds, br_actor* ap, br_model* model, br_material* material, tFace_ref* face_list, int max_face, br_matrix34* pMat, tWorld_callbacks* pWorld_callbacks) {
-    NOT_IMPLEMENTED();
+    br_model* this_model;
+    br_material* this_material;
+    int i;
+    int n;
+    int test_children;
+    br_actor* a;
+    br_actor* next_a;
+    br_matrix34 mat;
+    br_matrix34 mat2;
+    br_matrix34 invmat;
+    br_matrix34 box_to_actor;
+    tBounds new_bounds;
+    br_bounds br_bnds;
+
+    i = 0;
+    test_children = 1;
+    if (ap->model != NULL) {
+        this_model = ap->model;
+    } else {
+        this_model = model;
+    }
+    if (ap->material != NULL) {
+        this_material = ap->material;
+    } else {
+        this_material = material;
+    }
+    if (ap->render_style == BR_RSTYLE_NONE) {
+        return max_face;
+    }
+    if (ap->identifier != NULL && ap->identifier[0] == '&') {
+        if (this_model == NULL) {
+            return max_face;
+        }
+        if (ap->children == NULL && (ap->type != BR_ACTOR_MODEL || !BoundsTransformTest(&this_model->bounds, &bnds->real_bounds, &ap->t.t.mat))) {
+            return max_face;
+        }
+        if (pMat == NULL) {
+            pMat = &ap->t.t.mat;
+        } else {
+            BrMatrix34Mul(&mat, &ap->t.t.mat, pMat);
+            pMat = &mat;
+        }
+        BrMatrix34LPInverse(&invmat, &ap->t.t.mat);
+        BrMatrix34Mul(&mat2, bnds->mat, &invmat);
+        new_bounds.mat = &mat2;
+        BrVector3Copy(&new_bounds.original_bounds.min, &bnds->original_bounds.min);
+        BrVector3Copy(&new_bounds.original_bounds.max, &bnds->original_bounds.max);
+        BrMatrix34ApplyP(&new_bounds.box_centre, &bnds->box_centre, &invmat);
+        new_bounds.radius = bnds->radius;
+        GetNewBoundingBox(&new_bounds.real_bounds, &new_bounds.original_bounds, new_bounds.mat);
+        if (ap->identifier[1] >= '0' && ap->identifier[1] <= '9') {
+            if (BoundsOverlapTest(&new_bounds.real_bounds, &this_model->bounds)) {
+                BrMatrix34LPInverse(&invmat, bnds->mat);
+                BrMatrix34Mul(&box_to_actor, &ap->t.t.mat, &invmat);
+                GetNewBoundingBox(&br_bnds, &ap->model->bounds, &box_to_actor);
+                if (BoundsOverlapTest(&br_bnds, &bnds->original_bounds)) {
+                    if (pWorld_callbacks != NULL && pWorld_callbacks->pull_actor_from_world != NULL && pWorld_callbacks->pull_actor_from_world(ap) != NULL) {
+                        return max_face;
+                    }
+                } else {
+                    return max_face;
+                }
+            } else {
+                return max_face;
+            }
+        }
+        bnds = &new_bounds;
+    }
+    if (ap->type != BR_ACTOR_MODEL) {
+        if (ap->type == BR_ACTOR_BOUNDS || ap->type == BR_ACTOR_BOUNDS_CORRECT) {
+            test_children = BoundsOverlapTest(&bnds->real_bounds, ap->type_data);
+        }
+    } else {
+        if (this_model != NULL) {
+            if (gActorBoxPick_StopGroovidelics && BoundsOverlapTest(&bnds->real_bounds, &this_model->bounds)) {
+                n = ModelPickBox(ap, bnds, this_model, this_material, &face_list[i], max_face, pMat);
+                if (pMat != NULL && max_face != n && pWorld_callbacks != NULL && pWorld_callbacks->stop_groovidelic != NULL) {
+                    pWorld_callbacks->stop_groovidelic(ap);
+                }
+                i = max_face - n;
+                max_face = n;
+            }
+        } else {
+            return max_face;
+        }
+    }
+    if (test_children) {
+        for (a = ap->children; a != NULL; a = next_a) {
+            next_a = a->next;
+            n = ActorBoxPick(bnds, a, this_model, this_material, &face_list[i], max_face, pMat, pWorld_callbacks);
+            i += max_face - n;
+            max_face = n;
+        }
+    }
+    return max_face;
 }
 
-// ModelPickBox
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// ClipToPlaneGE
+// FUNCTION: CARMA2_HW 0x0045ff90
+// FUNCTION: CARMA2_SW 0x0045fa00
+// FUNCTION: CARMA2_CHEAT 0x00460400
+int C2_HOOK_FASTCALL ModelPickBox(br_actor* actor, tBounds* bnds, br_model* model, br_material* model_material, tFace_ref* face_list, int max_face, br_matrix34* pMat) {
+    int f;
+    int i;
+    int n;
+    int group;
+    int v1;
+    int v2;
+    int v3;
+    br_vector3 polygon[12];
+    br_vector3 a;
+    br_vector3 tv;
+    br_scalar t;
+    v11model* prepared;
+    v11group* v11g;
+    v11face* v11f;
 
-// ClipToPlaneLE
+    prepared = model->prepared;
+    if (max_face <= 0) {
+        return 0;
+    }
+    for (group = 0; group < prepared->ngroups; group++) {
+        v11g = &prepared->groups[group];
+        for (f = 0; f < v11g->nfaces; f++) {
+            v11f = &v11g->faces[f];
+            v1 = v11f->vertices[0];
+            BrVector3Sub(&a, &v11g->vertices[v1].p, &bnds->box_centre);
+            t = BrVector3Dot(&v11f->eqn, &a);
+            if (fabs(t) > bnds->radius) {
+                continue;
+            }
+            v2 = v11f->vertices[1];
+            v3 = v11f->vertices[2];
+            t = bnds->real_bounds.min.v[0];
+            if (t > prepared->groups[group].vertices[v1].p.v[0] && t > prepared->groups[group].vertices[v2].p.v[0] && t > prepared->groups[group].vertices[v3].p.v[0]) {
+                continue;
+            }
+            t = bnds->real_bounds.max.v[0];
+            if (t < prepared->groups[group].vertices[v1].p.v[0] && t < prepared->groups[group].vertices[v2].p.v[0] && t < prepared->groups[group].vertices[v3].p.v[0]) {
+                continue;
+            }
+            t = bnds->real_bounds.min.v[1];
+            if (t > prepared->groups[group].vertices[v1].p.v[1] && t > prepared->groups[group].vertices[v2].p.v[1] && t > prepared->groups[group].vertices[v3].p.v[1]) {
+                continue;
+            }
+            t = bnds->real_bounds.max.v[1];
+            if (t < prepared->groups[group].vertices[v1].p.v[1] && t < prepared->groups[group].vertices[v2].p.v[1] && t < prepared->groups[group].vertices[v3].p.v[1]) {
+                continue;
+            }
+            t = bnds->real_bounds.min.v[2];
+            if (t > prepared->groups[group].vertices[v1].p.v[2] && t > prepared->groups[group].vertices[v2].p.v[2] && t > prepared->groups[group].vertices[v3].p.v[2]) {
+                continue;
+            }
+            t = bnds->real_bounds.max.v[2];
+            if (t < prepared->groups[group].vertices[v1].p.v[2] && t < prepared->groups[group].vertices[v2].p.v[2] && t < prepared->groups[group].vertices[v3].p.v[2]) {
+                continue;
+            }
+            BrVector3Sub(&polygon[1], &V11MODEL(model)->groups[group].vertices[v1].p, (br_vector3*)bnds->mat->m[3]);
+            BrVector3Sub(&polygon[2], &V11MODEL(model)->groups[group].vertices[v2].p, (br_vector3*)bnds->mat->m[3]);
+            BrVector3Sub(&polygon[3], &V11MODEL(model)->groups[group].vertices[v3].p, (br_vector3*)bnds->mat->m[3]);
+            BrMatrix34TApplyV(&polygon[0], &polygon[1], bnds->mat);
+            BrMatrix34TApplyV(&polygon[1], &polygon[2], bnds->mat);
+            BrMatrix34TApplyV(&polygon[2], &polygon[3], bnds->mat);
+            n = 3;
+            for (i = 0; i < 3; i++) {
+                ClipToPlaneGE(bnds->original_bounds.min.v[i], polygon, &n, i);
+                if (n < 3) {
+                    break;
+                }
+                ClipToPlaneLE(bnds->original_bounds.max.v[i], polygon, &n, i);
+                if (n < 3) {
+                    break;
+                }
+            }
+            if (n >= 3) {
+                if (pMat != NULL) {
+                    BrMatrix34ApplyP(&face_list->v[0], &V11MODEL(model)->groups[group].vertices[v1].p, pMat);
+                    BrMatrix34ApplyP(&face_list->v[1], &V11MODEL(model)->groups[group].vertices[v2].p, pMat);
+                    BrMatrix34ApplyP(&face_list->v[2], &V11MODEL(model)->groups[group].vertices[v3].p, pMat);
+                    BrVector3Copy(&tv, &v11f->eqn);
+                    BrMatrix34ApplyV(&face_list->normal, &tv, pMat);
+                } else {
+                    BrVector3Copy(&face_list->v[0], &V11MODEL(model)->groups[group].vertices[v1].p);
+                    BrVector3Copy(&face_list->v[1], &V11MODEL(model)->groups[group].vertices[v2].p);
+                    BrVector3Copy(&face_list->v[2], &V11MODEL(model)->groups[group].vertices[v3].p);
+                    BrVector3Copy(&face_list->normal, &v11f->eqn);
+                }
+                if (V11MODEL(model)->groups[group].face_colours.materials[0] != NULL) {
+                    face_list->material = V11MODEL(model)->groups[group].face_colours.materials[0];
+                } else {
+                    face_list->material = model_material;
+                }
+                if (pMat != NULL) {
+                    face_list->d = BrVector3Dot(&face_list->v[0], &face_list->normal);
+                } else {
+                    face_list->d = v11f->eqn.v[3];
+                }
+                face_list->a = actor;
+                if (model->flags & BR_MODF_UPDATEABLE) {
+                    face_list->g = -1;
+                    face_list->f = V11MODEL(model)->groups[group].face_user[f];
+                    face_list->flags = model->faces[face_list->f].flags;
+                    face_list->map[0] = &model->vertices[model->faces[face_list->f].vertices[0]].map;
+                    face_list->map[1] = &model->vertices[model->faces[face_list->f].vertices[1]].map;
+                    face_list->map[2] = &model->vertices[model->faces[face_list->f].vertices[2]].map;
+                } else {
+                    face_list->g = group;
+                    face_list->f = f;
+                    face_list->flags = 0;
+                    if (v11f->edges[0] == 0) {
+                        face_list->flags |= 0x1;
+                    }
+                    if (v11f->edges[1] == 0) {
+                        face_list->flags |= 0x2;
+                    }
+                    if (v11f->edges[2] == 0) {
+                        face_list->flags |= 0x4;
+                    }
+                    face_list->map[0] = &V11MODEL(model)->groups[group].vertices[v1].map;
+                    face_list->map[1] = &V11MODEL(model)->groups[group].vertices[v2].map;
+                    face_list->map[2] = &V11MODEL(model)->groups[group].vertices[v3].map;
+                }
+                if (face_list->material != NULL && face_list->material->identifier != NULL && face_list->material->identifier[0] == '!') {
+                    gPling_face = face_list;
+                }
+                face_list++;
+                max_face--;
+                if (max_face == 0) {
+                    break;
+                }
+            }
+        }
+        if (max_face == 0) {
+            break;
+        }
+    }
+    return max_face;
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+inline void C2_HOOK_FASTCALL ClipToPlaneGE(br_scalar limit, br_vector3* p, int* nv, int i) {
+    int last_vertex;
+    int j;
+    int vertex;
+    int k;
+    br_vector3 p2[12];
+
+    last_vertex = *nv - 1;
+    j = 0;
+    for (vertex = 0; vertex < *nv; vertex++) {
+        if ((p[last_vertex].v[i] > limit) != (p[vertex].v[i] > limit)) {
+            for (k = 0; k < 3; k++) {
+                if (k != i) {
+                    p2[j].v[k] = (p[vertex].v[k] - p[last_vertex].v[k]) * (limit - p[last_vertex].v[i]) / (p[vertex].v[i] - p[last_vertex].v[i]) + p[last_vertex].v[k];
+                }
+            }
+            p2[j].v[i] = limit;
+            j++;
+        }
+        if (p[vertex].v[i] >= limit) {
+            BrVector3Copy(&p2[j], &p[vertex]);
+            j++;
+        }
+        last_vertex = vertex;
+    }
+    *nv = j;
+    for (k = 0; k < j; k++) {
+        BrVector3Copy(&p[k], &p2[k]);
+    }
+}
+
+inline void C2_HOOK_FASTCALL ClipToPlaneLE(br_scalar limit, br_vector3* p, int* nv, int i) {
+    int last_vertex;
+    int j;
+    int vertex;
+    int k;
+    br_vector3 p2[12];
+
+    last_vertex = *nv - 1;
+    j = 0;
+    for (vertex = 0; vertex < *nv; vertex++) {
+        if ((p[last_vertex].v[i] > limit) != (p[vertex].v[i] > limit)) {
+            for (k = 0; k < 3; k++) {
+                if (k != i) {
+                    p2[j].v[k] = (p[vertex].v[k] - p[last_vertex].v[k]) * (limit - p[last_vertex].v[i]) / (p[vertex].v[i] - p[last_vertex].v[i]) + p[last_vertex].v[k];
+                }
+            }
+            p2[j].v[i] = limit;
+            j++;
+        }
+        if (p[vertex].v[i] <= limit) {
+            BrVector3Copy(&p2[j], &p[vertex]);
+            j++;
+        }
+        last_vertex = vertex;
+    }
+    *nv = j;
+    for (k = 0; k < j; k++) {
+        BrVector3Copy(&p[k], &p2[k]);
+    }
+}
 
 // BoundsOverlapTest
 
-// BoundsTransformTest
+inline int C2_HOOK_FASTCALL BoundsTransformTest(br_bounds* b1, br_bounds* b2, br_matrix34* M) {
+    br_scalar val;
+    br_vector3 o;
+
+    BrVector3Sub(&o, &b1->max, &b1->min);
+    val = M->m[0][0] * b1->min.v[0] + M->m[1][0] * b1->min.v[1] + M->m[2][0] * b1->min.v[2] + M->m[3][0];
+    if ((M->m[0][0] > 0.0f ? M->m[0][0] * o.v[0] : 0.0f)
+            + (M->m[1][0] > 0.0f ? M->m[1][0] * o.v[1] : 0.0f)
+            + (M->m[2][0] > 0.0f ? M->m[2][0] * o.v[2] : 0.0f)
+            + val < b2->min.v[0]) {
+        return 0;
+    }
+    if ((M->m[0][0] < 0.0f ? M->m[0][0] * o.v[0] : 0.0f)
+            + (M->m[1][0] < 0.0f ? M->m[1][0] * o.v[1] : 0.0f)
+            + (M->m[2][0] < 0.0f ? M->m[2][0] * o.v[2] : 0.0f)
+            + val > b2->max.v[0]) {
+        return 0;
+    }
+    val = M->m[0][2] * b1->min.v[0] + M->m[1][2] * b1->min.v[1] + M->m[2][2] * b1->min.v[2] + M->m[3][2];
+    if ((M->m[0][2] > 0.0f ? M->m[0][2] * o.v[0] : 0.0f)
+            + (M->m[1][2] > 0.0f ? M->m[1][2] * o.v[1] : 0.0f)
+            + (M->m[2][2] > 0.0f ? M->m[2][2] * o.v[2] : 0.0f)
+            + val < b2->min.v[2]) {
+        return 0;
+    }
+    if ((M->m[0][2] < 0.0f ? M->m[0][2] * o.v[0] : 0.0f)
+            + (M->m[1][2] < 0.0f ? M->m[1][2] * o.v[1] : 0.0f)
+            + (M->m[2][2] < 0.0f ? M->m[2][2] * o.v[2] : 0.0f)
+            + val > b2->max.v[2]) {
+        return 0;
+    }
+    val = M->m[0][1] * b1->min.v[0] + M->m[1][1] * b1->min.v[1] + M->m[2][1] * b1->min.v[2] + M->m[3][1];
+    if ((M->m[0][1] > 0.0f ? M->m[0][1] * o.v[0] : 0.0f)
+            + (M->m[1][1] > 0.0f ? M->m[1][1] * o.v[1] : 0.0f)
+            + (M->m[2][1] > 0.0f ? M->m[2][1] * o.v[2] : 0.0f)
+            + val < b2->min.v[1]) {
+        return 0;
+    }
+    if ((M->m[0][1] < 0.0f ? M->m[0][1] * o.v[0] : 0.0f)
+            + (M->m[1][1] < 0.0f ? M->m[1][1] * o.v[1] : 0.0f)
+            + (M->m[2][1] < 0.0f ? M->m[2][1] * o.v[2] : 0.0f)
+            + val > b2->max.v[1]) {
+        return 0;
+    }
+    return 1;
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
