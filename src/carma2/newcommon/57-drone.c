@@ -25,10 +25,10 @@
 #include "56-aiworld.h"
 #include "60-phil.h"
 #include "70-packfile.h"
+#include "c2_stdio.h"
 #include "c2_string.h"
 #include "globvars.h"
 #include "globvrpb.h"
-#include "c2_stdio.h"
 #include "platform.h"
 #include "rec2_macros.h"
 
@@ -252,7 +252,9 @@ inline void C2_HOOK_FASTCALL CrappyLittleVector3DPrintf(const char* pName, br_ve
     DoNotDprintf_drone("%d: %s: %3.3f, %3.3f, %3.3f", gFrame, pName, pVector->v[0], pVector->v[1], pVector->v[2]);
 }
 
-// CrappyLittleDrivingStateInfoDprintf
+inline void C2_HOOK_FASTCALL CrappyLittleDrivingStateInfoDprintf(void) {
+    
+}
 
 // DroneStraightestArcForCorner2D
 
@@ -974,7 +976,18 @@ void C2_HOOK_FASTCALL InitDroneSpec(tDrone_spec* pDrone_spec, int pNode) {
 
 // ChooseNextNode
 
-// DroneOrientationChanged
+inline int C2_HOOK_FASTCALL DroneOrientationChanged(tDrone_spec* pDrone, float pDot) {
+    if (BrVector3Dot((br_vector3*)pDrone->collision_info.transform_matrix.m[0], (br_vector3*)pDrone->actor->t.t.mat.m[0]) < pDot) {
+        return 1;
+    }
+    if (BrVector3Dot((br_vector3*)pDrone->collision_info.transform_matrix.m[1], (br_vector3*)pDrone->actor->t.t.mat.m[1]) < pDot) {
+        return 1;
+    }
+    if (BrVector3Dot((br_vector3*)pDrone->collision_info.transform_matrix.m[2], (br_vector3*)pDrone->actor->t.t.mat.m[2]) < pDot) {
+        return 1;
+    }
+    return 0;
+}
 
 inline int C2_HOOK_FASTCALL DroneyObjectInSensiblePlace(tPhysics_object* pObject, tPhysics_object* pList) {
     tPhysics_object* object;
@@ -1115,7 +1128,37 @@ int C2_HOOK_FASTCALL DroneTrainWithinProcessingDistance(const br_vector3* pPos) 
 
 // DoDroneFunkyGroovyThings
 
-// ProcessThisDrone
+// FUNCTION: CARMA2_HW 0x00451ca0
+// FUNCTION: CARMA2_SW 0x00451a30
+// FUNCTION: CARMA2_CHEAT 0x004521f0
+void C2_HOOK_FASTCALL ProcessThisDrone(int pIndex) {
+    tDrone_spec* drone;
+    br_scalar length;
+
+    drone = &gDrone_specs[pIndex];
+    BrVector3Copy(&drone->pos, &drone->actor->t.t.translate.t);
+    if (gDrone_state_functions[drone->current_state] != NULL) {
+        gDrone_state_functions[drone->current_state](drone, eDrone_state_RUN);
+    }
+    if (drone->field_0x45) {
+        DoDroneFunkyGroovyThings(drone);
+    }
+    // BrVector3Sub(&drone->field_0x18, &drone->actor->t.t.translate.t, &drone->pos);
+    drone->field_0x18.v[0] = drone->actor->t.t.translate.t.v[0] - drone->pos.v[0];
+    drone->field_0x18.v[1] = drone->actor->t.t.translate.t.v[1] - drone->pos.v[1];
+    drone->field_0x18.v[2] = length = drone->actor->t.t.translate.t.v[2] - drone->pos.v[2];
+    if ((drone->field_0x44 && DroneOrientationChanged(drone, 0.92f)) || (length = BrVector3Length(&drone->field_0x18)) > 1.0) {
+        BrMatrix34Copy(&drone->collision_info.transform_matrix, &drone->actor->t.t.mat);
+        DoNotDprintf_drone("REASSERTING OBJECT MATRIX: v length %f, Frame %d, Drone %d, state %d: ",
+            length, gFrame, drone->id, drone->current_state);
+        if (drone->current_state == 2) {
+            CrappyLittleDrivingStateInfoDprintf();
+        }
+    }
+    drone->field_0x18.v[0] /= gDrone_delta_time;
+    drone->field_0x18.v[1] /= gDrone_delta_time;
+    drone->field_0x18.v[2] /= gDrone_delta_time;
+}
 
 // FUNCTION: CARMA2_HW 0x0044cc70
 // FUNCTION: CARMA2_SW 0x0044ca20

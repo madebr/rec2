@@ -58,20 +58,20 @@ int gFirst_drone_processing = 1;
 // GLOBAL: CARMA2_CHEAT 0x007a6658
 tU32 gTime_stamp_for_this_munging;
 
-// GLOBAL: CARMA2_HW 0x0079efc4
-// GLOBAL: CARMA2_SW 0x00795564
-// GLOBAL: CARMA2_CHEAT 0x007a6664
-tU32 gFrame_period_for_this_munging;
+// GLOBAL: CARMA2_HW 0x0079efbc
+// GLOBAL: CARMA2_SW 0x0079555c
+// GLOBAL: CARMA2_CHEAT 0x007a665c
+float gTrack_drone_min_y;
 
 // GLOBAL: CARMA2_HW 0x0079efc0
 // GLOBAL: CARMA2_SW 0x00795560
 // GLOBAL: CARMA2_CHEAT 0x007a6660
 float gDrone_delta_time;
 
-// GLOBAL: CARMA2_HW 0x0079efbc
-// GLOBAL: CARMA2_SW 0x0079555c
-// GLOBAL: CARMA2_CHEAT 0x007a665c
-float gTrack_drone_min_y;
+// GLOBAL: CARMA2_HW 0x0079efc4
+// GLOBAL: CARMA2_SW 0x00795564
+// GLOBAL: CARMA2_CHEAT 0x007a6664
+tU32 gFrame_period_for_this_munging;
 
 // GLOBAL: CARMA2_HW 0x00658610
 // GLOBAL: CARMA2_SW 0x00652ff0
