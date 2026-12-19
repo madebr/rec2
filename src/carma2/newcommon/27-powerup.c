@@ -881,7 +881,7 @@ inline void C2_HOOK_FASTCALL AutoGoody(tU32 pTime) {
 // FUNCTION: CARMA2_HW 0x004d8d30
 // FUNCTION: CARMA2_SW 0x004d5260
 // FUNCTION: CARMA2_CHEAT 0x004de8f0
-void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, int pIndex) {
+void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, tU32 pIndex) {
     GotPowerupEarwig(pCar, pIndex, 1, 1);
 }
 

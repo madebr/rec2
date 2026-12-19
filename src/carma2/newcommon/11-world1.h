@@ -66,6 +66,12 @@ extern void C2_HOOK_FASTCALL ShowSpecialVolumes(void);
 
 extern void C2_HOOK_FASTCALL HideSpecialVolumes(void);
 
+extern void C2_HOOK_FASTCALL FUN_00511200(void);
+
+extern void C2_HOOK_FASTCALL FUN_00511210(void);
+
+extern void C2_HOOK_FASTCALL ToggleJoystickHeadup(void);
+
 #ifdef REC2_CHEAT
 extern void C2_HOOK_FASTCALL FUN_00516c10(void);
 

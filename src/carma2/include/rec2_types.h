@@ -1116,7 +1116,7 @@ typedef struct tToggle_element {
 typedef struct tCheat {
     tU32 code;
     tU32 code2;
-    void (C2_HOOK_FASTCALL * action_proc)(int);
+    void (C2_HOOK_FASTCALL * action_proc)(tU32);
     int num;
 } tCheat;
 

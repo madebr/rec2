@@ -51,7 +51,7 @@ extern void C2_HOOK_FASTCALL F4Key(void);
 
 extern void C2_HOOK_FASTCALL SetFlag(tU32 pFlag);
 
-extern void C2_HOOK_FASTCALL FinishRace(int pArg);
+extern void C2_HOOK_FASTCALL FinishRace(tU32 pFlag);
 
 extern void C2_HOOK_FASTCALL EnsureSpecialVolumesHidden(void);
 
@@ -169,13 +169,13 @@ extern void C2_HOOK_FASTCALL AlignChildren(tPhysics_object* pCollision_info);
 
 extern void C2_HOOK_FASTCALL FlipUpCar(tCar_spec* pCar_spec);
 
-extern void C2_HOOK_FASTCALL GetPowerup(int pNum);
+extern void C2_HOOK_FASTCALL GetPowerup(tU32 pNum);
 
 extern void C2_HOOK_FASTCALL CheckSystemKeys(int pRacing);
 
 extern void C2_HOOK_FASTCALL CheckForCheatingGits(void);
 
-// CheckKevKeys
+extern void C2_HOOK_FASTCALL CheckKevKeys(void);
 
 extern void C2_HOOK_FASTCALL BrakeInstantly(void);
 
@@ -183,7 +183,7 @@ extern void C2_HOOK_FASTCALL PollCarControls(tU32 pTime_difference);
 
 extern void C2_HOOK_FASTCALL PollCameraControls(tU32 pCamera_period);
 
-extern void C2_HOOK_FASTCALL SetFlag2(int pArg);
+extern void C2_HOOK_FASTCALL SetFlag2(tU32 pFlag);
 
 extern void C2_HOOK_FASTCALL ToggleFlying(void);
 
@@ -263,7 +263,7 @@ extern void C2_HOOK_FASTCALL ChangeCameraTypeInGame(void);
 
 // SteelBollock
 
-extern void C2_HOOK_FASTCALL RichardsSphere(int pNum);
+extern void C2_HOOK_FASTCALL RichardsSphere(tU32 pFlag);
 
 extern void C2_HOOK_FASTCALL ToggleHeadupLevel(void);
 

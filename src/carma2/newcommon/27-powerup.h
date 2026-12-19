@@ -83,7 +83,7 @@ extern void C2_HOOK_FASTCALL GotPowerupEarwig(tCar_spec* pCar, int pIndex, int p
 
 extern void C2_HOOK_FASTCALL AutoGoody(tU32 pTime);
 
-extern void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, int pIndex);
+extern void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, tU32 pIndex);
 
 extern br_pixelmap* C2_HOOK_FASTCALL DRMapFindMeAPixie(const char* pName);
 
