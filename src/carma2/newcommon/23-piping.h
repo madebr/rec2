@@ -169,7 +169,7 @@ extern void C2_HOOK_FASTCALL InitialiseActionReplay(void);
 
 extern void C2_HOOK_FASTCALL DisposeActionReplay(void);
 
-// CheckIncident
+extern int C2_HOOK_FASTCALL CheckIncident(tPipe_chunk* pChunk_ptr, int pChunk_count, tU32 pTime);
 
 // GetNextIncident
 
