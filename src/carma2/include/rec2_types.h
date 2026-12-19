@@ -410,6 +410,32 @@ typedef struct {
     br_scalar d;
 } tSplit_info;
 
+typedef enum {
+    eIncident_ped = 0,
+    eIncident_car = 1,
+    eIncident_wall = 2
+} tIncident_type;
+
+typedef struct {
+    br_actor* ped_actor;
+    br_actor* murderer_actor;
+} tPed_incident_info;
+
+typedef struct {
+    tCar_spec* car;
+    br_vector3 impact_point;
+} tCar_incident_info;
+
+typedef struct {
+    br_vector3 pos;
+} tWall_incident_info;
+
+typedef union {
+    tPed_incident_info ped_info;
+    tCar_incident_info car_info;
+    tWall_incident_info wall_info;
+} tIncident_info;
+
 typedef struct {
     tCompressed_vector3 m0;
     tCompressed_vector3 m1;
@@ -602,18 +628,22 @@ typedef struct {
     int field_0x40;
 } tPipe_chunk_car;
 
-typedef union {
-    struct {
-        undefined4 field_0x0;
-        tPedestrian* ped;
-        br_actor* actor;
-    } ped; /* owner=0 */
-    struct {
-        float force;
-        tU16 car_ID;
-        tU16 padding_0x6;
-        br_vector3 position;
-    } car; /* owner=1 */
+typedef struct {
+    float severity;
+    union {
+        struct {
+            tPedestrian* ped;
+            br_actor* actor;
+        } ped; /* owner=0 */
+        struct {
+            tU16 car_ID;
+            tU16 padding_0x6;
+            br_vector3 position;
+        } car; /* owner=1 */
+        struct {
+            br_vector3 position;
+        } wall; /* owner=2 */
+    };
 } tPipe_chunk_incident;
 
 typedef struct {

@@ -26,6 +26,7 @@
 #include "51-smash.h"
 #include "52-errors.h"
 #include "57-drone.h"
+#include "61-pedestrn.h"
 #include "61-pedestrn-phys.h"
 #include "60-phil.h"
 #include "69-sound.h"
@@ -185,11 +186,6 @@ tCar_spec* gCar_ptr;
 // GLOBAL: CARMA2_SW 0x0068e15c
 // GLOBAL: CARMA2_CHEAT 0x0069bc7c
 void* gCrush_space;
-
-// GLOBAL: CARMA2_HW 0x00694108
-// GLOBAL: CARMA2_SW 0x0068e160
-// GLOBAL: CARMA2_CHEAT 0x0069bc80
-tU32 gYoungest_time;
 
 // GLOBAL: CARMA2_HW 0x00694108
 // GLOBAL: CARMA2_SW 0x0068e160
@@ -761,7 +757,36 @@ int C2_HOOK_FASTCALL MoveSessionPointerForwardOne(tU8** pPtr) {
 
 // UndoPipedSession
 
-// ARScanBuffer
+// FUNCTION: CARMA2_HW 0x00402e10
+// FUNCTION: CARMA2_SW 0x00402e10
+// FUNCTION: CARMA2_CHEAT 0x00402e10
+void C2_HOOK_FASTCALL ARScanBuffer(tU8** pPtr, tPipe_chunk_type pType, tU32 pDefault_time, tARScanBuffer_callback* pCallback, tARScanBuffer_time_check* pTime_check) {
+    tU32 time;
+
+    time = pDefault_time;
+    for (;;) {
+        if (ARReplayForwards()) {
+            if (MoveSessionPointerForwardOne(pPtr)) {
+                return;
+            }
+        } else {
+            if (MoveSessionPointerBackOne(pPtr)) {
+                return;
+            }
+        }
+        gEnd_of_session = *pPtr + LengthOfSession((tPipe_session*)*pPtr) - sizeof(tU16);
+        if (((tPipe_session*)*pPtr)->type == ePipe_chunk_frame_finish) {
+            time = ((tPipe_chunk*)((tPipe_session*)*pPtr)->data)->data.frame_boundary.time;
+        } else if (((tPipe_session*)*pPtr)->type == pType) {
+            if (pCallback((tPipe_chunk*)((tPipe_session*)*pPtr)->data, ((tPipe_session*)*pPtr)->count, time)) {
+                return;
+            }
+        }
+        if (pTime_check != NULL && !pTime_check(time)) {
+            return;
+        }
+    }
+}
 
 // CheckSound
 
@@ -1262,7 +1287,57 @@ int C2_HOOK_FASTCALL CheckIncident(tPipe_chunk* pChunk_ptr, int pChunk_count, tU
 #pragma inline_depth()
 #endif
 
-// GetNextIncident
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma inline_depth(0)
+#endif
+
+// FUNCTION: CARMA2_HW 0x004c6c90
+// FUNCTION: CARMA2_SW 0x004c33c0
+// FUNCTION: CARMA2_CHEAT 0x004cc7b0
+int C2_HOOK_FASTCALL GetNextIncident(int pOffset_time, tIncident_type* pIncident_type, float* pSeverity, tIncident_info* pInfo, int* pTime_away) {
+    tU8* temp_ptr;
+    tCar_spec* car;
+
+    temp_ptr = ARGetPipePlayPtr();
+    gTrigger_time = 0;
+    if (ARReplayForwards()) {
+        gOldest_time = GetTotalTime() + pOffset_time;
+    } else {
+        gOldest_time = GetTotalTime() - pOffset_time;
+    }
+    ARScanBuffer(&temp_ptr, ePipe_chunk_incident, GetTotalTime(), CheckIncident, NULL);
+    if (gTrigger_time != 0) {
+        *pTime_away = gTrigger_time - GetTotalTime();
+        *pIncident_type = gIncident_chunk->subject_index;
+        *pSeverity = gIncident_chunk->data.incident.severity;
+        switch (*pIncident_type) {
+        case eIncident_ped:
+            pInfo->ped_info.ped_actor = GetCharacterActorPtr(gIncident_chunk->data.incident.ped.ped->character);
+            if (pInfo->ped_info.ped_actor == NULL) {
+                gTrigger_time = 0;
+            }
+            pInfo->ped_info.murderer_actor = gIncident_chunk->data.incident.ped.actor;
+            break;
+        case eIncident_car:
+            if (VEHICLE_TYPE_FROM_ID(gIncident_chunk->data.incident.car.car_ID) == eVehicle_self) {
+                car = &gProgram_state.current_car;
+            } else {
+                car = GetCarSpec(VEHICLE_TYPE_FROM_ID(gIncident_chunk->data.incident.car.car_ID),  VEHICLE_INDEX_FROM_ID(gIncident_chunk->data.incident.car.car_ID));
+            }
+            pInfo->car_info.car = car;
+            BrVector3Copy(&pInfo->car_info.impact_point, &gIncident_chunk->data.incident.car.position);
+            break;
+        case eIncident_wall:
+            BrVector3Copy(&pInfo->wall_info.pos, &gIncident_chunk->data.incident.wall.position);
+            break;
+        }
+    }
+    return gTrigger_time;
+}
+
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma inline_depth()
+#endif
 
 #if defined(REC2_MATCHING) && defined(_MSC_VER)
 #pragma inline_depth(0)
@@ -1766,8 +1841,8 @@ void C2_HOOK_FASTCALL PipeSingleSpecial(tPipe_special_action pType) {
 void C2_HOOK_FASTCALL PipeSingleCarIncident(tCar_spec* pCar, br_vector3* pPosition, float pForce) {
 
     gFloat_pipe_union.f = pForce;
-    ARDoSingleVariedSession(ePipe_chunk_incident, 1, 3,
-        SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.force), gFloat_pipe_union.u32,
+    ARDoSingleVariedSession(ePipe_chunk_incident, eIncident_car, 3,
+        SIZE_OFFSET_PIPING(tPipe_chunk_incident, severity), gFloat_pipe_union.u32,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.car_ID), (tU16)pCar->car_ID,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.position), pPosition);
 }
@@ -1778,8 +1853,8 @@ void C2_HOOK_FASTCALL PipeSingleCarIncident(tCar_spec* pCar, br_vector3* pPositi
 void C2_HOOK_FASTCALL PipeSinglePedIncident(tPedestrian* pPed, br_actor* pActor) {
 
     gFloat_pipe_union.f = 0.0f;
-    ARDoSingleVariedSession(ePipe_chunk_incident, 0, 3,
-        SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.field_0x0), gFloat_pipe_union.u32,
+    ARDoSingleVariedSession(ePipe_chunk_incident, eIncident_ped, 3,
+        SIZE_OFFSET_PIPING(tPipe_chunk_incident, severity), gFloat_pipe_union.u32,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.ped), pPed,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.actor), pActor);
 }
