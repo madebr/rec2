@@ -388,12 +388,101 @@ void C2_HOOK_FASTCALL EnableCar(tCar_spec* pCar) {
     }
 }
 
-// STUB: CARMA2_HW 0x00499360
-// STUB: CARMA2_SW 0x00495f90
-// STUB: CARMA2_CHEAT 0x00499710
+// FUNCTION: CARMA2_HW 0x00499360
+// FUNCTION: CARMA2_SW 0x00495f90
+// FUNCTION: CARMA2_CHEAT 0x00499710
 void C2_HOOK_FASTCALL DoNetworkHeadups(int pCredits) {
+    char s[256];
+    char s2[256];
+    // GLOBAL: CARMA2_HW 0x0068d944
+    // GLOBAL: CARMA2_SW 0x0068799c
+    // GLOBAL: CARMA2_CHEAT 0x006951e4
+    static tU32 last_flash;
+    // GLOBAL: CARMA2_HW 0x0068d948
+    // GLOBAL: CARMA2_SW 0x006879a0
+    // GLOBAL: CARMA2_CHEAT 0x006951e8
+    static int flash_state;
 
-    NOT_IMPLEMENTED();
+    if (gNot_shown_race_type_headup) {
+        gNot_shown_race_type_headup = 0;
+        NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(eMiscString_network_type_start + gCurrent_net_game->type));
+    }
+    if (gTime_for_punishment != 0 && PDGetTotalTime() >= gTime_for_punishment) {
+        gTime_for_punishment = 0;
+        switch (gCurrent_net_game->type) {
+        case eNet_game_type_2:
+            NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(eMiscString_punishment_score_halved));
+            break;
+        case eNet_game_type_checkpoint:
+            NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(eMiscString_punishment_lost_checkpoint));
+            break;
+        case eNet_game_type_4:
+            NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(eMiscString_punishment_back_to_start));
+            break;
+        case eNet_game_type_foxy:
+            NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(eMiscString_punishment_time_halved));
+            break;
+        default:
+            break;
+        }
+    }
+    if (gNet_mode != eNet_mode_none && gProgram_state.credits < gRecovery_cost.initial_network[gCurrent_net_game->type] && !Flash(200, &last_flash, &flash_state)) {
+        ChangeHeadupText(gNet_cash_headup, "");
+    } else {
+        sprintf(s, "\xf8%d\xfa %s", pCredits, GetMiscString(eMiscString_credits_uppercase));
+        ChangeHeadupText(gNet_cash_headup, s);
+    }
+    switch (gCurrent_net_game->type) {
+    case eNet_game_type_5:
+        sprintf(s, "\xf8%d\xfa %s", gCurrent_net_game->options.starting_target, GetMiscString(eMiscString_laps));
+        break;
+    case eNet_game_type_2:
+        sprintf(s, "%s \xf8%d\xfa", GetMiscString(eMiscString_target_180), gINT_0068d920);
+        break;
+    case eNet_game_type_1:
+        sprintf(s, "%s \xf8%d\xfa", GetMiscString(eMiscString_target_181), gCurrent_net_game->options.starting_target);
+        break;
+    case eNet_game_type_foxy:
+        TimerString(gCurrent_net_game->options.starting_target, s2, 1, 1, 0);
+        sprintf(s, "%s \xf8%s\xfa", GetMiscString(eMiscString_target_182), s2);
+        break;
+    default:
+        s[0] = '\0';
+        break;
+    }
+    ChangeHeadupText(gNet_ped_headup, s);
+    switch (gHeadup_detail_level) {
+    case 0:
+    case 3:
+#ifdef REC2_SW
+        MoveHeadupKeepingOffset(gNet_cash_headup, 40, 12);
+        MoveHeadupKeepingOffset(gNet_ped_headup, 40, 2);
+#else
+        MoveHeadupKeepingOffset(gNet_cash_headup, 80, 25);
+        MoveHeadupKeepingOffset(gNet_ped_headup, 80, 0);
+#endif
+        break;
+    case 1:
+    case 4:
+#ifdef REC2_SW
+        MoveHeadupKeepingOffset(gNet_cash_headup, 230, 12);
+        MoveHeadupKeepingOffset(gNet_ped_headup, 230, 2);
+#else
+        MoveHeadupKeepingOffset(gNet_cash_headup, 480, 25);
+        MoveHeadupKeepingOffset(gNet_ped_headup, 480, 0);
+#endif
+        break;
+    case 2:
+    case 5:
+#ifdef REC2_SW
+        MoveHeadupKeepingOffset(gNet_cash_headup, 215, 12);
+        MoveHeadupKeepingOffset(gNet_ped_headup, 215, 2);
+#else
+        MoveHeadupKeepingOffset(gNet_cash_headup, 430, 60);
+        MoveHeadupKeepingOffset(gNet_ped_headup, 430, 20);
+#endif
+        break;
+    }
 }
 
 // SortNetHeadAscending
