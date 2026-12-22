@@ -31,7 +31,7 @@ int C2_HOOK_FASTCALL TimeToStopStruggling(tOpponent_spec* pOpponent_spec) {
 
     if (gTime_stamp_for_this_munging >
         (float)(750 * (pOpponent_spec->follow_path_data.number_of_struggles - 1))
-            - pOpponent_spec->car_spec->collision_info->M * -30.f
+            - pOpponent_spec->car_spec->collision_info->M * -30.0f
             + (float)(pOpponent_spec->follow_path_data.struggle_time + 2750)) {
         return 1;
     } else {
