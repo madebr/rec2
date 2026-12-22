@@ -2863,7 +2863,7 @@ typedef struct tCar_spec {
     int count_shrapnel_materials;
     br_vector3 direction;
     float speed;
-    short car_ID;
+    tU16 car_ID;
     undefined field_0x82;
     undefined field_0x83;
     br_material* shrapnel_materials[3];
