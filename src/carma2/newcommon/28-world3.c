@@ -1071,12 +1071,41 @@ void C2_HOOK_FASTCALL ProcessTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, b
     }
 }
 
-// STUB: CARMA2_HW 0x00506e80
-// STUB: CARMA2_SW 0x005022d0
-// STUB: CARMA2_CHEAT 0x0050c870
+// FUNCTION: CARMA2_HW 0x00506e80
+// FUNCTION: CARMA2_SW 0x005022d0
+// FUNCTION: CARMA2_CHEAT 0x0050c870
 void C2_HOOK_FASTCALL AnimateSky(void) {
+    // GLOBAL: CARMA2_HW 0x006aafc0
+    // GLOBAL: CARMA2_SW 0x006a4a10
+    // GLOBAL: CARMA2_CHEAT 0x006b2650
+    static int last_sky_time;
+    int i;
+    int now;
+    int then;
+    int frames;
 
-    NOT_IMPLEMENTED();
+    then = GetTotalTime();
+    if (gTrack_flic_buffer == NULL) {
+        return;
+    }
+    now = then;
+    if (then < last_sky_time) {
+        then = 2 * last_sky_time - then;
+    }
+    if (last_sky_time != 0) {
+        frames = ((then - last_sky_time) / gTrack_flic_descriptor.frame_period) % (gTrack_flic_descriptor.frames_left + gTrack_flic_descriptor.current_frame);
+    } else {
+        frames = 1;
+    }
+    for (i = 0; i < frames; i++) {
+        if (PlayNextFlicFrame(&gTrack_flic_descriptor)) {
+            EndFlic(&gTrack_flic_descriptor);
+            StartFlic(gTrack_flic_descriptor.file_name, -1, &gTrack_flic_descriptor, gTrack_flic_buffer_size, (tS8*)gTrack_flic_buffer, NULL, 0, 0, 0);
+            AssertFlicPixelmap(&gTrack_flic_descriptor, gProgram_state.default_depth_effect.sky_texture);
+        }
+        last_sky_time = now;
+        SkyTextureChanged();
+    }
 }
 
 // CombineBounds
