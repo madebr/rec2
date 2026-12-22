@@ -145,7 +145,7 @@ extern void C2_HOOK_FASTCALL ControlCar1(tCar_spec* pCar, br_scalar pDt);
 
 // TestNonCarSnapOff
 
-// TumbleObjectWithV
+extern void C2_HOOK_FASTCALL TumbleObjectWithV(tPhysics_object* pObject, br_vector3* pV, float pArg3, float pArg4);
 
 // TumbleObject
 
