@@ -74,7 +74,7 @@ extern tS16 C2_HOOK_FASTCALL ReallocExtraPathNodes(int pHow_many_then);
 
 extern tS16 C2_HOOK_FASTCALL ReallocExtraPathSections(int pHow_many_then);
 
-extern int C2_HOOK_FASTCALL PointVisibleFromHere(br_vector3* pFrom, br_vector3* pTo);
+extern int C2_HOOK_FASTCALL PointVisibleFromHere(const br_vector3* pFrom, const br_vector3* pTo);
 
 // WeightedFindNearestNodeAndSection
 
