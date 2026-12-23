@@ -54,6 +54,7 @@
 
 // GLOBAL: CARMA2_HW 0x0058f660
 // GLOBAL: CARMA2_SW 0x0058a660
+// GLOBAL: CARMA2_CHEAT 0x005946f0
 tControl_car_cbfn* ControlCar[6] = {
     ControlCar1,
     ControlCar2,
@@ -65,6 +66,7 @@ tControl_car_cbfn* ControlCar[6] = {
 
 // GLOBAL: CARMA2_HW 0x0058f678
 // GLOBAL: CARMA2_SW 0x0058a678
+// GLOBAL: CARMA2_CHEAT 0x00594708
 int gControl__car = 3;
 
 // GLOBAL: CARMA2_HW 0x0079eda0
@@ -735,6 +737,7 @@ int C2_HOOK_FASTCALL IsCarInTheSea(void) {
 inline void C2_HOOK_FASTCALL RememberSafePosition(tCar_spec* car, tU32 pTime_difference) {
     // GLOBAL: CARMA2_HW 0x006793ec
     // GLOBAL: CARMA2_SW 0x00673b5c
+    // GLOBAL: CARMA2_CHEAT 0x00680c9c
     static tU32 time_count;
     int i;
     br_vector3 r;
@@ -786,6 +789,7 @@ inline void C2_HOOK_FASTCALL RememberSafePosition(tCar_spec* car, tU32 pTime_dif
 void C2_HOOK_FASTCALL ControlOurCar(tU32 pTime_difference) {
     // GLOBAL: CARMA2_HW 0x0058f6d8
     // GLOBAL: CARMA2_SW 0x0058a6d8
+    // GLOBAL: CARMA2_CHEAT 0x00594768
     static int last_key_down = 1;
     tCar_spec* car;
     tU32 time;
