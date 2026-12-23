@@ -22,6 +22,7 @@ static br_error parseTokenValue(br_lexer* l, br_token_value* tv, br_size_t size)
 
 // FUNCTION: CARMA2_HW 0x0052d740
 // FUNCTION: CARMA2_SW 0x00528de0
+// FUNCTION: CARMA2_CHEAT 0x00533330
 br_tv_template* C2_HOOK_CDECL BrTVTemplateAllocate(void* res, br_tv_template_entry* entries, int n_entries) {
     br_tv_template* t;
 
@@ -34,6 +35,7 @@ br_tv_template* C2_HOOK_CDECL BrTVTemplateAllocate(void* res, br_tv_template_ent
 
 // FUNCTION: CARMA2_HW 0x0052d770
 // FUNCTION: CARMA2_SW 0x00528e10
+// FUNCTION: CARMA2_CHEAT 0x00533360
 void C2_HOOK_CDECL BrTVTemplateFree(br_tv_template* t) {
 
     BrResFree(t);
@@ -43,16 +45,17 @@ void C2_HOOK_STDCALL templateResolveNames(br_tv_template* template) {
     br_tv_template_entry* tp;
     int n;
 
-    for (n = 0; n < template->n_map_entries; n++) {
-        tp = &template->entries[n];
-        if (tp->name != NULL) {
-            tp->token = BrTokenCreate(tp->name, BR_NULL_TOKEN);
+    for (n = 0, tp = template->entries; n < template->n_entries; tp++, n++) {
+        if (tp->name == NULL) {
+            continue;
         }
+        tp->token = BrTokenCreate(tp->name, BR_NULL_TOKEN);
     }
 }
 
 // FUNCTION: CARMA2_HW 0x0052d7f0
 // FUNCTION: CARMA2_SW 0x00528e90
+// FUNCTION: CARMA2_CHEAT 0x005333e0
 void C2_HOOK_STDCALL templateMakeMap(br_tv_template* template) {
     br_tv_template_entry* tp;
     br_int_32 min;
@@ -155,6 +158,7 @@ br_uint_32* C2_HOOK_STDCALL ConvertLongCopy(br_uint_32** pextra, br_uint_32* src
 }
 
 // FUNCTION: CARMA2_HW 0x0052d8e0
+// FUNCTION: CARMA2_CHEAT 0x005334d0
 br_error C2_HOOK_STDCALL ValueQuery(br_token_value* tv, void** pextra, br_size_t* pextra_size, void* block, br_tv_template_entry* tep) {
     void* mem;
     br_uint_32* lp;
@@ -381,6 +385,7 @@ br_error C2_HOOK_STDCALL ValueQuery(br_token_value* tv, void** pextra, br_size_t
 
 // FUNCTION: CARMA2_HW 0x0052e630
 // FUNCTION: CARMA2_SW 0x00529cd0
+// FUNCTION: CARMA2_CHEAT 0x00534220
 br_error C2_HOOK_STDCALL ValueSet(void* block, br_token_value* tv, br_tv_template_entry* tep) {
     void* mem;
     int i;
@@ -455,24 +460,25 @@ br_error C2_HOOK_STDCALL ValueSet(void* block, br_token_value* tv, br_tv_templat
         goto store_floats_as_fixed;
     case 26:
         t = 16;
-store_fixed_as_floats:
-        for (i = 0; i < t; i++) {
-            ((float*)mem)[i] = (float)((br_fixed_ls*)tv->v.p)[i] / 65536.0f;
-        }
-        break;
+        goto store_fixed_as_floats;
     case 27:
         t = 16;
+        goto store_floats_as_fixed;
+    case 24:
+        t = 12;
+store_fixed_as_floats:
+        for (i = 0; i < t; i++) {
+            br_fixed_ls* x = (br_fixed_ls*)tv->v.p;
+            ((float*)mem)[i] = (float)((double)x[i] / 65536.0);
+        }
+        break;
+    case 25:
+        t = 12;
 store_floats_as_fixed:
         for (i = 0; i < t; i++) {
             ((br_fixed_ls*)mem)[i] = (br_fixed_ls)(((float*)tv->v.p)[i] * 65536.0f);
         }
         break;
-    case 24:
-        t = 12;
-        goto store_fixed_as_floats;
-    case 25:
-        t = 12;
-        goto store_floats_as_fixed;
     case 4:
         t = 2;
         goto copy_integers;
@@ -496,7 +502,7 @@ copy_integers:
         t = 12;
         goto copy_integers;
     case 28:
-        BrStrNCpy(mem, tv->v.cstr, 64);
+        BrStrNCpy(*(char**)mem, tv->v.cstr, 64);
         return 0;
     case 30:
         if (tv->v.b) {
@@ -519,6 +525,7 @@ copy_integers:
 
 // FUNCTION: CARMA2_HW 0x0052e300
 // FUNCTION: CARMA2_SW 0x005299a0
+// FUNCTION: CARMA2_CHEAT 0x00533ef0
 br_size_t C2_HOOK_STDCALL ValueExtraSize(void* block, br_tv_template_entry* tep) {
     void* mem;
     br_uint_32* lp;
@@ -591,6 +598,7 @@ br_size_t C2_HOOK_STDCALL ValueExtraSize(void* block, br_tv_template_entry* tep)
 
 // FUNCTION: CARMA2_HW 0x0052d780
 // FUNCTION: CARMA2_SW 0x00528e20
+// FUNCTION: CARMA2_CHEAT 0x00533370
 br_error C2_HOOK_CDECL BrTokenValueQuery(br_uint_32* pvalue, br_uint_32* extra, br_size_t extra_size, br_token t, void* block, br_tv_template* template) {
     br_int_32 o;
     br_tv_template_entry* tep;
@@ -615,6 +623,7 @@ br_error C2_HOOK_CDECL BrTokenValueQuery(br_uint_32* pvalue, br_uint_32* extra, 
 
 // FUNCTION: CARMA2_HW 0x0052e230
 // FUNCTION: CARMA2_SW 0x005298d0
+// FUNCTION: CARMA2_CHEAT 0x00533e20
 br_error C2_HOOK_CDECL BrTokenValueQueryMany(br_token_value* tv, void* extra, br_size_t extra_size, br_int_32* pcount, void* block, br_tv_template* template) {
     br_int_32 o;
     br_tv_template_entry* tep;
@@ -644,6 +653,7 @@ br_error C2_HOOK_CDECL BrTokenValueQueryMany(br_token_value* tv, void* extra, br
 
 // FUNCTION: CARMA2_HW 0x0052e2a0
 // FUNCTION: CARMA2_SW 0x00529940
+// FUNCTION: CARMA2_CHEAT 0x00533e90
 br_error C2_HOOK_CDECL BrTokenValueQueryManySize(br_size_t* psize, br_token_value* tv, void* block, br_tv_template* template) {
     br_int_32 o;
     br_size_t extra_size;
@@ -669,6 +679,7 @@ br_error C2_HOOK_CDECL BrTokenValueQueryManySize(br_size_t* psize, br_token_valu
 
 // FUNCTION: CARMA2_HW 0x0052e430
 // FUNCTION: CARMA2_SW 0x00529ad0
+// FUNCTION: CARMA2_CHEAT 0x00534020
 br_error C2_HOOK_CDECL BrTokenValueQueryAll(br_token_value* buffer, br_size_t buffer_size, void* block, br_tv_template* template) {
     br_tv_template_entry* tp;
     int n;
@@ -716,19 +727,20 @@ br_error C2_HOOK_CDECL BrTokenValueQueryAll(br_token_value* buffer, br_size_t bu
 
 // FUNCTION: CARMA2_HW 0x0052e510
 // FUNCTION: CARMA2_SW 0x00529bb0
+// FUNCTION: CARMA2_CHEAT 0x00534100
 br_error C2_HOOK_CDECL BrTokenValueQueryAllSize(br_size_t* psize, void* block, br_tv_template* template) {
     br_tv_template_entry* tp;
     int e;
     int n;
     br_size_t extra_size;
 
+    n = 1;
+    extra_size = 0;
+
     if (!template->names_resolved) {
         templateResolveNames(template);
     }
-    extra_size = 0;
-    n = 1;
-    for (e = 0; e < template->n_entries; e++) {
-        tp = &template->entries[e];
+    for (e = 0, tp = template->entries; e < template->n_entries; tp++, e++) {
         if (tp->token == BR_NULL_TOKEN) {
             continue;
         }
@@ -738,12 +750,13 @@ br_error C2_HOOK_CDECL BrTokenValueQueryAllSize(br_size_t* psize, void* block, b
         n++;
         extra_size += ValueExtraSize(block, tp);
     }
-    *psize = extra_size + sizeof(br_token_value) * n;
+    *psize = n * sizeof(br_token_value) + extra_size;
     return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x0052e5b0
 // FUNCTION: CARMA2_SW 0x00529c50
+// FUNCTION: CARMA2_CHEAT 0x005341a0
 br_error C2_HOOK_CDECL BrTokenValueSet(void* mem, br_uint_32* pcombined_mask, br_token t, br_uint_32 value, br_tv_template* template) {
     br_int_32 o;
     br_error r;
@@ -771,6 +784,7 @@ br_error C2_HOOK_CDECL BrTokenValueSet(void* mem, br_uint_32* pcombined_mask, br
 
 // FUNCTION: CARMA2_HW 0x0052e940
 // FUNCTION: CARMA2_SW 0x00529fe0
+// FUNCTION: CARMA2_CHEAT 0x00534530
 br_error C2_HOOK_CDECL BrTokenValueSetMany(void* mem, br_int_32* pcount, br_uint_32* pcombined_mask, br_token_value* tv, br_tv_template* template) {
     br_int_32 o;
     br_int_32 n;
@@ -885,6 +899,8 @@ void C2_HOOK_STDCALL DumpObject(br_object* h, char* prefix, char* info, br_putli
 }
 
 // FUNCTION: CARMA2_HW 0x0052e9e0
+// FUNCTION: CARMA2_SW 0x0052a080
+// FUNCTION: CARMA2_CHEAT 0x005345d0
 void C2_HOOK_CDECL BrTokenValueDump(br_token_value* tv, char* prefix, br_putline_cbfn* putline, void* arg) {
 #ifdef REC2_MATCHING
     (void) tv;
@@ -1164,6 +1180,7 @@ void C2_HOOK_CDECL BrTokenValueDump(br_token_value* tv, char* prefix, br_putline
 
 // FUNCTION: CARMA2_HW 0x0052e9f0
 // FUNCTION: CARMA2_SW 0x0052a090
+// FUNCTION: CARMA2_CHEAT 0x005345e0
 br_error C2_HOOK_CDECL BrStringToTokenValue(br_token_value* buffer, br_size_t buffer_size, char* str) {
     br_lexer* l;
     br_error r;
@@ -1379,6 +1396,7 @@ static br_error parseTokenValue(br_lexer* l, br_token_value* tv, br_size_t size)
 
 // FUNCTION: CARMA2_HW 0x0052ee40
 // FUNCTION: CARMA2_SW 0x0052a4e0
+// FUNCTION: CARMA2_CHEAT 0x00534a30
 br_boolean C2_HOOK_CDECL BrTokenValueCompare(br_token_value* tv1, br_token_value* tv2) {
     int i;
 
@@ -1388,139 +1406,37 @@ br_boolean C2_HOOK_CDECL BrTokenValueCompare(br_token_value* tv1, br_token_value
     if (tv1 == NULL || tv2 == NULL) {
         return 0;
     }
-    for (; tv1->t == tv2->t; tv1++, tv2++) {
+    for (;; tv1++, tv2++) {
+        if (tv1->t != tv2->t) {
+            return 0;
+        }
         if (tv1->t == BR_NULL_TOKEN) {
             return 1;
         }
         switch (BrTokenType(tv1->t)) {
-        case BRT_BOOLEAN:
-            if (!tv1->v.b != !tv2->v.b) {
-                return 0;
-            }
-            break;
-        case BRT_INT_8:
-        case BRT_UINT_8:
-            if (tv1->v.u8 != tv2->v.u8) {
-                return 0;
-            }
-            break;
-        case BRT_INT_16:
-        case BRT_UINT_16:
-            if (tv1->v.u16 != tv2->v.u16) {
-                return 0;
-            }
-            break;
-        case BRT_INT_32:
-        case BRT_UINT_32:
-        case BRT_COLOUR_RGB:
-            if (tv1->v.u32 != tv2->v.u32) {
-                return 0;
-            }
-            break;
-        case BRT_FIXED:
-            if (tv1->v.x != tv2->v.x) {
-                return 0;
-            }
-            break;
-        case BRT_FLOAT:
-        case BRT_ANGLE:
-            if (tv1->v.f != tv2->v.f) {
-                return 0;
-            }
-            break;
-        case BRT_OBJECT:
-            if (tv1->v.o != tv2->v.o) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR2_INTEGER:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 2 * sizeof(int)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR3_INTEGER:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(int)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR4_INTEGER:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(int)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR2_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 2 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR3_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR4_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR2_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 2 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR3_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR4_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX23_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 6 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX34_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 12 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX4_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 16 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX23_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 6 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX34_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 12 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX4_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 16 * sizeof(float)) != 0) {
-                return 0;
-            }
+        case BRT_NONE:
             break;
         case BRT_STRING:
         case BRT_CONSTANT_STRING:
-            if (BrStrCmp(tv1->v.cstr, tv1->v.cstr) != 0) {
+            if (BrStrCmp(tv1->v.cstr, tv2->v.cstr) != 0) {
                 return 0;
             }
             break;
         case BRT_OBJECT_LIST:
+        case BRT_TOKEN_LIST:
         case BRT_POINTER_LIST:
             for (i = 0;; i++) {
-#if 1
+#ifdef BRENDER_FIX_BUGS
                 if (tv1->v.pl[i] != tv2->v.pl[i]) {
 #else
+#ifdef __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wtautological-compare"
+#endif
                 if (tv1->v.pl[i] != tv1->v.pl[i]) {
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif
 #endif
                     return 0;
                 }
@@ -1529,31 +1445,80 @@ br_boolean C2_HOOK_CDECL BrTokenValueCompare(br_token_value* tv1, br_token_value
                 }
             }
             break;
-        case BRT_TOKEN_LIST:
-            for (i = 0;; i++) {
-#if 1
-                if (tv1->v.tl[i] != tv2->v.tl[i]) {
-#else
-                if (tv1->v.tl[i] != tv1->v.tl[i]) {
-#endif
-                    return 0;
-                }
-                if (tv1->v.tl[i] == BR_NULL_TOKEN) {
-                    break;
-                }
+        case BRT_VECTOR2_INTEGER:
+        case BRT_VECTOR2_FLOAT:
+        case BRT_VECTOR2_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 2 * sizeof(br_int_32)) != 0) {
+                return 0;
             }
             break;
+        case BRT_VECTOR3_INTEGER:
+        case BRT_VECTOR3_FLOAT:
+        case BRT_VECTOR3_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 3 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_VECTOR4_INTEGER:
+        case BRT_VECTOR4_FLOAT:
+        case BRT_VECTOR4_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 4 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_MATRIX23_FLOAT:
+        case BRT_MATRIX23_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 6 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_MATRIX34_FLOAT:
+        case BRT_MATRIX34_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 12 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_MATRIX4_FLOAT:
+        case BRT_MATRIX4_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 16 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_BOOLEAN:
+            if (!tv1->v.u32 != !tv2->v.u32) {
+                return 0;
+            }
+#ifdef BRENDER_FIX_BUGS
+            /* Truth has several representations (the parser stores T_TRUE, drivers store 1): compare it only. */
+            break;
+#else
+            /* fall through */
+#endif
+        case BRT_INT_8:
+        case BRT_UINT_8:
+            if (!tv1->v.u8 != !tv2->v.u8) {
+                return 0;
+            }
+            /* fall through */
+        case BRT_INT_16:
+        case BRT_UINT_16:
+            if (!tv1->v.u16 != !tv2->v.u16) {
+                return 0;
+            }
+            /* fall through */
         default:
-            if (tv1->v.p != tv2->v.p) {
+            if (tv1->v.u32 != tv2->v.u32) {
                 return 0;
             }
             break;
         }
     }
-    return 0;
 }
 
-br_error C2_HOOK_CDECL BrTokenValueDup(br_token_value** dstp, br_token_value* src) {
+// FUNCTION: CARMA2_HW 0x0052f010
+// FUNCTION: CARMA2_SW 0x0052a6b0
+// FUNCTION: CARMA2_CHEAT 0x00534c00
+br_error C2_HOOK_STDCALL BrTokenValueDup(br_token_value** dstp, br_token_value* src) {
     br_token_value* tv;
 
 	for (tv = src; tv->t != BR_NULL_TOKEN; tv++) {

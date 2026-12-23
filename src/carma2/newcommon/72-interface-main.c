@@ -9,12 +9,15 @@
 #include "72-interface-main.h"
 
 #include "72-interface.h"
+#include "72-interface-network.h"
+#include "72-interface-newgame.h"
+#include "72-interface-options.h"
 
 
 // GLOBAL: CARMA2_HW 0x005a80f0
 // GLOBAL: CARMA2_SW 0x005a3020
+// GLOBAL: CARMA2_CHEAT 0x005ae970
 tFrontend_spec gFrontend_MAIN = {
-#if 0 // FIXME: enable this
     "Main",
     0,
     26,
@@ -58,10 +61,7 @@ tFrontend_spec gFrontend_MAIN = {
     },
     1,
     {
-        { 1, 8, 6, 12, 12, 12, 19 },
+        { 1, 8, 6, 12, 12, 19 },
     }
-#else
-    0
-#endif
 };
 

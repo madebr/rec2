@@ -18,6 +18,7 @@
 
 // FUNCTION: CARMA2_HW 0x0052d190
 // FUNCTION: CARMA2_SW 0x00528830
+// FUNCTION: CARMA2_CHEAT 0x00532d80
 void* C2_HOOK_CDECL BrObjectListAllocate(void* res) {
     object_list* hl;
 
@@ -28,6 +29,7 @@ void* C2_HOOK_CDECL BrObjectListAllocate(void* res) {
 
 // FUNCTION: CARMA2_HW 0x0052d1c0
 // FUNCTION: CARMA2_SW 0x00528860
+// FUNCTION: CARMA2_CHEAT 0x00532db0
 br_error C2_HOOK_CDECL _M_br_object_container_addFront(br_object_container* self, br_object* ph) {
 
     object_list* hl;
@@ -51,6 +53,7 @@ br_error C2_HOOK_CDECL _M_br_object_container_addFront(br_object_container* self
 
 // FUNCTION: CARMA2_HW 0x0052d210
 // FUNCTION: CARMA2_SW 0x005288b0
+// FUNCTION: CARMA2_CHEAT 0x00532e00
 br_error C2_HOOK_CDECL _M_br_object_container_remove(br_object_container* self, br_object* h) {
     object_list* hl;
     object_list_entry* he;
@@ -74,6 +77,7 @@ br_error C2_HOOK_CDECL _M_br_object_container_remove(br_object_container* self, 
 
 // FUNCTION: CARMA2_HW 0x0052d260
 // FUNCTION: CARMA2_SW 0x00528900
+// FUNCTION: CARMA2_CHEAT 0x00532e50
 br_error C2_HOOK_CDECL _M_br_object_container_removeFront(br_object_container* self, br_object** ph) {
     object_list* hl;
     object_list_entry* he;
@@ -94,6 +98,7 @@ br_error C2_HOOK_CDECL _M_br_object_container_removeFront(br_object_container* s
 
 // FUNCTION: CARMA2_HW 0x0052d2b0
 // FUNCTION: CARMA2_SW 0x00528950
+// FUNCTION: CARMA2_CHEAT 0x00532ea0
 br_error C2_HOOK_CDECL _M_br_object_container_find(br_object_container* self, br_object** ph, br_token type, const char* pattern, br_token_value* tv) {
     object_list* hl;
     object_list_entry* he;
@@ -130,74 +135,74 @@ br_error C2_HOOK_CDECL _M_br_object_container_find(br_object_container* self, br
 
 // FUNCTION: CARMA2_HW 0x0052d390
 // FUNCTION: CARMA2_SW 0x00528a30
+// FUNCTION: CARMA2_CHEAT 0x00532f80
 br_error C2_HOOK_CDECL _M_br_object_container_findMany(br_object_container* self, br_object** objects, br_int_32 max_objects, br_int_32* num_objects, br_token type, const char* pattern, br_token_value* tv) {
     object_list* hl;
     object_list_entry* he;
     void* tvarg;
-    int n;
+    int n = 0;
 
     hl = self->dispatch->_listQuery(self);
     if (hl == NULL) {
         return 0x1002;
     }
+#ifdef BRENDER_FIX_BUGS
     tvarg = NULL;
+#endif
     if (tv != NULL) {
         tvarg = self->dispatch->_tokensMatchBegin(self, type, tv);
     }
-    n = 0;
     for (he = (object_list_entry*)hl->l.head; he != NULL; he = (object_list_entry*)he->n.next) {
-        if (type != BR_NULL_TOKEN && he->h->dispatch->_type(he->h) != type) {
-            continue;
+        if ((type == BR_NULL_TOKEN || type == he->h->dispatch->_type(he->h))
+                && BrNamePatternMatch(pattern, he->h->dispatch->_identifier(he->h))) {
+            if (tv != NULL && !self->dispatch->_tokensMatch(self, he->h, tvarg)) {
+                continue;
+            }
+            if (n < max_objects) {
+                *objects++ = he->h;
+            }
+            n++;
         }
-        if (!BrNamePatternMatch(pattern, he->h->dispatch->_identifier(he->h))) {
-            continue;
-        }
-        if (tv != NULL && !self->dispatch->_tokensMatch(self, he->h, tvarg)) {
-            continue;
-        }
-        if (n < max_objects) {
-            objects[n] = he->h;
-        }
-        n++;
     }
     if (tv != NULL) {
         self->dispatch->_tokensMatchEnd(self, tvarg);
     }
     *num_objects = n;
-    if (n > max_objects) {
+    if (n <= max_objects) {
+        return 0;
+    } else {
         return 0x1004;
     }
-    return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x0052d490
 // FUNCTION: CARMA2_SW 0x00528b30
+// FUNCTION: CARMA2_CHEAT 0x00533080
 br_error C2_HOOK_CDECL _M_br_object_container_count(br_object_container* self, br_uint_32* pcount, br_token type, const char* pattern, br_token_value* tv) {
     object_list* hl;
     object_list_entry* he;
     void* tvarg;
-    int n;
+    int n = 0;
 
     hl = self->dispatch->_listQuery(self);
     if (hl == NULL) {
         return 0x1002;
     }
+#ifdef BRENDER_FIX_BUGS
     tvarg = NULL;
+#endif
     if (tv != NULL) {
         tvarg = self->dispatch->_tokensMatchBegin(self, type, tv);
     }
     n = 0;
     for (he = (object_list_entry*)hl->l.head; he != NULL; he = (object_list_entry*)he->n.next) {
-        if (type != BR_NULL_TOKEN && he->h->dispatch->_type(he->h) != type) {
-            continue;
+        if ((type == BR_NULL_TOKEN || type == he->h->dispatch->_type(he->h))
+                && BrNamePatternMatch(pattern, he->h->dispatch->_identifier(he->h))) {
+            if (tv != NULL && !self->dispatch->_tokensMatch(self, he->h, tvarg)) {
+                continue;
+            }
+            n++;
         }
-        if (!BrNamePatternMatch(pattern, he->h->dispatch->_identifier(he->h))) {
-            continue;
-        }
-        if (tv != NULL && !self->dispatch->_tokensMatch(self, he->h, tvarg)) {
-            continue;
-        }
-        n++;
     }
     if (tv != NULL) {
         self->dispatch->_tokensMatchEnd(self, tvarg);
@@ -208,6 +213,7 @@ br_error C2_HOOK_CDECL _M_br_object_container_count(br_object_container* self, b
 
 // FUNCTION: CARMA2_HW 0x0052d560
 // FUNCTION: CARMA2_SW 0x00528c00
+// FUNCTION: CARMA2_CHEAT 0x00533150
 void* C2_HOOK_CDECL _M_br_object_container_tokensMatchBegin(br_object_container* self, br_token t, br_token_value* tv) {
     token_match* tm;
     br_int_32 i;
@@ -229,6 +235,7 @@ void* C2_HOOK_CDECL _M_br_object_container_tokensMatchBegin(br_object_container*
 
 // FUNCTION: CARMA2_HW 0x0052d5e0
 // FUNCTION: CARMA2_SW 0x00528c80
+// FUNCTION: CARMA2_CHEAT 0x005331d0
 br_boolean C2_HOOK_CDECL _M_br_object_container_tokensMatch(br_object_container* self, br_object* h, void* arg) {
     token_match* tm;
     br_size_t s;
@@ -252,6 +259,7 @@ br_boolean C2_HOOK_CDECL _M_br_object_container_tokensMatch(br_object_container*
 
 // FUNCTION: CARMA2_HW 0x0052d670
 // FUNCTION: CARMA2_SW 0x00528d10
+// FUNCTION: CARMA2_CHEAT 0x00533260
 void C2_HOOK_CDECL _M_br_object_container_tokensMatchEnd(br_object_container* self, void* arg) {
 
     if (arg != NULL) {
@@ -261,6 +269,7 @@ void C2_HOOK_CDECL _M_br_object_container_tokensMatchEnd(br_object_container* se
 
 // FUNCTION: CARMA2_HW 0x0052d690
 // FUNCTION: CARMA2_SW 0x00528d30
+// FUNCTION: CARMA2_CHEAT 0x00533280
 br_error C2_HOOK_CDECL BrObjectContainerFree(br_object_container* self, br_token type, const char* pattern, br_token_value* tv) {
     br_error r;
     br_object** handles;

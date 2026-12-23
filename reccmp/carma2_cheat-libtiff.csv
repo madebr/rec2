@@ -1,0 +1,9 @@
+address,type,name
+0x0055422a,library,TIFFOpen
+0x0055431b,library,_TIFFmalloc
+0x00554332,library,_TIFFfree
+0x00554470,library,TIFFReadScanline
+0x00555510,library,TIFFClose
+0x005558c5,library,TIFFScanlineSize
+0x00556154,library,TIFFGetFieldDefaulted
+0x005563af,library,TIFFGetField

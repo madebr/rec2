@@ -25,6 +25,7 @@ extern int gWindowActiveState;  // FIXME: enum (0,1) => background(d3d or glide)
 
 extern int gWindowMovingResizing;
 extern LPDIRECTINPUTDEVICEA gDirectInputDevice;
+extern LPDIRECTINPUTA gDirectInput;
 #ifdef REC2_HW
 extern char* gRenderer;
 #endif
@@ -34,7 +35,10 @@ extern int gMouseCaptured;
 extern POINT gCursorPos_LastClick;
 extern POINT gPD_mouse_position;
 extern int gCursorPos_LastClick_Valid;
-extern int gScaleMouse;
+extern int gScale_mouse;
+#ifdef REC2_V101A
+extern int gOld_mouse;
+#endif
 extern int gScreenWidth;
 extern int gScreenHeight;
 extern FILE *gAction_replay_buffer_file;
@@ -43,10 +47,10 @@ extern int gKeyboardBufferLength;
 extern unsigned char gKeyboardBuffer[20];
 
 extern int gPerformanceCounterInitialized;
-extern LARGE_INTEGER gPerformanceCounterStart;
-extern LARGE_INTEGER gPerformanceCounterFrequency_s;
-extern LARGE_INTEGER gPerformanceCounterFrequency_ms;
-extern LARGE_INTEGER gPerformanceCounterFrequency_us;
+extern ULARGE_INTEGER gPerformanceCounterStart;
+extern ULARGE_INTEGER gPerformanceCounterFrequency_s;
+extern ULARGE_INTEGER gPerformanceCounterFrequency_ms;
+extern ULARGE_INTEGER gPerformanceCounterFrequency_us;
 
 extern tU32 gTime_app_activated;
 
@@ -105,7 +109,14 @@ extern void C2_HOOK_FASTCALL PDPixelmapToScreenRectangleCopy(br_pixelmap* dst, b
 extern void C2_HOOK_FASTCALL PDPixelmapLine(br_pixelmap* pDst, int pX1, int pY1, int pX2, int pY2, br_colour pColour);
 
 extern void C2_HOOK_FASTCALL PDPixelmapLine2(br_pixelmap* pDst, int pX1, int pY1, int pX2, int pY2, br_colour pColour);
-
 #endif
+
+#ifdef REC2_HW
+extern void C2_HOOK_FASTCALL CheckIfRunningOnServer(void);
+#endif
+
+extern void C2_HOOK_CDECL Win32ServiceMessages(void);
+
+extern int C2_HOOK_FASTCALL Win32InitInputDevice(void);
 
 #endif // C2_WIN32_WIN32_H

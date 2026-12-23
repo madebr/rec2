@@ -186,6 +186,7 @@ extern void C2_HOOK_CDECL BrPixelmapRectangle(br_pixelmap* dst, br_int_32 x, br_
 extern void C2_HOOK_CDECL BrPixelmapRectangleFill(br_pixelmap* dst, br_int_32 x, br_int_32 y, br_int_32 w, br_int_32 h, br_uint_32 colour);
 extern br_uint_32 C2_HOOK_CDECL BrPixelmapPixelGet(br_pixelmap* dst, br_int_32 x, br_int_32 y);
 extern void C2_HOOK_CDECL BrPixelmapPixelSet(br_pixelmap* dst, br_int_32 x, br_int_32 y, br_uint_32 colour);
+extern br_uint_16 C2_HOOK_CDECL BrPixelmapPixelSize(br_pixelmap* pm);
 extern br_pixelmap* C2_HOOK_CDECL BrPixelmapAllocate(br_uint_8 type, br_int_32 w, br_int_32 h, void* pixels, int flags);
 extern void C2_HOOK_CDECL BrPixelmapDoubleBuffer(br_pixelmap* dst, br_pixelmap* src);
 extern void C2_HOOK_CDECL BrPixelmapPaletteSet(br_pixelmap *pm, br_pixelmap *pal);
@@ -241,7 +242,7 @@ extern C2_NORETURN void C2_HOOK_CDECL BrFailure(const char* s, ...);
 extern void C2_HOOK_CDECL BrFatal(const char* name, int line, const char* s, ...);
 
 // Z-buffer with primitive (or so I think)
-extern void C2_HOOK_CDECL BrZbsBegin(br_uint_8 colour_type, br_uint_8 depth_type, void* primitive, br_uint_32 size);
+extern void C2_HOOK_CDECL BrZsbBegin(br_uint_8 colour_type, br_uint_8 depth_type, void* primitive, br_uint_32 size);
 
 // Z-buffer
 extern void C2_HOOK_CDECL BrZbBegin(br_uint_8 colour_type, br_uint_8 depth_type);
@@ -251,14 +252,14 @@ extern void C2_HOOK_CDECL BrZbSceneRenderBegin(br_actor* world, br_actor* camera
 extern void C2_HOOK_CDECL BrZbSceneRenderAdd(br_actor* tree);
 extern void C2_HOOK_CDECL BrZbSceneRenderEnd(void);
 
-extern void C2_HOOK_CDECL BrZbsSceneRender(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer);
+extern void C2_HOOK_CDECL BrZsbSceneRender(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer);
 
 extern void C2_HOOK_CDECL BrZbModelRender(br_actor* actor, br_model* model, br_material* material, br_uint_8 style, int on_screen, int use_custom);
 extern void C2_HOOK_CDECL BrZsModelRender(br_actor* actor, br_model* model, br_material* material, br_order_table* order_table, br_uint_8 style, int on_screen, int use_custom);
 
-extern void C2_HOOK_CDECL BrZbsSceneRenderBegin(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer);
-extern void C2_HOOK_CDECL BrZbsSceneRenderAdd(br_actor* tree);
-extern void C2_HOOK_CDECL BrZbsSceneRenderEnd(void);
+extern void C2_HOOK_CDECL BrZsbSceneRenderBegin(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer);
+extern void C2_HOOK_CDECL BrZsbSceneRenderAdd(br_actor* tree);
+extern void C2_HOOK_CDECL BrZsbSceneRenderEnd(void);
 
 extern br_pixelmap* C2_HOOK_CDECL DOSGfxBegin(const char* setup_string);
 

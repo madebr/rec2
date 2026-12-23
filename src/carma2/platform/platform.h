@@ -14,6 +14,9 @@
 #include "rec2_types.h"
 #include <s3/s3.h>
 
+/* Bytes of a platform network address stored in tPD_net_player_info::addr (sizeof(SOCKADDR_IPX) on WIN32) */
+#define PD_NET_ADDRESS_SIZE 14
+
 extern int gGraf_spec_index;
 extern int gNbPixelBits;
 extern tGraf_spec gGraf_specs[2];
@@ -63,7 +66,7 @@ extern void C2_HOOK_FASTCALL PDSetPaletteEntries(br_pixelmap* pPalette, int pFir
 
 extern void C2_HOOK_FASTCALL PDSetPalette(br_pixelmap *pixelmap);
 
-extern void C2_HOOK_FASTCALL PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data);
+extern int C2_HOOK_FASTCALL PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data);
 
 extern int C2_HOOK_FASTCALL PDmkdir(const char* path);
 
@@ -107,13 +110,23 @@ extern int C2_HOOK_FASTCALL PDNetGetHeaderSize(void);
 
 extern int C2_HOOK_FASTCALL PDNetJoinGame(tNet_game_details* pGame_details, const char* pName);
 
-extern void C2_HOOK_FASTCALL PDNetHostFinishGame(void);
+extern void C2_HOOK_FASTCALL PDNetHostFinishGame(tNet_game_details* pDetails);
 
-extern void C2_HOOK_FASTCALL PDNetLeaveGame(void);
+extern void C2_HOOK_FASTCALL PDNetLeaveGame(tNet_game_details* pDetails);
 
 extern tNet_message* C2_HOOK_FASTCALL PDNetGetNextMessage(tNet_game_details* pDetails, void** gRemote_addr);
 
 extern int C2_HOOK_FASTCALL PDNetSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress);
+
+extern void C2_HOOK_FASTCALL PDNetDisposePlayer(tNet_game_player_info* pPlayer);
+
+extern int C2_HOOK_FASTCALL PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address);
+
+extern tU32 C2_HOOK_FASTCALL PDNetExtractGameID(const tNet_game_details* pDetails);
+
+extern tU32 C2_HOOK_FASTCALL PDNetExtractPlayerID(void);
+
+extern void C2_HOOK_FASTCALL PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address);
 
 extern int C2_HOOK_FASTCALL PDFileUnlock(const char* pThe_path);
 
@@ -151,6 +164,12 @@ extern int C2_HOOK_FASTCALL PDGetJoy1X(void);
 
 extern int C2_HOOK_FASTCALL PDGetJoy1Y(void);
 
+#ifdef REC2_CHEAT
+extern int C2_HOOK_FASTCALL  PDGetJoy2X_004594d0(void);
+
+extern int C2_HOOK_FASTCALL  PDGetJoy2Y_004597f0(void);
+#endif
+
 extern tU32 C2_HOOK_FASTCALL PDGetJoy2Button1(void);
 
 extern tU32 C2_HOOK_FASTCALL PDGetJoy2Button2(void);
@@ -178,17 +197,15 @@ extern void C2_HOOK_FASTCALL PDExtractFilename(char* pDest, const char* pPath);
 
 extern void C2_HOOK_FASTCALL PDExtractDirectory(char* pDest, const char* pPath);
 
-extern void* C2_HOOK_FASTCALL PDS3CreateSoundBuffer(tS3_wav_info* pWav_info, void* pWav_buffer);
-
 extern void C2_HOOK_FASTCALL PDS3ReleaseSound(tS3_descriptor* pSound_descriptor);
+
+extern void* C2_HOOK_FASTCALL PDS3BufferWav(const char* pPath, tS3_buffer_desc* pBuffer_desc);
 
 extern int C2_HOOK_FASTCALL PDS3UpdateChannelFrequency(tS3_channel* pChannel);
 
-extern int C2_HOOK_FASTCALL PDS3PlaySample(tS3_channel* pChannel);
-
 extern tS3_error_codes C2_HOOK_FASTCALL PDS3StartMidiChannel(tS3_channel* pChannel);
 
-extern const char* C2_HOOK_FASTCALL PDS3GetWorkingDirectory(void);
+extern const char* C2_HOOK_FASTCALL PDS3GetWorkingDirectory(int pArg1);
 
 extern int C2_HOOK_FASTCALL PDS3StopMidiChannel(tS3_channel* pChannel);
 
@@ -210,7 +227,7 @@ extern void C2_HOOK_FASTCALL PDS3UpdateCDAVolume(tS3_channel* pChannel, int pVol
 
 extern void C2_HOOK_FASTCALL PDS3ServiceCDA(tS32 pDelta_time);
 
-extern int C2_HOOK_FASTCALL PDS3IsSamplePlaying(tS3_channel* pChannel);
+extern int C2_HOOK_FASTCALL S3ServiceChannel(tS3_channel* pChannel);
 
 extern void C2_HOOK_FASTCALL PDPageInProcessMemory(void);
 
@@ -219,6 +236,8 @@ extern int C2_HOOK_FASTCALL PDIsJoystickDPadEnabled(void);
 extern void C2_HOOK_FASTCALL PDReallyAllocateActionReplayBuffer(void);
 
 extern int C2_HOOK_FASTCALL PDmemicmp(const char* str1, const char* str2, size_t count);
+
+extern int C2_HOOK_FASTCALL PDNetInitClient(void);
 
 #ifdef REC2_SW
 extern void C2_HOOK_FASTCALL PDSwitchToHiresMode(void);

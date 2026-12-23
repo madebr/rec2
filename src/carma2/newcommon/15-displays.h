@@ -47,9 +47,23 @@ extern tU32 gLast_earn_time;
 extern int gLast_time_credit_headup;
 extern tU32 gLast_time_earn_time;
 extern tU32 gLast_time_credit_amount;
+extern int gNet_ped_headup;
+extern int gCredits_won_headup;
 extern int gOld_times[10];
+extern int gNet_cash_headup;
+extern int gTimer_headup;
+extern int gLaps_headup;
+extern int gPed_kill_count_headup;
+extern int gCar_kill_count_headup;
 extern char gHeadup_oppo_ped_text[64];
+extern int gCredits_won_headup;
+extern int gTimer_headup;
+extern int gLaps_headup;
+extern int gPed_kill_count_headup;
+extern int gCar_kill_count_headup;
+extern int gTime_awarded_headup;
 extern int gQueued_headup_count;
+extern tQueued_headup gQueued_headups[4];
 
 
 // static void C2_HOOK_FASTCALL LoadHeadupMessageFile(void);
@@ -66,7 +80,9 @@ extern void C2_HOOK_FASTCALL ClearHeadups(void);
 
 extern void C2_HOOK_FASTCALL DimAFewBits(void);
 
-// KillOldestQueuedHeadup
+extern void C2_HOOK_FASTCALL KillOldestQueuedHeadup(void);
+
+extern void C2_HOOK_FASTCALL ClearQueuedHeadups(void);
 
 extern void C2_HOOK_FASTCALL DoTestPowerHeadup(int pLevel, const char* pAPO_str);
 
@@ -76,7 +92,7 @@ extern void C2_HOOK_FASTCALL DoPSPowerupHeadups(void);
 
 extern int C2_HOOK_FASTCALL FindAHeadupHoleWoofBarkSoundsABitRude(int pSlot_index);
 
-// IsHeadupTextClever
+extern int C2_HOOK_FASTCALL IsHeadupTextClever(char* pText);
 
 extern int C2_HOOK_FASTCALL MungeHeadupWidth(tHeadup* pHeadup);
 
@@ -87,6 +103,8 @@ extern int C2_HOOK_FASTCALL NewTextHeadupSlot(int pSlot_index, int pFlash_rate, 
 extern int C2_HOOK_FASTCALL NewImageHeadupSlot(int pSlot_index, int pFlash_rate, int pLifetime, int pImage_index);
 
 extern void C2_HOOK_FASTCALL DoFancyHeadup(int pIndex);
+
+extern void C2_HOOK_FASTCALL MoveHeadupKeepingOffset(int pHeadup_index, int pNew_x, int pNew_y);
 
 extern void C2_HOOK_FASTCALL MoveHeadupTo(int pHeadup_index, int pNew_x, int pNew_y);
 

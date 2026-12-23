@@ -18,22 +18,42 @@
 
 // GLOBAL: CARMA2_HW 0x0065fe08
 // GLOBAL: CARMA2_SW 0x0065a748
-char* gBoring_material_names[2] = { "OILSMEAR.MAT", "ROBSMEAR.MAT" };
+// GLOBAL: CARMA2_CHEAT 0x00667650
+const char* gBoring_material_names[2] = { "OILSMEAR.MAT", "ROBSMEAR.MAT" };
 
 // GLOBAL: CARMA2_HW 0x0065fe10
 // GLOBAL: CARMA2_SW 0x0065a750
-char* gMaterial_names[2] = { "OILSMEAR.MAT", "GIBSMEAR.MAT" };
+// GLOBAL: CARMA2_CHEAT 0x00667658
+const char* gMaterial_names[2] = { "OILSMEAR.MAT", "GIBSMEAR.MAT" };
+
+// GLOBAL: CARMA2_HW 0x0065fe88
+// GLOBAL: CARMA2_SW 0x0065a7c8
+// GLOBAL: CARMA2_CHEAT 0x006676d0
+const char* gSmashable_item_mode_names[6] = { "nochange", "decal", "texturechange", "remove", "replacemodel", "crush" };
+
+// GLOBAL: CARMA2_HW 0x0065fea0
+// GLOBAL: CARMA2_SW 0x0065a7e0
+// GLOBAL: CARMA2_CHEAT 0x006676e8
+const char* gSmashable_collision_type_names[3] = { "solid", "passthrough", "edges" };
+
+// GLOBAL: CARMA2_HW 0x0065feb0
+// GLOBAL: CARMA2_SW 0x0065a7f0
+// GLOBAL: CARMA2_CHEAT 0x006676f8
+const char* gRepeatability_names[4] = { "none", "singleshot", "repeated", "doitregardless" };
 
 // GLOBAL: CARMA2_HW 0x0065fec0
 // GLOBAL: CARMA2_SW 0x0065a800
+// GLOBAL: CARMA2_CHEAT 0x00667708
 const char* gShrapnel_type_names[4] = { "abstract", "shards", "ghostparts", "noncars" };
 
 // GLOBAL: CARMA2_HW 0x0065fed0
 // GLOBAL: CARMA2_SW 0x0065a810
+// GLOBAL: CARMA2_CHEAT 0x00667718
 const char* gInitial_position_type_names[3] = { "sphereclumped", "boxclumped", "actorbased" };
 
 // GLOBAL: CARMA2_HW 0x0065fee0
 // GLOBAL: CARMA2_SW 0x0065a820
+// GLOBAL: CARMA2_CHEAT 0x00667728
 const char* gInitial_position_sphere_where[2] = { "impact", "model" };
 
 // GLOBAL: CARMA2_HW 0x0065fee8
@@ -43,8 +63,19 @@ const char* gExplosion_rotate_names[2] = {
     "randomrotate",
 };
 
+// GLOBAL: CARMA2_HW 0x0065fef0
+// GLOBAL: CARMA2_SW 0x0065a830
+// GLOBAL: CARMA2_CHEAT 0x00667738
+const char* gSmash_side_effect_direction_names[3] = { "parallel", "toward", "away" };
+
+// GLOBAL: CARMA2_HW 0x0065ff00
+// GLOBAL: CARMA2_SW 0x0065a840
+// GLOBAL: CARMA2_CHEAT 0x00667748
+const char* gPosition_type_names[2] = { "relative", "absolute" };
+
 // GLOBAL: CARMA2_HW 0x006a27f0
 // GLOBAL: CARMA2_SW 0x0069c848
+// GLOBAL: CARMA2_CHEAT 0x006aa368
 tSkid gSkids[100] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x006a32e0
@@ -57,11 +88,11 @@ int gCurrent_skid;
 
 // FUNCTION: CARMA2_HW 0x004ea2c0
 // FUNCTION: CARMA2_SW 0x004e6060
+// FUNCTION: CARMA2_CHEAT 0x004eff60
 void C2_HOOK_FASTCALL StretchMark(tSkid* pMark, br_vector3* pFrom, br_vector3* pTo, br_scalar pTexture_start, br_scalar pTexture_step) {
     br_vector3 temp;
     br_vector3* rows;
     br_scalar len;
-    br_scalar delta;
     br_model* model;
 
     rows = (br_vector3*)&pMark->actor->t.t.mat.m;
@@ -70,13 +101,17 @@ void C2_HOOK_FASTCALL StretchMark(tSkid* pMark, br_vector3* pFrom, br_vector3* p
     if (len < 0.001f) {
         BrMatrix34Scale(&pMark->actor->t.t.mat, 0.001f, 1.0f, 0.001f);
     } else {
-        delta = pTexture_step / len;
         BrVector3Copy(&rows[1], &pMark->normal);
         BrVector3Cross(&rows[2], &temp, &pMark->normal);
-        BrVector3Scale(&rows[2], &rows[2], delta);
+        BrVector3Scale(&rows[2], &rows[2], pTexture_step / len);
         BrVector3Scale(&rows[0], &temp, len / len);
-        BrVector3Add(&pMark->pos, pFrom, pTo);
-        BrVector3Scale(&pMark->pos, &pMark->pos, 0.5f);
+        // FIXME: BrVector3Add(&temp, pFrom, pTo); BrVector3Scale(&pMark->pos, &temp, 0.5f);
+        temp.v[0] = pFrom->v[0] + pTo->v[0];
+        temp.v[1] = pFrom->v[1] + pTo->v[1];
+        temp.v[2] = pFrom->v[2] + pTo->v[2];
+        pMark->pos.v[0] = temp.v[0] * 0.5f;
+        pMark->pos.v[1] = temp.v[1] * 0.5f;
+        pMark->pos.v[2] = temp.v[2] * 0.5f;
         rows[3] = pMark->pos;
 
         model = pMark->actor->model;
@@ -92,6 +127,7 @@ void C2_HOOK_FASTCALL StretchMark(tSkid* pMark, br_vector3* pFrom, br_vector3* p
 
 // FUNCTION: CARMA2_HW 0x004e9be0
 // FUNCTION: CARMA2_SW 0x004e59a0
+// FUNCTION: CARMA2_CHEAT 0x004ef880
 void C2_HOOK_FASTCALL AdjustSkid(int pSkid_num, br_matrix34* pMatrix, br_material* pMaterial) {
     gSkids[pSkid_num].actor->t.t.mat = *pMatrix;
     gSkids[pSkid_num].pos = *(br_vector3*)pMatrix->m[3];
@@ -105,6 +141,7 @@ void C2_HOOK_FASTCALL AdjustSkid(int pSkid_num, br_matrix34* pMatrix, br_materia
 
 // FUNCTION: CARMA2_HW 0x004e9c40
 // FUNCTION: CARMA2_SW 0x004e5a00
+// FUNCTION: CARMA2_CHEAT 0x004ef8e0
 void C2_HOOK_FASTCALL InitSkids(void) {
     int skid;
     int mat;
@@ -112,20 +149,28 @@ void C2_HOOK_FASTCALL InitSkids(void) {
     br_model* square;
     br_pixelmap* pm;
     char* str;
+#ifdef REC2_FIX_BUGS
+    char name_buf[32];
+#endif
 
     for (mat = 0; mat < (int)REC2_ASIZE(gMaterial_names); mat++) {
         if (gProgram_state.sausage_eater_mode) {
-            str = gBoring_material_names[mat];
+            str = (char*)gBoring_material_names[mat];
         } else {
-            str = gMaterial_names[mat];
+            str = (char*)gMaterial_names[mat];
         }
         gMaterial[mat] = BrMaterialFind(str);
         if (gMaterial[mat] == NULL) {
             if (gProgram_state.sausage_eater_mode) {
-                str = gBoring_material_names[mat];
+                str = (char*)gBoring_material_names[mat];
             } else {
-                str = gMaterial_names[mat];
+                str = (char*)gMaterial_names[mat];
             }
+#ifdef REC2_FIX_BUGS
+            /* The original edits the string literal in place; literals are read-only here */
+            strcpy(name_buf, str);
+            str = name_buf;
+#endif
 
             str = strtok(str, ".");
             sl = strlen(str);
@@ -141,9 +186,16 @@ void C2_HOOK_FASTCALL InitSkids(void) {
             if (gMaterial[mat] == NULL) {
                 BrFatal("C:\\Carma2\\Source\\Common\\Skidmark.c", 215, "Couldn't find %s", gMaterial_names[mat]);
             } else {
+#ifdef REC2_HW
                 GlorifyMaterial(&gMaterial[mat], 1, kRendererShadingType_AmbientOnly);
+#endif
+#ifdef REC2_SW
+                BrMaterialAdd(gMaterial[mat]);
+#endif
             }
+#ifdef REC2_HW
             BrMaterialAdd(gMaterial[mat]);
+#endif
         }
     }
 
@@ -178,6 +230,7 @@ void C2_HOOK_FASTCALL InitSkids(void) {
 
 // FUNCTION: CARMA2_HW 0x004e9ee0
 // FUNCTION: CARMA2_SW 0x004e5c80
+// FUNCTION: CARMA2_CHEAT 0x004efb80
 void C2_HOOK_FASTCALL HideSkid(int pSkid_num) {
 
     gSkids[pSkid_num].actor->render_style = BR_RSTYLE_NONE;
@@ -185,6 +238,7 @@ void C2_HOOK_FASTCALL HideSkid(int pSkid_num) {
 
 // FUNCTION: CARMA2_HW 0x004e9f00
 // FUNCTION: CARMA2_SW 0x004e5ca0
+// FUNCTION: CARMA2_CHEAT 0x004efba0
 void C2_HOOK_FASTCALL HideSkids(void) {
     int skid;
 
@@ -216,6 +270,7 @@ int C2_HOOK_FASTCALL SkidSection(tS16* pSkid_id, br_vector3* pSkid_start, br_vec
 
 // FUNCTION: CARMA2_HW 0x004ea490
 // FUNCTION: CARMA2_SW 0x004e6230
+// FUNCTION: CARMA2_CHEAT 0x004f0130
 void C2_HOOK_FASTCALL SkidMark(tCar_spec* pCar_spec, int pWheel_num) {
     br_material* material;
     int skid_mask;
@@ -279,6 +334,7 @@ void C2_HOOK_FASTCALL SkidMark(tCar_spec* pCar_spec, int pWheel_num) {
 
 // FUNCTION: CARMA2_HW 0x004ea700
 // FUNCTION: CARMA2_SW 0x004e64a0
+// FUNCTION: CARMA2_CHEAT 0x004f03a0
 void C2_HOOK_FASTCALL InitCarSkidStuff(tCar_spec* pCar) {
     int wheel;
 
@@ -290,6 +346,7 @@ void C2_HOOK_FASTCALL InitCarSkidStuff(tCar_spec* pCar) {
 
 // FUNCTION: CARMA2_HW 0x004ea720
 // FUNCTION: CARMA2_SW 0x004e64c0
+// FUNCTION: CARMA2_CHEAT 0x004f03c0
 void C2_HOOK_FASTCALL SkidsPerFrame(void) {
     int skid;
 

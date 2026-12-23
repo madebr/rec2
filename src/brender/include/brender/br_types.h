@@ -700,7 +700,7 @@ typedef struct br_material br_material;
 typedef void C2_HOOK_CDECL br_model_custom_cbfn(br_actor*, br_model*, br_material*, void*, br_uint_8, int);
 typedef int C2_HOOK_CDECL br_fmt_report_cbfn(char*);
 typedef struct br_matrix4 br_matrix4;
-typedef void br_renderbounds_cbfn(br_actor*, br_model*, br_material*, void*, br_uint_8, br_matrix4*, br_int_32*);
+typedef void C2_HOOK_CDECL br_renderbounds_cbfn(br_actor*, br_model*, br_material*, void*, br_uint_8, br_matrix4*, br_int_32*);
 typedef struct br_primitive br_primitive;
 typedef struct br_order_table br_order_table;
 typedef void br_primitive_cbfn(br_primitive*, br_actor*, br_model*, br_material*, br_order_table*, br_scalar*);
@@ -1905,8 +1905,8 @@ typedef struct br_device_pixelmap_dispatch {                                    
     br_error (C2_HOOK_CDECL*_text)(br_device_pixelmap*, br_point*, br_font*, const char*, br_uint_32);                          // @0xac
     br_error (C2_HOOK_CDECL*_textBounds)(br_device_pixelmap*, br_rectangle*, br_font*, const char*);                            // @0xb0
     br_error (C2_HOOK_CDECL*_rowSize)(br_device_pixelmap*, br_size_t*);                                                         // @0xb4
-    br_error (C2_HOOK_CDECL*_rowSet)(br_device_pixelmap*, void*, br_size_t, br_int_32);                                         // @0xb8
-    br_error (C2_HOOK_CDECL*_rowQuery)(br_device_pixelmap*, void*, br_size_t, br_int_32);                                       // @0xbc
+    br_error (C2_HOOK_CDECL*_rowQuery)(br_device_pixelmap*, void*, br_size_t, br_int_32);                                       // @0xb8
+    br_error (C2_HOOK_CDECL*_rowSet)(br_device_pixelmap*, void*, br_size_t, br_int_32);                                         // @0xbc
     br_error (C2_HOOK_CDECL*_pixelQuery)(br_device_pixelmap*, br_uint_32*, br_point*);                                          // @0xc0
     br_error (C2_HOOK_CDECL*_pixelAddressQuery)(br_device_pixelmap*, void**, br_uint_32*, br_point*);                           // @0xc4
     br_error (C2_HOOK_CDECL*_pixelAddressSet)(br_device_pixelmap*, void*, br_uint_32*);                                         // @0xc8
@@ -2272,7 +2272,7 @@ typedef struct br_v1db_enable {
 enum {
     BR_ZX_ZB_ACTIVE_MASK = 0x1,
     BR_ZX_ZS_ACTIVE_MASK = 0x2,
-    BR_ZX_ZBS_ACTIVE_MASK = 0x4,
+    BR_ZX_ZSB_ACTIVE_MASK = 0x4,
 };
 
 enum {

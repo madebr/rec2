@@ -16,6 +16,8 @@
 
 #include <stdlib.h> /* uintptr_t */
 
+#define S3_FIXED_INT(F)  ((int)((F) * 65536.0f))
+
 // External typedefs
 
 typedef float tF32;
@@ -214,7 +216,7 @@ typedef struct tS3_outlet {
 } tS3_outlet;
 
 typedef struct {
-    undefined4 field_0x0;
+    void (C2_HOOK_FASTCALL * field_0x0)(tS3_channel* pChannel);
     void (C2_HOOK_FASTCALL * on_sample_channel_stop)(tS3_channel* pChannel);
     int (C2_HOOK_FASTCALL * on_sample_channel_set_volume)(tS3_channel* pChannel, int pVolume);
     int (C2_HOOK_FASTCALL * on_sample_channel_set_pan)(tS3_channel* pChannel, float pPan);
@@ -259,7 +261,7 @@ extern int C2_HOOK_FASTCALL S3StartSound(tS3_outlet* pOutlet, tS3_sound_id pSoun
 
 extern int C2_HOOK_FASTCALL S3SetChannelVolume(int pChannel_tag, int pVolume);
 
-extern int C2_HOOK_FASTCALL S3StartSound2(tS3_outlet* pOutlet, tS3_sound_id pSound, unsigned int pRepeats, int pLeft_volume, int pRight_volume, int pLeft_pitch, int pRight_pitch);
+extern int C2_HOOK_FASTCALL S3StartSound2(tS3_outlet* pOutlet, tS3_sound_id pSound, int pRepeats, int pLeft_volume, int pRight_volume, int pLeft_pitch, int pRight_pitch);
 
 extern tS3_error_codes C2_HOOK_FASTCALL S3StopSound(int pTag);
 

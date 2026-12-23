@@ -15,6 +15,8 @@
 extern int gINT_0068d920;
 extern tNet_game_player_info* gLast_lepper;
 extern int gLast_it_change;
+extern int gWinner_declared;
+extern int gGame_scores[12];
 
 // SendShapeNumbers
 
@@ -36,13 +38,13 @@ extern int C2_HOOK_FASTCALL TimeToSendData(void);
 
 // SendCarData
 
-// ReceivedRecover
+extern void C2_HOOK_FASTCALL ReceivedRecover(tNet_message_chunk_recover* pContents);
 
 // CopyMechanics
 
 // ReceivedShapeNumbers
 
-// FillInSimpleCarPos
+extern void C2_HOOK_FASTCALL FillInSimpleCarPos(tNet_message_chunk* pContents, int pPlayer_index);
 
 // ReceivedSimpleCarPos
 
@@ -50,7 +52,7 @@ extern int C2_HOOK_FASTCALL TimeToSendData(void);
 
 extern void C2_HOOK_FASTCALL ReceivedCopInfo(void);
 
-// SendAllNonCarPositions
+extern void C2_HOOK_FASTCALL SendAllNonCarPositions(tNet_game_player_info* pPlayer);
 
 // ReceivedNonCarPosition
 
@@ -70,7 +72,7 @@ extern void C2_HOOK_FASTCALL DisableCar(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL EnableCar(tCar_spec* pCar);
 
-// DoNetworkHeadups
+extern void C2_HOOK_FASTCALL DoNetworkHeadups(int pCredits);
 
 // SortNetHeadAscending
 
@@ -116,11 +118,11 @@ extern void C2_HOOK_FASTCALL DoNetGameManagement(void);
 
 extern void C2_HOOK_FASTCALL InitialisePlayerScore(tNet_game_player_info* pPlayer);
 
-// InitPlayers
+extern void C2_HOOK_FASTCALL InitPlayers(void);
 
 extern void C2_HOOK_FASTCALL UseGeneralScore(int pScore);
 
-// NetSendEnvironmentChanges
+extern void C2_HOOK_FASTCALL NetSendEnvironmentChanges(tNet_game_player_info* pPlayer);
 
 extern void C2_HOOK_FASTCALL CheckForNeedyEnvironmentRecipients(void);
 
@@ -138,6 +140,6 @@ extern void C2_HOOK_FASTCALL DefaultNetName(void);
 
 extern void C2_HOOK_FASTCALL AddPlayerToShapeStatusLists(int pPlayer_id, int pCount, tNet_game_player_info* pPlayers);
 
-// RemovePlayerFromShapeStatusLists
+extern void C2_HOOK_FASTCALL RemovePlayerFromShapeStatusLists(int pPlayer_id, int pCount, tNet_game_player_info* pPlayers);
 
 #endif // GUARD_04_NETGAME_H

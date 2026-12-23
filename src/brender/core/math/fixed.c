@@ -12,15 +12,9 @@
 
 #define fixed_cos_table ((unsigned short*)&fixed_sin_table[64])
 
-// The hand-written bodies below reproduce the original machine code exactly;
-// other builds get the equivalent plain C.
-#ifdef REC2_MATCHING
-#define BR_NAKED __declspec(naked)
-#else
-#define BR_NAKED
-#endif
-
 // GLOBAL: CARMA2_HW 0x0066cc2c
+// GLOBAL: CARMA2_SW 0x006673bc
+// GLOBAL: CARMA2_CHEAT 0x006744dc
 unsigned short fixed_sin_table[322] = {
     // start sin table
     0x0000, 0x0324, 0x0647, 0x096a, 0x0c8b, 0x0fab, 0x12c7, 0x15e1,
@@ -68,6 +62,8 @@ unsigned short fixed_sin_table[322] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066ceb0
+// GLOBAL: CARMA2_SW 0x00667640
+// GLOBAL: CARMA2_CHEAT 0x00674760
 unsigned short fixed_asin_table[257] = {
     0xc001, 0xc519, 0xc737, 0xc8d7, 0xca37, 0xcb6d, 0xcc87, 0xcd8a,
     0xce7c, 0xcf5f, 0xd037, 0xd104, 0xd1c9, 0xd286, 0xd33c, 0xd3ed,
@@ -105,6 +101,8 @@ unsigned short fixed_asin_table[257] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066d0b2
+// GLOBAL: CARMA2_SW 0x00667842
+// GLOBAL: CARMA2_CHEAT 0x00674962
 static unsigned short fixed_acos_table[257] = {
     0x7fff, 0x7ae7, 0x78c9, 0x7729, 0x75c9, 0x7493, 0x7379, 0x7276,
     0x7184, 0x70a1, 0x6fc9, 0x6efc, 0x6e37, 0x6d7a, 0x6cc4, 0x6c13,
@@ -142,6 +140,8 @@ static unsigned short fixed_acos_table[257] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066d2b4
+// GLOBAL: CARMA2_SW 0x00667a44
+// GLOBAL: CARMA2_CHEAT 0x00674b64
 static unsigned short fixed_atan_table[257] = {
     0x0000, 0x0028, 0x0051, 0x007a, 0x00a2, 0x00cb, 0x00f4, 0x011d,
     0x0145, 0x016e, 0x0197, 0x01bf, 0x01e8, 0x0211, 0x0239, 0x0262,
@@ -179,6 +179,8 @@ static unsigned short fixed_atan_table[257] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066d4b6
+// GLOBAL: CARMA2_SW 0x00667c46
+// GLOBAL: CARMA2_CHEAT 0x00674d66
 static uint16_t fast_sqrt_table[192] = {
     0x8000, 0x80ff, 0x81fc, 0x82f7, 0x83f0, 0x84e7, 0x85dd, 0x86d1,
     0x87c3, 0x88b4, 0x89a3, 0x8a90, 0x8b7c, 0x8c66, 0x8d4e, 0x8e36,
@@ -207,6 +209,8 @@ static uint16_t fast_sqrt_table[192] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066d636
+// GLOBAL: CARMA2_SW 0x00667dc6
+// GLOBAL: CARMA2_CHEAT 0x00674ee6
 static uint16_t fast_rsqrt_table[192] = {
     0xffff, 0xfe05, 0xfc17, 0xfa33, 0xf85b, 0xf68c, 0xf4c8, 0xf30d,
     0xf15b, 0xefb3, 0xee13, 0xec7b, 0xeaeb, 0xe964, 0xe7e3, 0xe66b,
@@ -235,22 +239,56 @@ static uint16_t fast_rsqrt_table[192] = {
 };
 
 // FUNCTION: CARMA2_HW 0x00537110
-br_fixed_ls C2_HOOK_CDECL BrFixedAbs(br_fixed_ls a) {
-
+// FUNCTION: CARMA2_SW 0x005327b0
+// FUNCTION: CARMA2_CHEAT 0x0053cd00
+C2_MATCHING_NAKED br_fixed_ls C2_HOOK_CDECL BrFixedAbs(br_fixed_ls a) {
+#ifndef REC2_MATCHING
     if (a < 0) {
         a = -a;
     }
     return a;
+#else
+    __asm {
+        push ebp
+        mov ebp, esp
+        push edx
+        mov eax, dword ptr [ebp + 8]
+        test eax, eax
+        jns positive
+        neg eax
+    positive:
+        pop edx
+        leave
+        ret
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00537120
-br_fixed_ls C2_HOOK_FASTCALL BrFixedMul(br_fixed_ls a, br_fixed_ls b) {
-
+// FUNCTION: CARMA2_SW 0x005327c0
+// FUNCTION: CARMA2_CHEAT 0x0053cd10
+C2_MATCHING_NAKED br_fixed_ls C2_HOOK_CDECL BrFixedMul(br_fixed_ls a, br_fixed_ls b) {
+#ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b) >> 16;
+#else
+    __asm {
+        push ebp
+        mov ebp, esp
+        push edx
+        mov eax, dword ptr [ebp + 8]
+        imul dword ptr [ebp + 0xc]
+        shrd eax, edx, 16
+        pop edx
+        leave
+        ret
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00537131
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac2(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d) {
+// FUNCTION: CARMA2_SW 0x005327d1
+// FUNCTION: CARMA2_CHEAT 0x0053cd21
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedMac2(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d) >> 16;
 #else
@@ -279,7 +317,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac2(br_fixed_ls a, br_fixed_ls b, br_
 }
 
 // FUNCTION: CARMA2_HW 0x00537154
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac3(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f) {
+// FUNCTION: CARMA2_SW 0x005327f4
+// FUNCTION: CARMA2_CHEAT 0x0053cd44
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedMac3(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f) >> 16;
 #else
@@ -312,7 +352,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac3(br_fixed_ls a, br_fixed_ls b, br_
 }
 
 // FUNCTION: CARMA2_HW 0x00537181
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac4(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f, br_fixed_ls g, br_fixed_ls h) {
+// FUNCTION: CARMA2_SW 0x00532821
+// FUNCTION: CARMA2_CHEAT 0x0053cd71
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedMac4(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f, br_fixed_ls g, br_fixed_ls h) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f + (br_int_64)g * (br_int_64)h) >> 16;
 #else
@@ -349,7 +391,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac4(br_fixed_ls a, br_fixed_ls b, br_
 }
 
 // FUNCTION: CARMA2_HW 0x005371b8
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedLength2(br_fixed_ls a, br_fixed_ls b) {
+// FUNCTION: CARMA2_SW 0x00532858
+// FUNCTION: CARMA2_CHEAT 0x0053cda8
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedLength2(br_fixed_ls a, br_fixed_ls b) {
 #ifndef REC2_MATCHING
     return _BrISqrt64((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b);
 #else
@@ -380,7 +424,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedLength2(br_fixed_ls a, br_fixed_ls b) 
 }
 
 // FUNCTION: CARMA2_HW 0x005371dc
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedLength3(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
+// FUNCTION: CARMA2_SW 0x0053287c
+// FUNCTION: CARMA2_CHEAT 0x0053cdcc
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedLength3(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
 #ifndef REC2_MATCHING
     return _BrISqrt64((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b + (br_int_64)c * (br_int_64)c);
 #else
@@ -415,7 +461,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedLength3(br_fixed_ls a, br_fixed_ls b, 
 }
 
 // FUNCTION: CARMA2_HW 0x00537209
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedLength4(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d) {
+// FUNCTION: CARMA2_SW 0x005328a9
+// FUNCTION: CARMA2_CHEAT 0x0053cdf9
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedLength4(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d) {
 #ifndef REC2_MATCHING
     return _BrISqrt64((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b + (br_int_64)c * (br_int_64)c + (br_int_64)d * (br_int_64)d);
 #else
@@ -454,7 +502,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedLength4(br_fixed_ls a, br_fixed_ls b, 
 }
 
 // FUNCTION: CARMA2_HW 0x0053723f
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRLength2(br_fixed_ls a, br_fixed_ls b) {
+// FUNCTION: CARMA2_SW 0x005328df
+// FUNCTION: CARMA2_CHEAT 0x0053ce2f
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedRLength2(br_fixed_ls a, br_fixed_ls b) {
 #ifndef REC2_MATCHING
     return _BrFastRSqrt64((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b);
 #else
@@ -485,7 +535,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRLength2(br_fixed_ls a, br_fixed_ls b)
 }
 
 // FUNCTION: CARMA2_HW 0x00537263
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRLength3(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
+// FUNCTION: CARMA2_SW 0x00532903
+// FUNCTION: CARMA2_CHEAT 0x0053ce53
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedRLength3(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
 #ifndef REC2_MATCHING
     return _BrFastRSqrt64((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b + (br_int_64)c * (br_int_64)c);
 #else
@@ -520,7 +572,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRLength3(br_fixed_ls a, br_fixed_ls b,
 }
 
 // FUNCTION: CARMA2_HW 0x00537290
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRLength4(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d) {
+// FUNCTION: CARMA2_SW 0x00532930
+// FUNCTION: CARMA2_CHEAT 0x0053ce80
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedRLength4(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d) {
 #ifndef REC2_MATCHING
     return _BrFastRSqrt64((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b + (br_int_64)c * (br_int_64)c + (br_int_64)d * (br_int_64)d);
 #else
@@ -559,7 +613,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRLength4(br_fixed_ls a, br_fixed_ls b,
 }
 
 // FUNCTION: CARMA2_HW 0x005372c6
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedDiv(br_fixed_ls a, br_fixed_ls b) {
+// FUNCTION: CARMA2_SW 0x00532966
+// FUNCTION: CARMA2_CHEAT 0x0053ceb6
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedDiv(br_fixed_ls a, br_fixed_ls b) {
 #ifndef REC2_MATCHING
     return (((br_int_64)a) << 16) / (br_int_64)b;
 #else
@@ -580,7 +636,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedDiv(br_fixed_ls a, br_fixed_ls b) {
 }
 
 // FUNCTION: CARMA2_HW 0x005372db
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedDivR(br_fixed_ls a, br_fixed_ls b) {
+// FUNCTION: CARMA2_SW 0x0053297b
+// FUNCTION: CARMA2_CHEAT 0x0053cecb
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedDivR(br_fixed_ls a, br_fixed_ls b) {
 #ifndef REC2_MATCHING
     return (((br_int_64)a) << 16 | ((((uint32_t)(a)) & 0x80000000) ? 0xffff : 0x0)) / b;
 #else
@@ -602,7 +660,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedDivR(br_fixed_ls a, br_fixed_ls b) {
 }
 
 // FUNCTION: CARMA2_HW 0x005372f1
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedDivF(br_fixed_ls a, br_fixed_ls b) {
+// FUNCTION: CARMA2_SW 0x00532991
+// FUNCTION: CARMA2_CHEAT 0x0053cee1
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedDivF(br_fixed_ls a, br_fixed_ls b) {
 #ifndef REC2_MATCHING
     return (((br_int_64)a) << 31) / b;
 #else
@@ -623,7 +683,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedDivF(br_fixed_ls a, br_fixed_ls b) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537322
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMulDiv(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
+// FUNCTION: CARMA2_SW 0x005329c2
+// FUNCTION: CARMA2_CHEAT 0x0053cf12
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedMulDiv(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b) / (br_int_64)c;
 #else
@@ -642,7 +704,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMulDiv(br_fixed_ls a, br_fixed_ls b, b
 }
 
 // FUNCTION: CARMA2_HW 0x00537332
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac2Div(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e) {
+// FUNCTION: CARMA2_SW 0x005329d2
+// FUNCTION: CARMA2_CHEAT 0x0053cf22
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedMac2Div(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d) / (br_int_64)e;
 #else
@@ -671,7 +735,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac2Div(br_fixed_ls a, br_fixed_ls b, 
 }
 
 // FUNCTION: CARMA2_HW 0x00537354
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac3Div(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f, br_fixed_ls g) {
+// FUNCTION: CARMA2_SW 0x005329f4
+// FUNCTION: CARMA2_CHEAT 0x0053cf44
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedMac3Div(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f, br_fixed_ls g) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f) / (br_int_64)g;
 #else
@@ -704,7 +770,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac3Div(br_fixed_ls a, br_fixed_ls b, 
 }
 
 // FUNCTION: CARMA2_HW 0x00537380
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac4Div(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f, br_fixed_ls g, br_fixed_ls h, br_fixed_ls i) {
+// FUNCTION: CARMA2_SW 0x00532a20
+// FUNCTION: CARMA2_CHEAT 0x0053cf70
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedMac4Div(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f, br_fixed_ls g, br_fixed_ls h, br_fixed_ls i) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f + (br_int_64)g * (br_int_64)h) / (br_int_64)i;
 #else
@@ -741,7 +809,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac4Div(br_fixed_ls a, br_fixed_ls b, 
 }
 
 // FUNCTION: CARMA2_HW 0x005373b6
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac2(br_fixed_lsf a, br_fixed_ls b, br_fixed_lsf c, br_fixed_ls d) {
+// FUNCTION: CARMA2_SW 0x00532a56
+// FUNCTION: CARMA2_CHEAT 0x0053cfa6
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedFMac2(br_fixed_lsf a, br_fixed_ls b, br_fixed_lsf c, br_fixed_ls d) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d) >> 15;
 #else
@@ -770,7 +840,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac2(br_fixed_lsf a, br_fixed_ls b, b
 }
 
 // FUNCTION: CARMA2_HW 0x005373db
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac3(br_fixed_lsf a, br_fixed_ls b, br_fixed_lsf c, br_fixed_ls d, br_fixed_lsf e, br_fixed_ls f) {
+// FUNCTION: CARMA2_SW 0x00532a7b
+// FUNCTION: CARMA2_CHEAT 0x0053cfcb
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedFMac3(br_fixed_lsf a, br_fixed_ls b, br_fixed_lsf c, br_fixed_ls d, br_fixed_lsf e, br_fixed_ls f) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f) >> 15;
 #else
@@ -803,7 +875,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac3(br_fixed_lsf a, br_fixed_ls b, b
 }
 
 // FUNCTION: CARMA2_HW 0x0053740b
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac4(br_fixed_lsf a, br_fixed_ls b, br_fixed_lsf c, br_fixed_ls d, br_fixed_lsf e, br_fixed_ls f, br_fixed_lsf g, br_fixed_ls h) {
+// FUNCTION: CARMA2_SW 0x00532aab
+// FUNCTION: CARMA2_CHEAT 0x0053cffb
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedFMac4(br_fixed_lsf a, br_fixed_ls b, br_fixed_lsf c, br_fixed_ls d, br_fixed_lsf e, br_fixed_ls f, br_fixed_lsf g, br_fixed_ls h) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f + (br_int_64)g * (br_int_64)h) >> 15;
 #else
@@ -840,7 +914,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac4(br_fixed_lsf a, br_fixed_ls b, b
 }
 
 // FUNCTION: CARMA2_HW 0x00537446
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRcp(br_fixed_ls a) {
+// FUNCTION: CARMA2_SW 0x00532ae6
+// FUNCTION: CARMA2_CHEAT 0x0053d036
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedRcp(br_fixed_ls a) {
 #ifndef REC2_MATCHING
     return (br_fixed_ls)(((br_int_64)0x100000000) / a);
 #else
@@ -859,7 +935,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRcp(br_fixed_ls a) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537457
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr(br_fixed_ls a) {
+// FUNCTION: CARMA2_SW 0x00532af7
+// FUNCTION: CARMA2_CHEAT 0x0053d047
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedSqr(br_fixed_ls a) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)a) >> 16;
 #else
@@ -878,7 +956,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr(br_fixed_ls a) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537467
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr2(br_fixed_ls a, br_fixed_ls b) {
+// FUNCTION: CARMA2_SW 0x00532b07
+// FUNCTION: CARMA2_CHEAT 0x0053d057
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedSqr2(br_fixed_ls a, br_fixed_ls b) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b) >> 16;
 #else
@@ -907,7 +987,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr2(br_fixed_ls a, br_fixed_ls b) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537488
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr3(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
+// FUNCTION: CARMA2_SW 0x00532b28
+// FUNCTION: CARMA2_CHEAT 0x0053d078
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedSqr3(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b + (br_int_64)c * (br_int_64)c) >> 16;
 #else
@@ -940,7 +1022,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr3(br_fixed_ls a, br_fixed_ls b, br_
 }
 
 // FUNCTION: CARMA2_HW 0x005374b2
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr4(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d) {
+// FUNCTION: CARMA2_SW 0x00532b52
+// FUNCTION: CARMA2_CHEAT 0x0053d0a2
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedSqr4(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b + (br_int_64)c * (br_int_64)c + (br_int_64)d * (br_int_64)d) >> 16;
 #else
@@ -985,7 +1069,9 @@ static int16_t fixed_lut_interpolate(uint16_t *table, uint32_t value) {
 }
 
 // FUNCTION: CARMA2_HW 0x005374e5
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSin(br_angle a) {
+// FUNCTION: CARMA2_SW 0x00532b85
+// FUNCTION: CARMA2_CHEAT 0x0053d0d5
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedSin(br_angle a) {
 #ifndef REC2_MATCHING
     return 2 * fixed_lut_interpolate(fixed_sin_table, a);
 #else
@@ -1017,7 +1103,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSin(br_angle a) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537516
-br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedCos(br_angle a) {
+// FUNCTION: CARMA2_SW 0x00532bb6
+// FUNCTION: CARMA2_CHEAT 0x0053d106
+br_fixed_ls C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedCos(br_angle a) {
 #ifndef REC2_MATCHING
     return 2 * fixed_lut_interpolate(fixed_cos_table, a);
 #else
@@ -1049,7 +1137,9 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedCos(br_angle a) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537547
-br_angle BR_NAKED C2_HOOK_CDECL BrFixedASin(br_fixed_ls a) {
+// FUNCTION: CARMA2_SW 0x00532be7
+// FUNCTION: CARMA2_CHEAT 0x0053d137
+br_angle C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedASin(br_fixed_ls a) {
 #ifndef REC2_MATCHING
     assert(a <= BrFloatToFixed(1.f) && "a must be <= BrFloatToFixed(1.f)");
     assert(a >= BrFloatToFixed(-1.f) && "a must be >= BrFloatToFixed(-1.f)");
@@ -1084,7 +1174,9 @@ br_angle BR_NAKED C2_HOOK_CDECL BrFixedASin(br_fixed_ls a) {
 }
 
 // FUNCTION: CARMA2_HW 0x0053757b
-br_angle BR_NAKED C2_HOOK_CDECL BrFixedACos(br_fixed_ls a) {
+// FUNCTION: CARMA2_SW 0x00532c1b
+// FUNCTION: CARMA2_CHEAT 0x0053d16b
+br_angle C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedACos(br_fixed_ls a) {
 #ifndef REC2_MATCHING
     assert(a <= BrFloatToFixed(1.f) && "a must be <= BrFloatToFixed(1.f)");
     assert(a >= BrFloatToFixed(-1.f) && "a must be >= BrFloatToFixed(-1.f)");
@@ -1119,7 +1211,10 @@ br_angle BR_NAKED C2_HOOK_CDECL BrFixedACos(br_fixed_ls a) {
 }
 
 // FUNCTION: CARMA2_HW 0x005375af
-br_angle C2_HOOK_CDECL BrFixedATan2(br_fixed_ls x, br_fixed_ls y) {
+// FUNCTION: CARMA2_SW 0x00532c4f
+// FUNCTION: CARMA2_CHEAT 0x0053d19f
+br_angle C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedATan2(br_fixed_ls x, br_fixed_ls y) {
+#ifndef REC2_MATCHING
 
     if (y > 0) {
         if (x >= 0) {
@@ -1167,10 +1262,256 @@ br_angle C2_HOOK_CDECL BrFixedATan2(br_fixed_ls x, br_fixed_ls y) {
             return 0x8000;                                                                  // PI
         }
     }
+#else
+    __asm {
+        push ebp
+        mov ebp, esp
+        push ebx
+        push ecx
+        push edx
+        mov ebx, dword ptr [ebp + 0xc]
+        mov ecx, dword ptr [ebp + 8]
+        xor eax, eax
+        cmp ecx, 0
+        jl at2_x_neg
+        je at2_x_zero
+        cmp ebx, 0
+        jl at2_y_neg
+        cmp ebx, ecx
+        jl at2_y_lt_x
+        je at2_y_eq_x
+        mov edx, ecx
+        div ebx
+        shr eax, 16
+        xor ebx, ebx
+        xchg bl, ah
+        mov cx, word ptr [ebx*2 + fixed_atan_table]
+        mov dx, word ptr [ebx*2 + fixed_atan_table + 2]
+        sub edx, ecx
+        imul dx
+        mov al, ah
+        mov ah, dl
+        add eax, ecx
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_y_eq_x:
+        mov eax, 0x2000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_y_lt_x:
+        mov edx, ebx
+        div ecx
+        shr eax, 16
+        xor ebx, ebx
+        xchg bl, ah
+        mov cx, word ptr [ebx*2 + fixed_atan_table]
+        mov dx, word ptr [ebx*2 + fixed_atan_table + 2]
+        sub edx, ecx
+        imul dx
+        mov al, ah
+        mov ah, dl
+        add eax, ecx
+        neg eax
+        add eax, 0x4000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_y_neg:
+        neg ebx
+        cmp ebx, ecx
+        jg at2_y_gt_x
+        je at2_y_eq_x2
+        mov edx, ebx
+        div ecx
+        shr eax, 16
+        xor ebx, ebx
+        xchg bl, ah
+        mov cx, word ptr [ebx*2 + fixed_atan_table]
+        mov dx, word ptr [ebx*2 + fixed_atan_table + 2]
+        sub edx, ecx
+        imul dx
+        mov al, ah
+        mov ah, dl
+        add eax, ecx
+        add eax, 0x4000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_y_eq_x2:
+        mov eax, 0x6000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_y_gt_x:
+        mov edx, ecx
+        div ebx
+        shr eax, 16
+        xor ebx, ebx
+        xchg bl, ah
+        mov cx, word ptr [ebx*2 + fixed_atan_table]
+        mov dx, word ptr [ebx*2 + fixed_atan_table + 2]
+        sub edx, ecx
+        imul dx
+        mov al, ah
+        mov ah, dl
+        add eax, ecx
+        neg eax
+        add eax, 0x8000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_x_neg:
+        neg ecx
+        cmp ebx, 0
+        jg at2_y_pos
+        neg ebx
+        cmp ebx, ecx
+        jl at2_b_lt_c
+        je at2_b_eq_c
+        mov edx, ecx
+        div ebx
+        shr eax, 16
+        xor ebx, ebx
+        xchg bl, ah
+        mov cx, word ptr [ebx*2 + fixed_atan_table]
+        mov dx, word ptr [ebx*2 + fixed_atan_table + 2]
+        sub edx, ecx
+        imul dx
+        mov al, ah
+        mov ah, dl
+        add eax, ecx
+        add eax, 0x8000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_b_eq_c:
+        mov eax, 0xa000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_b_lt_c:
+        mov edx, ebx
+        div ecx
+        shr eax, 16
+        xor ebx, ebx
+        xchg bl, ah
+        mov cx, word ptr [ebx*2 + fixed_atan_table]
+        mov dx, word ptr [ebx*2 + fixed_atan_table + 2]
+        sub edx, ecx
+        imul dx
+        mov al, ah
+        mov ah, dl
+        add eax, ecx
+        neg eax
+        add eax, 0xc000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_y_pos:
+        cmp ebx, ecx
+        jg at2_y_gt_c2
+        je at2_y_eq_c2
+        mov edx, ebx
+        div ecx
+        shr eax, 16
+        xor ebx, ebx
+        xchg bl, ah
+        mov cx, word ptr [ebx*2 + fixed_atan_table]
+        mov dx, word ptr [ebx*2 + fixed_atan_table + 2]
+        sub edx, ecx
+        imul dx
+        mov al, ah
+        mov ah, dl
+        add eax, ecx
+        add eax, 0xc000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_y_eq_c2:
+        mov eax, 0xe000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_y_gt_c2:
+        mov edx, ecx
+        div ebx
+        shr eax, 16
+        xor ebx, ebx
+        xchg bl, ah
+        mov cx, word ptr [ebx*2 + fixed_atan_table]
+        mov dx, word ptr [ebx*2 + fixed_atan_table + 2]
+        sub edx, ecx
+        imul dx
+        mov al, ah
+        mov ah, dl
+        add eax, ecx
+        neg eax
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_x_zero:
+        cmp ebx, 0
+        jl at2_x_zero_neg
+        mov eax, 0
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+
+    at2_x_zero_neg:
+        mov eax, 0x8000
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x005377b3
-br_angle BR_NAKED C2_HOOK_CDECL BrFixedATan2Fast(br_fixed_ls x, br_fixed_ls y) {
+// FUNCTION: CARMA2_SW 0x00532e53
+// FUNCTION: CARMA2_CHEAT 0x0053d3a3
+br_angle C2_MATCHING_NAKED C2_HOOK_CDECL BrFixedATan2Fast(br_fixed_ls x, br_fixed_ls y) {
 #ifndef REC2_MATCHING
     if (y > 0) {
         if (x >= 0) {
@@ -1394,7 +1735,10 @@ br_angle BR_NAKED C2_HOOK_CDECL BrFixedATan2Fast(br_fixed_ls x, br_fixed_ls y) {
 }
 
 // FUNCTION: CARMA2_HW 0x005378bb
-uint16_t C2_HOOK_CDECL _BrISqrt32(uint32_t a) {
+// FUNCTION: CARMA2_SW 0x00532f5b
+// FUNCTION: CARMA2_CHEAT 0x0053d4ab
+uint16_t C2_MATCHING_NAKED C2_HOOK_CDECL _BrISqrt32(uint32_t a) {
+#ifndef REC2_MATCHING
     // Shifting nth root algorithm
     uint32_t err;
     uint32_t est;
@@ -1433,10 +1777,184 @@ uint16_t C2_HOOK_CDECL _BrISqrt32(uint32_t a) {
         est += 1;
     }
     return est;
+#else
+    __asm {
+        push ebp
+        mov ebp, esp
+        push ebx
+        push ecx
+        push edx
+        mov ebx, dword ptr [ebp + 8]
+        xor ecx, ecx
+        xor eax, eax
+        xor edx, edx
+        shld ecx, ebx, 2
+        shl ebx, 2
+        cmp edx, ecx
+        jae isq32_1
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_1:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_2
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_2:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_3
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_3:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_4
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_4:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_5
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_5:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_6
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_6:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_7
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_7:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_8
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_8:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_9
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_9:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_10
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_10:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_11
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_11:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_12
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_12:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_13
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_13:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_14
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_14:
+        shld ecx, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        jae isq32_15
+        sbb ecx, edx
+        inc eax
+        add edx, 2
+    isq32_15:
+        shld ecx, ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, ecx
+        adc eax, 0
+        pop edx
+        pop ecx
+        pop ebx
+        leave
+        ret
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00537a13
-br_uint_32 C2_HOOK_FASTCALL _BrISqrt64(uint64_t a) {
+// FUNCTION: CARMA2_SW 0x005330b3
+// FUNCTION: CARMA2_CHEAT 0x0053d603
+br_uint_32 C2_MATCHING_NAKED C2_HOOK_FASTCALL _BrISqrt64(uint64_t a) {
+#ifndef REC2_MATCHING
     // Shifting nth root algorithm
     uint64_t err;
     uint64_t est;
@@ -1460,10 +1978,341 @@ br_uint_32 C2_HOOK_FASTCALL _BrISqrt64(uint64_t a) {
         }
     }
     return (br_uint_32)est;
+#else
+    __asm {
+        xor esi, esi
+        xor eax, eax
+        xor edx, edx
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_1
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_1:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_2
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_2:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_3
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_3:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_4
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_4:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_5
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_5:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_6
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_6:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_7
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_7:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_8
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_8:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_9
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_9:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_10
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_10:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_11
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_11:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_12
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_12:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_13
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_13:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_14
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_14:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_15
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_15:
+        shld esi, ecx, 2
+        shl ecx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_16
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_16:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_17
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_17:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_18
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_18:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_19
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_19:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_20
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_20:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_21
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_21:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_22
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_22:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_23
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_23:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_24
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_24:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_25
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_25:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_26
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_26:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_27
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_27:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_28
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_28:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_29
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_29:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_30
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_30:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_31
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_31:
+        shld esi, ebx, 2
+        shl ebx, 2
+        add eax, eax
+        add edx, edx
+        cmp edx, esi
+        jae isq64_32
+        sbb esi, edx
+        inc eax
+        add edx, 2
+    isq64_32:
+        ret
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00537cba
-uint16_t C2_HOOK_CDECL _BrFastSqrt32(uint32_t v) {
+// FUNCTION: CARMA2_SW 0x0053335a
+// FUNCTION: CARMA2_CHEAT 0x0053d8aa
+uint16_t C2_MATCHING_NAKED C2_HOOK_CDECL _BrFastSqrt32(uint32_t v) {
+#ifndef REC2_MATCHING
     uint32_t exp;
 
     if (v == 0) {
@@ -1477,10 +2326,37 @@ uint16_t C2_HOOK_CDECL _BrFastSqrt32(uint32_t v) {
     v = (v << (32 - exp)) >> 24;
     v = fast_sqrt_table[v-0x40];
     return (v << 16) >> (32 - (exp >> 1));
+#else
+    __asm {
+        push ebp
+        mov ebp, esp
+        push ebx
+        push ecx
+        mov ebx, dword ptr [ebp + 8]
+        xor eax, eax
+        bsr ecx, ebx
+        je fsq32_zero
+        or cl, 1
+        inc cl
+        ror ebx, cl
+        shr ebx, 24
+        mov bx, word ptr [ebx*2 + fast_sqrt_table - 0x80]
+        shr cl, 1
+        shld ax, bx, cl
+    fsq32_zero:
+        pop ecx
+        pop ebx
+        leave
+        ret
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00537ce5
-uint32_t C2_HOOK_CDECL _BrFastRSqrt32(uint32_t v) {
+// FUNCTION: CARMA2_SW 0x00533385
+// FUNCTION: CARMA2_CHEAT 0x0053d8d5
+uint32_t C2_MATCHING_NAKED C2_HOOK_CDECL _BrFastRSqrt32(uint32_t v) {
+#ifndef REC2_MATCHING
     uint32_t exp;
 
     if (v == 0) {
@@ -1492,10 +2368,37 @@ uint32_t C2_HOOK_CDECL _BrFastRSqrt32(uint32_t v) {
     v = (v << (31 - exp)) >> 24;
     v = fast_rsqrt_table[v-0x40];
     return v >> (exp >> 1);
+#else
+    __asm {
+        push ebp
+        mov ebp, esp
+        push ebx
+        push ecx
+        mov ebx, dword ptr [ebp + 8]
+        xor eax, eax
+        bsr ecx, ebx
+        je frsq32_zero
+        or cl, 1
+        ror ebx, cl
+        ror ebx, 1
+        shr ebx, 24
+        mov ax, word ptr [ebx*2 + fast_rsqrt_table - 0x80]
+        shr cl, 1
+        shr eax, cl
+    frsq32_zero:
+        pop ecx
+        pop ebx
+        leave
+        ret
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00537d0e
-br_uint_32 C2_HOOK_FASTCALL _BrFastRSqrt64(uint64_t v) {
+// FUNCTION: CARMA2_SW 0x005333ae
+// FUNCTION: CARMA2_CHEAT 0x0053d8fe
+br_uint_32 C2_MATCHING_NAKED C2_HOOK_FASTCALL _BrFastRSqrt64(uint64_t v) {
+#ifndef REC2_MATCHING
     uint32_t exp;
     uint32_t tmp;
 
@@ -1518,4 +2421,37 @@ br_uint_32 C2_HOOK_FASTCALL _BrFastRSqrt64(uint64_t v) {
     v = (v << (31 - exp)) >> 24;
     v = fast_rsqrt_table[v-0x40];
     return (br_uint_32)((v << 16) >> (exp >> 1));
+#else
+    __asm {
+        and ecx, ecx
+        jne frsq64_high
+        xor eax, eax
+        bsr ecx, ebx
+        je frsq64_zero
+        or cl, 1
+        ror ebx, cl
+        ror ebx, 1
+        shr ebx, 24
+        mov ax, word ptr [ebx*2 + fast_rsqrt_table - 0x80]
+        shr cl, 1
+        shr eax, cl
+    frsq64_zero:
+        ret
+
+    frsq64_high:
+        mov edx, ecx
+        bsr eax, ecx
+        mov cl, 31
+        sub cl, al
+        and cl, 0xfe
+        shld edx, ebx, cl
+        shr edx, 24
+        mov ax, word ptr [edx*2 + fast_rsqrt_table - 0x80]
+        neg ecx
+        add ecx, 30
+        shr cl, 1
+        shr eax, cl
+        ret
+    }
+#endif
 }

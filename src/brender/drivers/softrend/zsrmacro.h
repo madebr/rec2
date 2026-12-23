@@ -45,6 +45,29 @@ enum {
         (ot)->table[0]=(prim);                              \
     } while(0)
 
+#ifdef BRENDER_FIX_BUGS
+/*
+ * An out-of-range depth (a BR_MATF_FORCE_BACK material sorts at BR_SCALAR_MAX) can convert
+ * to INT_MIN, which the upper clamp cannot see: table[INT_MIN] indexes below the table.
+ * On 32-bit x86 the address wraps to bucket 0, so clamp to that.
+ */
+#define INSERT_PRIMITIVE_HEAD(ot, prim, depth) do {         \
+        int bucket;                                         \
+        (depth)=(depth)-(ot)->min_z;                        \
+        if ((depth) < 0.0f) {                               \
+            bucket = 0;                                     \
+        } else {                                            \
+            bucket = (int)((ot)->scale * (depth));          \
+            if (bucket < 0) {                               \
+                bucket = 0;                                 \
+            } else if (bucket >= (ot)->size) {              \
+                bucket = (ot)->size - 1;                    \
+            }                                               \
+        }                                                   \
+        (prim)->next = (ot)->table[bucket];                 \
+        (ot)->table[bucket] = (prim);                       \
+    } while(0)
+#else
 #define INSERT_PRIMITIVE_HEAD(ot, prim, depth) do {         \
         int bucket;                                         \
         (depth)=(depth)-(ot)->min_z;                        \
@@ -59,6 +82,7 @@ enum {
         (prim)->next = (ot)->table[bucket];                 \
         (ot)->table[bucket] = (prim);                       \
     } while(0)
+#endif
 
 
 #define INSERT_PRIMITIVE(ot, prim, depth) do {              \

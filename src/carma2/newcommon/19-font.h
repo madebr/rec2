@@ -44,6 +44,10 @@ extern br_pixelmap* C2_HOOK_FASTCALL GetThisFuckingPixelmap(const char* path, co
 
 extern void C2_HOOK_FASTCALL KillThePixies(void);
 
+#ifdef REC2_SW
+extern void C2_HOOK_FASTCALL ColourPixelmap(br_pixelmap* pMap, tU8 pColour);
+#endif
+
 extern void C2_HOOK_FASTCALL CheckAvailabilityOfThisFont(int pFont);
 
 extern void C2_HOOK_FASTCALL DisposeInterfaceFonts(void);

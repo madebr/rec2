@@ -22,13 +22,13 @@ extern tTWTVFS C2_HOOK_FASTCALL OpenPackFile(const char* path);
 
 extern void C2_HOOK_FASTCALL ClosePackFile(tTWTVFS twt);
 
-extern void C2_HOOK_FASTCALL PFfclose(FILE* pFile);
+extern int C2_HOOK_FASTCALL PFfclose(FILE* pFile);
 
 extern FILE* C2_HOOK_FASTCALL PFfopen(const char* pPath, const char* mode);
 
 extern int C2_HOOK_FASTCALL PFfgetc(FILE* pFile);
 
-// PFgetc
+extern int C2_HOOK_FASTCALL PFgetc(FILE* pFile);
 
 extern char* C2_HOOK_FASTCALL PFfgets(char* buffer, br_size_t size, FILE* pFile);
 
@@ -54,7 +54,7 @@ extern int C2_HOOK_FASTCALL DRferror(FILE* pFile);
 
 extern void C2_HOOK_FASTCALL PFForEveryFile(const char* pThe_path, tPDForEveryFileRecurse_cbfn pAction_routine);
 
-extern void C2_HOOK_FASTCALL PFForEveryFile2(const char* path, tEnumPathCallback pCallback, void* data);
+extern int C2_HOOK_FASTCALL PFForEveryFile2(const char* path, tEnumPathCallback pCallback, void* data);
 
 extern tTWTVFS C2_HOOK_FASTCALL OpenPackFileAndSetTiffLoading(const char* path);
 

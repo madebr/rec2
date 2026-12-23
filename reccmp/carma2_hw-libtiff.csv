@@ -1,9 +1,12 @@
 address,type,name
+0x0054e3a0,library,TIFFFdOpen
 0x0054e63a,library,TIFFOpen
 0x0054e72b,library,_TIFFmalloc
 0x0054e742,library,_TIFFfree
 0x0054e880,library,TIFFReadScanline
 0x0054e920,library,TIFFSeek
+0x0054ed98,library,TIFFFillStrip
+0x0054f602,library,TIFFStartStrip
 0x0054f7bb,library,TIFFCheckRead
 0x0054f920,library,TIFFClose
 0x0054fcd5,library,TIFFScanlineSize
@@ -12,8 +15,12 @@ address,type,name
 0x005507bf,library,TIFFGetField
 0x005507eb,library,TIFFVGetField
 0x00552a90,library,_TIFFgetMode
+0x005532b1,library,TIFFError
 0x005534dd,library,TIFFReverseBits
 0x00553b90,library,TIFFFlush
 0x00553bd6,library,TIFFFlushData
+0x00553f4e,library,_TIFFFindFieldInfo
+0x00557070,library,TIFFWriteDirectory
+0x00559d2d,library,TIFFAppendToStrip
 0x00559e97,library,TIFFFlushData1
 0x0058cb48,global,TIFFBitRevTable

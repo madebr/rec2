@@ -25,6 +25,8 @@
 #include <sys/stat.h>
 
 // FUNCTION: CARMA2_HW 0x00485590
+// FUNCTION: CARMA2_SW 0x004826d0
+// FUNCTION: CARMA2_CHEAT 0x004858b0
 br_pixelmap* C2_HOOK_FASTCALL CreatePalettePixelmapFromRGBChannels(br_uint_16* pRed_channel, br_uint_16* pGrn_channel, br_uint_16* pBlu_channel, int pRGB555) {
     br_pixelmap* pm;
     int i;
@@ -49,17 +51,17 @@ br_pixelmap* C2_HOOK_FASTCALL CreatePalettePixelmapFromRGBChannels(br_uint_16* p
         }
         pixels = pm->pixels;
 
-        pixels[0] = 0;
-        pixels[1] = 0;
         pixels[2] = 0;
+        pixels[1] = 0;
+        pixels[0] = 0;
         for (i = 1; i < 256; i++) {
             pixels[4 * i + 0] = pBlu_channel[i] >> 8;
             pixels[4 * i + 1] = pGrn_channel[i] >> 8;
             pixels[4 * i + 2] = pRed_channel[i] >> 8;
             if (pixels[4 * i + 0] == 0 && pixels[4 * i + 1] == 0 && pixels[4 * i + 2] == 0) {
-                pixels[4 * i + 0] = 1;
-                pixels[4 * i + 1] = 1;
                 pixels[4 * i + 2] = 1;
+                pixels[4 * i + 1] = 1;
+                pixels[4 * i + 0] = 1;
             }
         }
     }
@@ -71,7 +73,7 @@ br_pixelmap* C2_HOOK_FASTCALL CreatePalettePixelmapFromRGBChannels(br_uint_16* p
     return pm;
 }
 
-br_pixelmap* C2_HOOK_FASTCALL LoadDefaultPalette(const char* pData_dir_path, int pFlags, int *pError_code) {
+inline br_pixelmap* C2_HOOK_FASTCALL LoadDefaultPalette(const char* pData_dir_path, int pFlags, int *pError_code) {
     int i;
     tPath_name path;
     br_uint_8 buffer[256 * 3];
@@ -80,20 +82,18 @@ br_pixelmap* C2_HOOK_FASTCALL LoadDefaultPalette(const char* pData_dir_path, int
 
     sprintf(path, "%s%s%s%s%s", pData_dir_path, gDir_separator, "PALETTE", gDir_separator, "DEFAULT.ACT");
     f = DRfopen(path, "rb");
-    if (f == NULL) {
-        *pError_code = 5;
-        return NULL;
-    }
-    if (fread(buffer, REC2_ASIZE(buffer), 1, f) == 0) {
+    if (f == NULL || fread(buffer, REC2_ASIZE(buffer), 1, f) == 0) {
 #ifdef REC2_FIX_BUGS
-        fclose(f);
+        if (f != NULL) {
+            fclose(f);
+        }
 #endif
         *pError_code = 5;
         return NULL;
     }
     fclose(f);
     if (pFlags & kLoadTextureFlags_PalatteRGB555) {
-        br_uint_32* pixel;
+        br_uint_16* pixel;
 
         pm = BrPixelmapAllocate(BR_PMT_RGB_565, 1, 256, NULL, 0);
         if (pm == NULL) {
@@ -121,9 +121,9 @@ br_pixelmap* C2_HOOK_FASTCALL LoadDefaultPalette(const char* pData_dir_path, int
             pixel[4 * i + 1] = buffer[3 * i + 1];
             pixel[4 * i + 2] = buffer[3 * i + 0];
             if (pixel[4 * i + 0] == 0 && pixel[4 * i + 1] == 0 && pixel[4 * i + 2] == 0) {
-                pixel[4 * i + 0] = 1;
-                pixel[4 * i + 1] = 1;
                 pixel[4 * i + 2] = 1;
+                pixel[4 * i + 1] = 1;
+                pixel[4 * i + 0] = 1;
             }
         }
     }
@@ -136,27 +136,15 @@ br_pixelmap* C2_HOOK_FASTCALL LoadDefaultPalette(const char* pData_dir_path, int
     return pm;
 }
 
-int C2_HOOK_FASTCALL CheckPixOutdated(const char* pDirectory, const char* pStem, const char* pPix_path) {
-    tPath_name tif_path;
-
-    sprintf(tif_path, "%s%s%s%s%s%s", pDirectory, gDir_separator, "TIFFRGB", gDir_separator, pStem, ".TIF");
-    ReadFileLink(tif_path,tif_path);
-    if (PDFileExists(tif_path) && PDGetLastModificationTime(pPix_path) < PDGetLastModificationTime(tif_path)) {
-        return 1;
-    } else {
-        return 0;
-    }
-}
-
 // FUNCTION: CARMA2_HW 0x00485750
 // FUNCTION: CARMA2_SW 0x00482890
+// FUNCTION: CARMA2_CHEAT 0x00485a70
 br_pixelmap* C2_HOOK_FASTCALL LoadTiffTexture_Ex2(const char* pDirectory, const char* pFile_stem, br_pixelmap* pPalette, int pFlags, int* pError_code, int pTiff_palette) {
     tPath_name tif_path;
     tPath_name pix_path;
     tPath_name pix_path_target;
     tPath_name save_pix_dir_path;
     tPath_name save_dir_path;
-    tPath_name save_file_path;
     int pix_path_is_link;
     int tif_path_is_link;
     int pix_exists;
@@ -164,20 +152,32 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiffTexture_Ex2(const char* pDirectory, const 
     br_pixelmap* pm;
     br_pixelmap* pal;
     br_filesystem* original_filesystem;
+    br_uint_32 pix_time;
 
     sprintf(tif_path, "%s%s%s%s%s%s", pDirectory, gDir_separator, pTiff_palette ? "TIFFX" : "TIFFRGB", gDir_separator, pFile_stem, ".TIF");
-    sprintf(pix_path, "%s%s%s%s%s%s", pDirectory, gDir_separator, (pFlags & kLoadTextureFlags_16bbp) ? "PIX16" : "PIX8", gDir_separator, pFile_stem, ".PIX");
+    sprintf(pix_path, "%s%s%s%s%s%s", pDirectory, gDir_separator, !(pFlags & kLoadTextureFlags_16bbp) ? "PIX8" : "PIX16", gDir_separator, pFile_stem, ".PIX");
     tif_path_is_link = ReadFileLink(tif_path, tif_path);
     pix_path_is_link = ReadFileLink(pix_path_target, pix_path);
     tif_exists = PDFileExists(tif_path);
     pix_exists = PDFileExists(pix_path_is_link ? pix_path_target : pix_path);
 
     if (pTiff_palette && pix_exists && !tif_exists) {
-        if (CheckPixOutdated(pDirectory, pFile_stem, pix_path_is_link ? pix_path_target : pix_path)) {
-            return 0;
+        tPath_name rgb_tif_path;
+        const char* pix_file;
+
+        pix_file = pix_path_is_link ? pix_path_target : pix_path;
+        sprintf(rgb_tif_path, "%s%s%s%s%s%s", pDirectory, gDir_separator, "TIFFRGB", gDir_separator, pFile_stem, ".TIF");
+        ReadFileLink(rgb_tif_path, rgb_tif_path);
+        if (PDFileExists(rgb_tif_path)) {
+            br_uint_32 rgb_tif_time;
+
+            rgb_tif_time = PDGetLastModificationTime(rgb_tif_path);
+            if (rgb_tif_time > PDGetLastModificationTime(pix_file)) {
+                return NULL;
+            }
         }
     }
-    if (!tif_exists || (((pFlags & kLoadTextureFlags_16bbp) || pTiff_palette) && !(pFlags & kLoadTextureFlags_ForceTiff) && pix_exists && PDGetLastModificationTime(pix_path_is_link ? pix_path_target : pix_path) >= PDGetLastModificationTime(tif_path))) {
+    if (!tif_exists || (((pFlags & kLoadTextureFlags_16bbp) || pTiff_palette) && !(pFlags & kLoadTextureFlags_ForceTiff) && pix_exists && PDGetLastModificationTime(tif_path) <= (pix_time = PDGetLastModificationTime(pix_path_is_link ? pix_path_target : pix_path)))) {
 
         if (pix_exists && ((pFlags & kLoadTextureFlags_16bbp) || pTiff_palette)) {
             original_filesystem = BrFilesystemSet(&gZlib_filesystem);
@@ -191,38 +191,41 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiffTexture_Ex2(const char* pDirectory, const 
         }
     }
 
-    if (pTiff_palette) {
-        pm = LoadTiff8bit(tif_path, pFlags, pError_code);
-    } else if (pFlags & kLoadTextureFlags_16bbp) {
-        pm = LoadTiff16bit(tif_path, pFlags, pError_code);
-    } else {
-        pal = pPalette;
-        if (pPalette == NULL) {
-            pal = LoadDefaultPalette(pDirectory, pFlags, pError_code);
-            if (pal == NULL) {
-                return NULL;
+    if (!pTiff_palette) {
+        if (!(pFlags & kLoadTextureFlags_16bbp)) {
+            if (pPalette != NULL) {
+                pal = pPalette;
+            } else {
+                pal = LoadDefaultPalette(pDirectory, pFlags, pError_code);
+                if (pal == NULL) {
+                    return NULL;
+                }
             }
-        }
-        pm = LoadTiffUsingPalette(tif_path, pal, pFlags, pError_code);
-        if (pm != NULL && (pFlags & kLoadTextureFlags_KeepShadeTable)) {
-            pm->map = pal;
-            if (pPalette == NULL) {
-                BrResAdd(pm, pal);
+            pm = LoadTiffUsingPalette(tif_path, pal, pFlags, pError_code);
+            if (pm != NULL && (pFlags & kLoadTextureFlags_KeepShadeTable)) {
+                pm->map = pal;
+                if (pPalette == NULL) {
+                    BrResAdd(pm, pal);
+                }
+            } else {
+                if (pPalette == NULL) {
+                    BrPixelmapFree(pal);
+                }
             }
         } else {
-            if (pPalette == NULL) {
-                BrPixelmapFree(pal);
-            }
+            pm = LoadTiff16bit(tif_path, pFlags, pError_code);
         }
+    } else {
+        pm = LoadTiff8bit(tif_path, pFlags, pError_code);
     }
     if (pm != NULL && (pFlags & kLoadTextureFlags_SaveBrenderTexture)) {
         if (!pix_path_is_link) {
-            sprintf(save_pix_dir_path, "%s%s%s", pDirectory, gDir_separator, (pFlags & kLoadTextureFlags_16bbp) ? "PIX16" : "PIX8");
+            sprintf(save_pix_dir_path, "%s%s%s", pDirectory, gDir_separator, !(pFlags & kLoadTextureFlags_16bbp) ? "PIX8" : "PIX16");
             PDmkdir(save_pix_dir_path);
             if (tif_path_is_link && !pix_exists) {
-                BuildPathWithDirAndSuffix(save_dir_path, save_file_path, tif_path, (pFlags & kLoadTextureFlags_16bbp) ? "PIX16" : "PIX8", ".TIF", ".PIX");
+                BuildPathWithDirAndSuffix(save_dir_path, pix_path_target, tif_path, !(pFlags & kLoadTextureFlags_16bbp) ? "PIX8" : "PIX16", ".TIF", ".PIX");
                 PDmkdir(save_dir_path);
-                WriteFileLink(save_file_path, pix_path);
+                WriteFileLink(pix_path_target, pix_path);
                 pix_path_is_link = 1;
             }
         }
@@ -242,6 +245,7 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiffTexture_Ex2(const char* pDirectory, const 
 
 // FUNCTION: CARMA2_HW 0x004856c0
 // FUNCTION: CARMA2_SW 0x00482800
+// FUNCTION: CARMA2_CHEAT 0x004859e0
 br_pixelmap* C2_HOOK_FASTCALL LoadTiffTexture_Ex(const char* pDirectory, const char* pFile_stem, br_pixelmap* pPalette, int pFlags, int* pError_code) {
     br_pixelmap* texture;
 
@@ -262,6 +266,7 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiffTexture_Ex(const char* pDirectory, const c
 
 // FUNCTION: CARMA2_HW 0x004869e0
 // FUNCTION: CARMA2_SW 0x00483b20
+// FUNCTION: CARMA2_CHEAT 0x00486d00
 int C2_HOOK_FASTCALL ReadFileLink(char* pDest, const char* pPath) {
     FILE* f;
     char s1[256];
@@ -314,6 +319,7 @@ int C2_HOOK_FASTCALL ReadFileLink(char* pDest, const char* pPath) {
 
 // FUNCTION: CARMA2_HW 0x00486b20
 // FUNCTION: CARMA2_SW 0x00483c60
+// FUNCTION: CARMA2_CHEAT 0x00486e40
 int C2_HOOK_FASTCALL WriteFileLink(const char* pLink_dest, const char* pLink_source) {
     char *ptr;
     FILE *f;
@@ -323,14 +329,15 @@ int C2_HOOK_FASTCALL WriteFileLink(const char* pLink_dest, const char* pLink_sou
 
     i = 0;
     strcpy(s, pLink_dest);
-    for (ptr = strstr(s, "DATA") + 5; *ptr != '\0'; i++, ptr++) {
-
-        if (*ptr == '\\') {
-            rel_dest[i] = *ptr;
-        } else if (*ptr < '\\' && *ptr == ':') {
-            rel_dest[i] = '\\';
-        } else {
-            rel_dest[i] = *ptr;
+    for (ptr = strstr(s, "DATA") + 5; *ptr != '\0'; ptr++) {
+        switch (*ptr) {
+        case ':':
+        case '\\':
+            rel_dest[i++] = '\\';
+            break;
+        default:
+            rel_dest[i++] = *ptr;
+            break;
         }
     }
     rel_dest[i] = '\0';
@@ -344,29 +351,40 @@ int C2_HOOK_FASTCALL WriteFileLink(const char* pLink_dest, const char* pLink_sou
     }
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x00486be0
 // FUNCTION: CARMA2_SW 0x00483d20
-int C2_HOOK_FASTCALL PDGetLastModificationTime(const char* pPath) {
+// FUNCTION: CARMA2_CHEAT 0x00486f00
+br_uint_32 C2_HOOK_FASTCALL PDGetLastModificationTime(const char* pPath) {
     struct stat statbuf;
 
     if (stat(pPath, &statbuf) == -1) {
         return 0;
     }
-    return (int)statbuf.st_mtime;
+    return (br_uint_32)statbuf.st_mtime;
 }
 
 // FUNCTION: CARMA2_HW 0x00486c00
 // FUNCTION: CARMA2_SW 0x00483d40
+// FUNCTION: CARMA2_CHEAT 0x00486f20
 int C2_HOOK_FASTCALL PDFileExists(const char *pPath) {
     struct stat statbuf;
 
     return stat(pPath, &statbuf) == 0;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
 // PDmkdir
 
 // FUNCTION: CARMA2_HW 0x00485fe0
 // FUNCTION: CARMA2_SW 0x00483120
+// FUNCTION: CARMA2_CHEAT 0x00486300
 br_pixelmap* C2_HOOK_FASTCALL LoadTiff8bit(const char *pPath, int pFlags, int *pError_code) {
     TIFF* tif;
     br_pixelmap* pm;
@@ -374,12 +392,12 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiff8bit(const char *pPath, int pFlags, int *p
     br_uint_32 width;
     br_uint_16 samples_per_pixel;
     br_uint_8* scanline_buffer;
-    br_uint_8* curSrcPos;
     br_uint_32 x;
     br_uint_32 y;
     br_uint_16* colorMap_Red;
     br_uint_16* colorMap_Green;
     br_uint_16* colorMap_Blue;
+    br_uint_8* pixels;
 
     tif = TIFFOpen(pPath, "r");
     if (tif == NULL) {
@@ -388,48 +406,39 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiff8bit(const char *pPath, int pFlags, int *p
     }
     TIFFGetField(tif, TIFFTAG_IMAGELENGTH, &height);
     TIFFGetField(tif, TIFFTAG_IMAGEWIDTH, &width);
-    TIFFGetField(tif, TIFFTAG_SAMPLESPERPIXEL, &samples_per_pixel);
+    TIFFGetFieldDefaulted(tif, TIFFTAG_SAMPLESPERPIXEL, &samples_per_pixel);
     pm = BrPixelmapAllocate(BR_PMT_INDEX_8, width, height, NULL, 0);
     if (pm == NULL) {
         TIFFClose(tif);
         *pError_code = 2;
         return NULL;
     }
+    pixels = pm->pixels;
     if (samples_per_pixel == 1) {
-        for (y = 0; y < height; y++) {
-            TIFFReadScanline(tif, (br_uint_8*)pm->pixels + y * pm->row_bytes, y, 0);
+        for (y = 0; y < height && TIFFReadScanline(tif, pixels + y * pm->row_bytes, y, 0) > 0; y++) {
         }
     } else {
-        scanline_buffer = malloc(TIFFScanlineSize(tif));
+        scanline_buffer = _TIFFmalloc(TIFFScanlineSize(tif));
         if (scanline_buffer == NULL) {
             TIFFClose(tif);
             BrPixelmapFree(pm);
             *pError_code = 2;
             return NULL;
         }
-        for (y = 0; y < height; y++) {
-            if (TIFFReadScanline(tif, scanline_buffer, y, 0) < 1) {
-                break;
-            }
-            curSrcPos = scanline_buffer;
+        for (y = 0; y < height && TIFFReadScanline(tif, scanline_buffer, y, 0) > 0; y++) {
             for (x = 0; x < width; x++) {
-                if (curSrcPos[1] < 0x80) {
-                    *(((br_uint_8 *) pm->pixels) + y * pm->row_bytes + x) = 0;
-                } else {
-                    *(((br_uint_8 *) pm->pixels) + y * pm->row_bytes + x) = curSrcPos[0];
-                }
-                curSrcPos += samples_per_pixel;
+                pixels[y * pm->row_bytes + x] = (scanline_buffer[x * samples_per_pixel + 1] < 0x80) ? 0 : scanline_buffer[x * samples_per_pixel];
             }
         }
-        free(scanline_buffer);
+        _TIFFfree(scanline_buffer);
     }
-    if (y < height) {
+    if (y != height) {
         TIFFClose(tif);
         BrPixelmapFree(pm);
         *pError_code = 4;
         return NULL;
     }
-    if ((pFlags & kLoadTextureFlags_KeepShadeTable) != 0) {
+    if (pFlags & kLoadTextureFlags_KeepShadeTable) {
         TIFFGetField(tif, TIFFTAG_COLORMAP, &colorMap_Red, &colorMap_Green, &colorMap_Blue);
         pm->map = CreatePalettePixelmapFromRGBChannels(colorMap_Red, colorMap_Green, colorMap_Blue, pFlags & kLoadTextureFlags_PalatteRGB555);
         if (pm->map == NULL) {
@@ -446,20 +455,22 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiff8bit(const char *pPath, int pFlags, int *p
 
 // FUNCTION: CARMA2_HW 0x004864a0
 // FUNCTION: CARMA2_SW 0x004835e0
+// FUNCTION: CARMA2_CHEAT 0x004867c0
 br_pixelmap* C2_HOOK_FASTCALL LoadTiff16bit(const char *pPath, int pFlags, int *pError_code) {
     TIFF* tif;
     br_pixelmap* pm;
-    br_uint_8 pixel_type;
+    int pixel_type;
     br_uint_32 height;
     br_uint_32 width;
     br_uint_16 samples_per_pixel;
     br_uint_8* scanline_buffer;
+    br_uint_16* pixels;
     br_uint_32 x;
     br_uint_32 y;
-    br_uint_8 red;
-    br_uint_8 grn;
-    br_uint_8 blu;
-    br_uint_8 alp;
+    br_uint_32 red;
+    br_uint_32 grn;
+    br_uint_32 blu;
+    br_uint_32 alp;
 
     tif = TIFFOpen(pPath, "r");
     if (tif == NULL) {
@@ -471,12 +482,10 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiff16bit(const char *pPath, int pFlags, int *
     TIFFGetFieldDefaulted(tif, TIFFTAG_SAMPLESPERPIXEL, &samples_per_pixel);
     if (samples_per_pixel == 3) {
         pixel_type = BR_PMT_RGB_565;
+    } else if (pFlags & kLoadTextureFlags_UseARGB1555) {
+        pixel_type = BR_PMT_ARGB_1555;
     } else {
-        if (pFlags & kLoadTextureFlags_UseARGB1555) {
-            pixel_type = BR_PMT_ARGB_1555;
-        } else {
-            pixel_type = BR_PMT_RGBA_4444;
-        }
+        pixel_type = BR_PMT_RGBA_4444;
     }
     pm = BrPixelmapAllocate(pixel_type, width, height, NULL, 0);
     if (pm == NULL) {
@@ -484,6 +493,7 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiff16bit(const char *pPath, int pFlags, int *
         *pError_code = 2;
         return NULL;
     }
+    pixels = pm->pixels;
     scanline_buffer = _TIFFmalloc(TIFFScanlineSize(tif));
     if (scanline_buffer == NULL) {
         TIFFClose(tif);
@@ -491,36 +501,33 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiff16bit(const char *pPath, int pFlags, int *
         *pError_code = 2;
         return NULL;
     }
-
     for (y = 0; y < height && TIFFReadScanline(tif, scanline_buffer, y, 0) > 0; y++) {
-
         if (samples_per_pixel == 3) {
-            // RGB888 -> RGB565
             for (x = 0; x < width; x++) {
-                red = scanline_buffer[3 * x + 0];
-                grn = scanline_buffer[3 * x + 1];
-                blu = scanline_buffer[3 * x + 2];
-
-                *((br_uint_16*)((br_uint_8*)pm->pixels + y * pm->row_bytes + sizeof(br_uint_16) * x)) = ((red >> 3) << 11) | ((grn >> 2) << 5) | (blu >> 3);
+                red = scanline_buffer[3 * x + 0] >> 3;
+                grn = scanline_buffer[3 * x + 1] >> 2;
+                blu = scanline_buffer[3 * x + 2] >> 3;
+                pixels[(y * pm->row_bytes >> 1) + x] = (red << 11) | (grn << 5) | blu;
             }
-        }
-        else if (pFlags & kLoadTextureFlags_UseARGB1555) {
-            // RGBA8888 -> ARGB1555
+        } else if (pFlags & kLoadTextureFlags_UseARGB1555) {
             for (x = 0; x < width; x++) {
-                red = scanline_buffer[4 * x + 0];
-                grn = scanline_buffer[4 * x + 1];
-                blu = scanline_buffer[4 * x + 2];
-                alp = scanline_buffer[4 * x + 3];
-                *((br_uint_16*)((br_uint_8*)pm->pixels + y * pm->row_bytes + sizeof(br_uint_16) * x)) = ((alp >= 0x80) << 15) | ((red >> 3) << 10) | ((grn >> 3) << 5) | (blu >> 3);
+                red = scanline_buffer[4 * x + 0] >> 3;
+                grn = scanline_buffer[4 * x + 1] >> 3;
+                blu = scanline_buffer[4 * x + 2] >> 3;
+                if (scanline_buffer[4 * x + 3] >= 0x80) {
+                    alp = 1;
+                } else {
+                    alp = 0;
+                }
+                pixels[(y * pm->row_bytes >> 1) + x] = (alp << 15) | (red << 10) | (grn << 5) | blu;
             }
         } else {
-            // RGBA8888 -> ARGB4444
             for (x = 0; x < width; x++) {
-                red = scanline_buffer[4 * x + 0];
-                grn = scanline_buffer[4 * x + 1];
-                blu = scanline_buffer[4 * x + 2];
-                alp = scanline_buffer[4 * x + 3];
-                *((br_uint_16*)((br_uint_8*)pm->pixels + y * pm->row_bytes + sizeof(br_uint_16) * x)) = ((alp >> 4) << 12) | ((red >> 4) << 8) | ((grn >> 4) << 4) | (blu >> 4);
+                red = scanline_buffer[4 * x + 0] >> 4;
+                grn = scanline_buffer[4 * x + 1] >> 4;
+                blu = scanline_buffer[4 * x + 2] >> 4;
+                alp = scanline_buffer[4 * x + 3] >> 4;
+                pixels[(y * pm->row_bytes >> 1) + x] = (alp << 12) | (red << 8) | (grn << 4) | blu;
             }
         }
     }
@@ -534,19 +541,16 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiff16bit(const char *pPath, int pFlags, int *
     return pm;
 }
 
-br_pixelmap* C2_HOOK_FASTCALL LoadTiffUsingPalette(const char* pPath, br_pixelmap* pPalette, int pFlags, int* pError_code) {
+inline br_pixelmap* C2_HOOK_FASTCALL LoadTiffUsingPalette(const char* pPath, br_pixelmap* pPalette, int pFlags, int* pError_code) {
     TIFF* tif;
     br_pixelmap* pm;
     br_uint_32 height;
     br_uint_32 width;
     br_uint_16 samples_per_pixel;
     br_uint_8* scanline_buffer;
+    br_uint_8* pixels;
     br_uint_32 x;
     br_uint_32 y;
-    br_uint_8 red;
-    br_uint_8 grn;
-    br_uint_8 blu;
-    br_uint_8 alp;
 
     tif = TIFFOpen(pPath, "r");
     if (tif == NULL) {
@@ -562,6 +566,7 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiffUsingPalette(const char* pPath, br_pixelma
         *pError_code = 2;
         return NULL;
     }
+    pixels = pm->pixels;
     scanline_buffer = _TIFFmalloc(TIFFScanlineSize(tif));
     if (scanline_buffer == NULL) {
         TIFFClose(tif);
@@ -572,22 +577,11 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiffUsingPalette(const char* pPath, br_pixelma
     for (y = 0; y < height && TIFFReadScanline(tif, scanline_buffer, y, 0) > 0; y++) {
         if (samples_per_pixel == 3) {
             for (x = 0; x < width; x++) {
-                red = scanline_buffer[3 * x + 0];
-                grn = scanline_buffer[3 * x + 1];
-                blu = scanline_buffer[3 * x + 2];
-                *(((br_uint_8*)pm->pixels) + y * pm->row_bytes + x) = FindPaletteColour(BR_COLOUR_RGB(red, grn, blu), pPalette);
+                pixels[y * pm->row_bytes + x] = FindPaletteColour(BR_COLOUR_RGB(scanline_buffer[3 * x + 0], scanline_buffer[3 * x + 1], scanline_buffer[3 * x + 2]), pPalette);
             }
         } else {
             for (x = 0; x < width; x++) {
-                red = scanline_buffer[3 * x + 0];
-                grn = scanline_buffer[3 * x + 1];
-                blu = scanline_buffer[3 * x + 2];
-                alp = scanline_buffer[3 * x + 3];
-                if (alp >= 0x80) {
-                    *(((br_uint_8 *) pm->pixels) + y * pm->row_bytes + x) = FindPaletteColour(BR_COLOUR_RGB(red, grn, blu), pPalette);
-                } else {
-                    *(((br_uint_8 *) pm->pixels) + y * pm->row_bytes + x) = 0;
-                }
+                pixels[y * pm->row_bytes + x] = (scanline_buffer[4 * x + 3] < 0x80) ? 0 : FindPaletteColour(BR_COLOUR_RGB(scanline_buffer[4 * x + 0], scanline_buffer[4 * x + 1], scanline_buffer[4 * x + 2]), pPalette);
             }
         }
     }
@@ -601,8 +595,13 @@ br_pixelmap* C2_HOOK_FASTCALL LoadTiffUsingPalette(const char* pPath, br_pixelma
     return pm;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x00486240
 // FUNCTION: CARMA2_SW 0x00483380
+// FUNCTION: CARMA2_CHEAT 0x00486560
 int C2_HOOK_FASTCALL DRstrrcasestr(int* pOffset, const char* pHaystack, int pLength_haystack, const char* pNeedle) {
     int len_needle;
     int pos_haystack;
@@ -624,7 +623,11 @@ int C2_HOOK_FASTCALL DRstrrcasestr(int* pOffset, const char* pHaystack, int pLen
     }
 }
 
-int BuildPathWithDirAndSuffix(char* pDest_dir_path, char* pDest_file_path, const char* pOld_path, const char* pNew_dirname, const char *pOld_suffix, const char* pNew_suffix) {
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+inline int BuildPathWithDirAndSuffix(char* pDest_dir_path, char* pDest_file_path, const char* pOld_path, const char* pNew_dirname, const char *pOld_suffix, const char* pNew_suffix) {
     int pos_suffix;
     int pos_filename_sep;
     int pos_dir_sep;
@@ -663,8 +666,8 @@ int C2_HOOK_FASTCALL FindPaletteColourRGB565(br_colour pColour, br_pixelmap *pPa
 
         error = RGB565Error(pColour, pixel[i]);
         if (error < best_error) {
-            best_index = i;
             best_error = error;
+            best_index = i;
         }
     }
     return best_index;
@@ -691,15 +694,20 @@ int C2_HOOK_FASTCALL FindPaletteColourXRGB8888(br_colour pColour, br_pixelmap *p
 
         error = XRGB8888Error(pColour, pixel[i]);
         if (error < best_error) {
-            best_index = i;
             best_error = error;
+            best_index = i;
         }
     }
     return best_index;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004862b0
 // FUNCTION: CARMA2_SW 0x004833f0
+// FUNCTION: CARMA2_CHEAT 0x004865d0
 int C2_HOOK_FASTCALL FindPaletteColour(br_colour pColour, br_pixelmap *pPalette) {
 
     if (pPalette->type == BR_PMT_RGB_565) {
@@ -708,3 +716,7 @@ int C2_HOOK_FASTCALL FindPaletteColour(br_colour pColour, br_pixelmap *pPalette)
         return FindPaletteColourXRGB8888(pColour, pPalette);
     }
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif

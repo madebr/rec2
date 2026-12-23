@@ -19,6 +19,7 @@
 
 // FUNCTION: CARMA2_HW 0x00531500
 // FUNCTION: CARMA2_SW 0x0052cba0
+// FUNCTION: CARMA2_CHEAT 0x005370f0
 br_associative_array* C2_HOOK_CDECL BrAssociativeArrayAllocate(void) {
     br_associative_array* pArray;
 
@@ -37,7 +38,8 @@ br_associative_array* C2_HOOK_CDECL BrAssociativeArrayAllocate(void) {
 
 br_error C2_HOOK_CDECL Set_Associative_Array_Value(br_associative_array* pArray, int index, br_value v) {
 
-    if (BrTokenType(pArray->tv[index].t) == BRT_STRING) {
+    switch (BrTokenType(pArray->tv[index].t)) {
+    case BRT_STRING:
         if (pArray->tv[index].v.str != NULL) {
             BrResFree(pArray->tv[index].v.str);
         }
@@ -46,40 +48,55 @@ br_error C2_HOOK_CDECL Set_Associative_Array_Value(br_associative_array* pArray,
         } else {
             pArray->tv[index].v.str = NULL;
         }
-    } else {
+        break;
+    default:
         pArray->tv[index].v = v;
+        break;
     }
     return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x00531540
 // FUNCTION: CARMA2_SW 0x0052cbe0
+// FUNCTION: CARMA2_CHEAT 0x00537130
 br_error C2_HOOK_STDCALL BrAssociativeArraySetEntry(br_associative_array* pArray, br_token t, br_value v) {
-    br_uint_16 i;
+    br_uint_16 i = 0;
     br_token_value* temp;
 
     for (i = 0; i < pArray->num_elements; i++) {
         if (pArray->tv[i].t == t) {
-            br_error res = Set_Associative_Array_Value(pArray, i, v);
-            return res;
+            Set_Associative_Array_Value(pArray, i, v);
+            return 0;
         }
     }
+
     if (pArray->num_elements < pArray->max_elements) {
         pArray->tv[pArray->num_elements].t = t;
-        Set_Associative_Array_Value(pArray, pArray->num_elements, v);
-        pArray->num_elements += 1;
+        pArray->tv[pArray->num_elements].v.u32 = 0;
+
+        Set_Associative_Array_Value(pArray, pArray->num_elements++, v);
+
         return 0;
     }
-    temp = BrResAllocate(pArray, (pArray->max_elements + 10) * sizeof(br_token_value), BR_MEMORY_APPLICATION);
+
+    temp = BrResAllocate(pArray, sizeof(br_token_value) * (pArray->max_elements + 10), BR_MEMORY_APPLICATION);
+
     BrMemCpy(temp, pArray->tv, pArray->max_elements * sizeof(br_token_value));
-    BrResFree(pArray->tv);
+    BrMemFree(pArray->tv);
     pArray->tv = temp;
-    if (temp == NULL) {
+    temp = NULL;
+
+    if (pArray->tv == NULL) {
         return 0x1002;
     }
+
     pArray->max_elements += 10;
-    Set_Associative_Array_Value(pArray, pArray->num_elements, v);
-    pArray->num_elements += 1;
+
+    pArray->tv[pArray->num_elements].t = t;
+    pArray->tv[pArray->num_elements].v.u32 = 0;
+
+    Set_Associative_Array_Value(pArray, pArray->num_elements++, v);
+
     return 0;
 }
 
@@ -111,6 +128,7 @@ br_error C2_HOOK_STDCALL BrAssociativeArrayRemoveEntry(br_associative_array* pAr
 
 // FUNCTION: CARMA2_HW 0x00531810
 // FUNCTION: CARMA2_SW 0x0052ceb0
+// FUNCTION: CARMA2_CHEAT 0x00537400
 br_error C2_HOOK_STDCALL BrAssociativeArrayQuery(br_associative_array* pArray, br_token t, br_value* pValue) {
     br_uint_16 i;
 

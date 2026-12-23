@@ -9,15 +9,16 @@
 #include "72-interface-networksummary.h"
 
 #include "72-interface.h"
+#include "72-interface-main.h"
 
 // GLOBAL: CARMA2_HW 0x00627398
 // GLOBAL: CARMA2_SW 0x006222c8
+// GLOBAL: CARMA2_CHEAT 0x0062dc18
 tFrontend_spec gFrontend_NETWORK_SUMMARY = {
-#if 0 // FIXME: enable this
     "NetworkSummary",
     30000,
     80,
-    NetSummary_Infunc,
+    NULL /* FIXME: NetSummary_Infunc */,
     Generic_Outfunc,
     NetSummary_MenuHandler,
     &gFrontend_MAIN,
@@ -89,7 +90,7 @@ tFrontend_spec gFrontend_NETWORK_SUMMARY = {
         { 0x404, temp, NULL, 0, 17, 18, 0, 0, 0, 0, 0, 0, },
         { 0x404, temp, NULL, 0, 17, 18, 0, 0, 0, 0, 0, 0, },
         { 0xfc,  temp, NULL, 0, 17, 18, 0, 0, 0, 0, 0, 0, },
-        { 0xf0,  temp, NULL, 0, 17, 18, 0, 0, 0, 0, 0, 0, },
+        { 0xfb,  temp, NULL, 0, 17, 18, 0, 0, 0, 0, 0, 0, },
         { 0xb9,  temp, NULL, 0, 17, 18, 0, 0, 0, 0, 0, 0, },
         { 0xbb,  temp, NULL, 0, 17, 18, 0, 0, 0, 0, 0, 0, },
         { 0xb6,  temp, NULL, 0, 17, 18, 0, 0, 0, 0, 0, 0, },
@@ -109,7 +110,4 @@ tFrontend_spec gFrontend_NETWORK_SUMMARY = {
         { 0x404, temp, NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
         { 0xb7,  temp, NULL, 1, 17, 18, 0, 0, 0, 0, 1, 1, },
     }
-#else
-    0
-#endif
 };

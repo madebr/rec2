@@ -258,12 +258,16 @@ void C2_HOOK_CDECL pm_mem_fill_colour_rect(br_uint_8* dest, br_uint_32 qual, br_
 }
 
 // FUNCTION: CARMA2_HW 0x0053ee16
+// FUNCTION: CARMA2_SW 0x0053a4b6
+// FUNCTION: CARMA2_CHEAT 0x00544a06
 void C2_HOOK_CDECL pm_mem_copy_colour(br_uint_8* dst, br_uint_32 dst_qual, br_uint_8* src, br_uint_32 src_qual, br_uint_32 nbpixels, br_uint_32 bpp) {
 
     memcpy(dst, src, nbpixels * bpp);
 }
 
 // FUNCTION: CARMA2_HW 0x0053ef0d
+// FUNCTION: CARMA2_SW 0x0053a5ad
+// FUNCTION: CARMA2_CHEAT 0x00544afd
 void C2_HOOK_CDECL pm_mem_copy_colour_rowbyrow(br_uint_8* dest, br_uint_32 dest_qual, br_uint_8* src, br_uint_32 src_qual, br_uint_32 width, br_uint_32 height, br_uint_32 dest_stride, br_uint_32 src_stride, br_uint_32 bpp) {
 
     for (; height != 0; height--, dest += dest_stride, src += src_stride) {
@@ -272,6 +276,8 @@ void C2_HOOK_CDECL pm_mem_copy_colour_rowbyrow(br_uint_8* dest, br_uint_32 dest_
 }
 
 // FUNCTION: CARMA2_HW 0x0053e5c9
+// FUNCTION: CARMA2_SW 0x00539c69
+// FUNCTION: CARMA2_CHEAT 0x005441b9
 void C2_HOOK_CDECL pm_mem_set_colour(br_uint_8* dest, br_uint_32 dest_qual, br_uint_32 bpp, br_uint_32 colour) {
 
 

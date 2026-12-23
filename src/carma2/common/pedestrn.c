@@ -2201,7 +2201,7 @@ void C2_HOOK_FASTCALL MungeNapalm(void) {
     int i;
 
     the_time = GetTotalTime();
-    ARStartPipingSession(ePipe_chunk_burning_ped);
+    ARStartPipingSession(ePipe_chunk_napalm_bolt);
     for (i = 0; i < REC2_ASIZE(gNapalm_bolts); i++) {
         tNapalm_bolt* bolt;
         int bolt_hit_target;

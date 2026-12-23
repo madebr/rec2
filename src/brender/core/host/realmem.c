@@ -14,6 +14,7 @@ extern br_uint_16 _RealSelector;
 
 // FUNCTION: CARMA2_HW 0x0054009c
 // FUNCTION: CARMA2_SW 0x0053b73c
+// FUNCTION: CARMA2_CHEAT 0x00545c8c
 C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealBlockWrite(br_uint_16 offset, br_uint_16 seg, void *block, br_uint_32 count) {
 #ifdef REC2_MATCHING
     __asm {
@@ -45,6 +46,7 @@ C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealBlockWrite(br_uint_16 offset, br_ui
 
 // FUNCTION: CARMA2_HW 0x005400c6
 // FUNCTION: CARMA2_SW 0x0053b766
+// FUNCTION: CARMA2_CHEAT 0x00545cb6
 C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealBlockFill(br_uint_16 offset, br_uint_16 seg, br_uint_8 value, br_uint_32 count) {
 #ifdef REC2_MATCHING
     __asm {
@@ -77,6 +79,7 @@ C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealBlockFill(br_uint_16 offset, br_uin
 
 // FUNCTION: CARMA2_HW 0x005400f2
 // FUNCTION: CARMA2_SW 0x0053b792
+// FUNCTION: CARMA2_CHEAT 0x00545ce2
 C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealBlockRead(br_uint_16 offset, br_uint_16 seg, void *block, br_uint_32 count) {
 #ifdef REC2_MATCHING
     __asm {
@@ -108,6 +111,7 @@ C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealBlockRead(br_uint_16 offset, br_uin
 
 // FUNCTION: CARMA2_HW 0x0054011c
 // FUNCTION: CARMA2_SW 0x0053b7bc
+// FUNCTION: CARMA2_CHEAT 0x00545d0c
 C2_MATCHING_NAKED br_uint_32 C2_HOOK_CDECL HostRealStringWrite(br_uint_16 offset, br_uint_16 seg, br_uint_8 *string, br_uint_32 max) {
 #ifdef REC2_MATCHING
     __asm {
@@ -150,6 +154,7 @@ C2_MATCHING_NAKED br_uint_32 C2_HOOK_CDECL HostRealStringWrite(br_uint_16 offset
 
 // FUNCTION: CARMA2_HW 0x00540157
 // FUNCTION: CARMA2_SW 0x0053b7f7
+// FUNCTION: CARMA2_CHEAT 0x00545d47
 C2_MATCHING_NAKED br_uint_32 C2_HOOK_CDECL HostRealStringRead(br_uint_16 offset, br_uint_16 seg, br_uint_8 *string, br_uint_32 max) {
 #ifdef REC2_MATCHING
     __asm {
@@ -192,6 +197,7 @@ C2_MATCHING_NAKED br_uint_32 C2_HOOK_CDECL HostRealStringRead(br_uint_16 offset,
 
 // FUNCTION: CARMA2_HW 0x00540191
 // FUNCTION: CARMA2_SW 0x0053b831
+// FUNCTION: CARMA2_CHEAT 0x00545d81
 C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealByteWrite(br_uint_16 offset, br_uint_16 seg, br_uint_8 value) {
 #ifdef REC2_MATCHING
     __asm {
@@ -215,6 +221,7 @@ C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealByteWrite(br_uint_16 offset, br_uin
 
 // FUNCTION: CARMA2_HW 0x005401ad
 // FUNCTION: CARMA2_SW 0x0053b84d
+// FUNCTION: CARMA2_CHEAT 0x00545d9d
 C2_MATCHING_NAKED br_uint_8 C2_HOOK_CDECL HostRealByteRead(br_uint_16 offset, br_uint_16 seg) {
 #ifdef REC2_MATCHING
     __asm {
@@ -237,6 +244,7 @@ C2_MATCHING_NAKED br_uint_8 C2_HOOK_CDECL HostRealByteRead(br_uint_16 offset, br
 
 // FUNCTION: CARMA2_HW 0x005401c6
 // FUNCTION: CARMA2_SW 0x0053b866
+// FUNCTION: CARMA2_CHEAT 0x00545db6
 C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealWordWrite(br_uint_16 offset, br_uint_16 seg, br_uint_16 value) {
 #ifdef REC2_MATCHING
     __asm {
@@ -260,6 +268,7 @@ C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealWordWrite(br_uint_16 offset, br_uin
 
 // FUNCTION: CARMA2_HW 0x005401e4
 // FUNCTION: CARMA2_SW 0x0053b884
+// FUNCTION: CARMA2_CHEAT 0x00545dd4
 C2_MATCHING_NAKED br_uint_16 C2_HOOK_CDECL HostRealWordRead(br_uint_16 offset, br_uint_16 seg) {
 #ifdef REC2_MATCHING
     __asm {
@@ -282,6 +291,7 @@ C2_MATCHING_NAKED br_uint_16 C2_HOOK_CDECL HostRealWordRead(br_uint_16 offset, b
 
 // FUNCTION: CARMA2_HW 0x005401fe
 // FUNCTION: CARMA2_SW 0x0053b89e
+// FUNCTION: CARMA2_CHEAT 0x00545dee
 C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealDWordWrite(br_uint_16 offset, br_uint_16 seg, br_uint_32 value) {
 #ifdef REC2_MATCHING
     __asm {
@@ -305,6 +315,7 @@ C2_MATCHING_NAKED void C2_HOOK_CDECL HostRealDWordWrite(br_uint_16 offset, br_ui
 
 // FUNCTION: CARMA2_HW 0x0054021a
 // FUNCTION: CARMA2_SW 0x0053b8ba
+// FUNCTION: CARMA2_CHEAT 0x00545e0a
 C2_MATCHING_NAKED br_uint_32 C2_HOOK_CDECL HostRealDWordRead(br_uint_16 offset, br_uint_16 seg) {
 #ifdef REC2_MATCHING
     __asm {

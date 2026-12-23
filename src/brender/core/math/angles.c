@@ -14,6 +14,7 @@
 
 // GLOBAL: CARMA2_HW 0x0066cba0
 // GLOBAL: CARMA2_SW 0x00667330
+// GLOBAL: CARMA2_CHEAT 0x00674450
 const order_info OrderAxes[32] = {
     { 0, 1, 2, },
     { 1, 2, 0, },
@@ -51,6 +52,7 @@ const order_info OrderAxes[32] = {
 
 // FUNCTION: CARMA2_HW 0x00531de0
 // FUNCTION: CARMA2_SW 0x0052d480
+// FUNCTION: CARMA2_CHEAT 0x005379d0
 br_matrix34* C2_HOOK_CDECL BrEulerToMatrix34(br_matrix34* mat, const br_euler* euler) {
     br_uint_8 o;
     br_angle ti;
@@ -73,12 +75,12 @@ br_matrix34* C2_HOOK_CDECL BrEulerToMatrix34(br_matrix34* mat, const br_euler* e
     o = euler->order;
     if (o & 0x10) {
         ti = euler->c;
-        tj = euler->b;;
-        th = euler->a;
-    } else {
-        ti = euler->c;
         tj = euler->b;
         th = euler->a;
+    } else {
+        ti = euler->a;
+        tj = euler->b;
+        th = euler->c;
     }
     if (o & 0x4) {
         ti = -ti;
@@ -93,46 +95,45 @@ br_matrix34* C2_HOOK_CDECL BrEulerToMatrix34(br_matrix34* mat, const br_euler* e
     sj = BR_SIN(tj);
     sh = BR_SIN(th);
 
-    cc = ci * ch;
-    cs = ci * sh;
-    sc = si * ch;
-    ss = si * sh;
+    cc = BR_MUL(ci, ch);
+    cs = BR_MUL(ci, sh);
+    sc = BR_MUL(si, ch);
+    ss = BR_MUL(si, sh);
 
     a0 = OrderAxes[o].a0;
     a1 = OrderAxes[o].a1;
     a2 = OrderAxes[o].a2;
 
     if (o & 0x8) {
-        mat->m[a0][a0] =              cj;
-        mat->m[a1][a0] =   sj * si;
-        mat->m[a2][a0] =   sj * ci;
-        mat->m[a0][a1] =   sj * sh;
-        mat->m[a1][a1] = -(cj * ss) + cc;
-        mat->m[a2][a1] = -(cj * cs) - sc;
-        mat->m[a0][a2] = -(sj * ch);
-        mat->m[a1][a2] =   cj * sc + cs;
-        mat->m[a2][a2] =   cj * cc - ss;
+        mat->m[a0][a0] = cj;
+        mat->m[a1][a0] = BR_MUL(sj, si);
+        mat->m[a2][a0] = BR_MUL(sj, ci);
+        mat->m[a0][a1] = BR_MUL(sj, sh);
+        mat->m[a1][a1] = -BR_MUL(cj, ss) + cc;
+        mat->m[a2][a1] = -BR_MUL(cj, cs) - sc;
+        mat->m[a0][a2] = -BR_MUL(sj, ch);
+        mat->m[a1][a2] = BR_MUL(cj, sc) + cs;
+        mat->m[a2][a2] = BR_MUL(cj, cc) - ss;
     } else {
-        mat->m[a0][a0] =  cj * ch;
-        mat->m[a1][a0] =  sj * sc - cs;
-        mat->m[a2][a0] =  sj * cc + ss;
-        mat->m[a0][a1] =  cj * sh;
-        mat->m[a1][a1] =  sj * ss + cc;
-        mat->m[a2][a1] =  sj * cs - sc;
-        mat->m[a0][a2] =          - sj;
-        mat->m[a1][a2] =  cj * si;
-        mat->m[a2][a2] =  cj * ci;
+        mat->m[a0][a0] = BR_MUL(cj, ch);
+        mat->m[a1][a0] = BR_MUL(sj, sc) - cs;
+        mat->m[a2][a0] = BR_MUL(sj, cc) + ss;
+        mat->m[a0][a1] = BR_MUL(cj, sh);
+        mat->m[a1][a1] = BR_MUL(sj, ss) + cc;
+        mat->m[a2][a1] = BR_MUL(sj, cs) - sc;
+        mat->m[a0][a2] = -sj;
+        mat->m[a1][a2] = BR_MUL(cj, si);
+        mat->m[a2][a2] = BR_MUL(cj, ci);
     }
 
-    mat->m[3][0] = 0.f;
-    mat->m[3][1] = 0.f;
-    mat->m[3][2] = 0.f;
+    mat->m[3][0] = mat->m[3][1] = mat->m[3][2] = 0.0f;
 
     return mat;
 }
 
 // FUNCTION: CARMA2_HW 0x005320d0
 // FUNCTION: CARMA2_SW 0x0052d770
+// FUNCTION: CARMA2_CHEAT 0x00537cc0
 br_euler* C2_HOOK_CDECL BrMatrix34ToEuler(br_euler* euler, const br_matrix34* mat) {
     br_uint_8 o;
     int a0;
@@ -148,9 +149,9 @@ br_euler* C2_HOOK_CDECL BrMatrix34ToEuler(br_euler* euler, const br_matrix34* ma
     if (o & 0x8) {
         br_scalar sy;
 
-        sy = (br_scalar)sqrt(mat->m[a1][a0] * mat->m[a1][a0] + mat->m[a2][a0] * mat->m[a2][a0]);
+        sy = BR_LENGTH2(mat->m[a1][a0], mat->m[a2][a0]);
 
-        if (sy > 16 * BR_SCALAR_EPSILON) {
+        if (sy > BR_MUL(16, BR_SCALAR_EPSILON)) {
             euler->a = BR_ATAN2( mat->m[a1][a0],  mat->m[a2][a0]);
             euler->b = BR_ATAN2( sy,              mat->m[a0][a0]);
             euler->c = BR_ATAN2( mat->m[a0][a1], -mat->m[a0][a2]);
@@ -162,9 +163,9 @@ br_euler* C2_HOOK_CDECL BrMatrix34ToEuler(br_euler* euler, const br_matrix34* ma
     } else {
         br_scalar cy;
 
-        cy = (br_scalar)sqrt(mat->m[a0][a0] * mat->m[a0][a0] + mat->m[a0][a1] * mat->m[a0][a1]);
+        cy = BR_LENGTH2(mat->m[a0][a0], mat->m[a0][a1]);
 
-        if (cy > 16 * BR_SCALAR_EPSILON) {
+        if (cy > BR_MUL(16, BR_SCALAR_EPSILON)) {
             euler->a = BR_ATAN2( mat->m[a1][a2], mat->m[a2][a2]);
             euler->b = BR_ATAN2(-mat->m[a0][a2], cy);
             euler->c = BR_ATAN2( mat->m[a0][a1], mat->m[a0][a0]);
@@ -194,6 +195,7 @@ br_euler* C2_HOOK_CDECL BrMatrix34ToEuler(br_euler* euler, const br_matrix34* ma
 
 // FUNCTION: CARMA2_HW 0x00532320
 // FUNCTION: CARMA2_SW 0x0052d9c0
+// FUNCTION: CARMA2_CHEAT 0x00537f10
 br_matrix4* C2_HOOK_CDECL BrEulerToMatrix4(br_matrix4* mat, const br_euler* euler) {
     br_matrix34 tmp;
 
@@ -204,6 +206,7 @@ br_matrix4* C2_HOOK_CDECL BrEulerToMatrix4(br_matrix4* mat, const br_euler* eule
 
 // FUNCTION: CARMA2_HW 0x00532350
 // FUNCTION: CARMA2_SW 0x0052d9f0
+// FUNCTION: CARMA2_CHEAT 0x00537f40
 br_euler* C2_HOOK_CDECL BrMatrix4ToEuler(br_euler* dest, const br_matrix4* mat) {
     br_matrix34 tmp;
 
@@ -213,6 +216,7 @@ br_euler* C2_HOOK_CDECL BrMatrix4ToEuler(br_euler* dest, const br_matrix4* mat) 
 
 // FUNCTION: CARMA2_HW 0x00532380
 // FUNCTION: CARMA2_SW 0x0052da20
+// FUNCTION: CARMA2_CHEAT 0x00537f70
 br_quat* C2_HOOK_CDECL BrEulerToQuat(br_quat* q, const br_euler* euler) {
     br_uint_8 o;
     br_angle ti;
@@ -254,25 +258,25 @@ br_quat* C2_HOOK_CDECL BrEulerToQuat(br_quat* q, const br_euler* euler) {
     sj = BR_SIN(tj);
     sh = BR_SIN(th);
 
-    cc = ci * ch;
-    cs = ci * sh;
-    sc = si * ch;
-    ss = si * sh;
+    cc = BR_MUL(ci, ch);
+    cs = BR_MUL(ci, sh);
+    sc = BR_MUL(si, ch);
+    ss = BR_MUL(si, sh);
 
     a0 = OrderAxes[o].a0;
     a1 = OrderAxes[o].a1;
     a2 = OrderAxes[o].a2;
 
     if (o & 8) {
-        ((br_scalar*)q)[a0] = cj * (cs + sc);
-        ((br_scalar*)q)[a1] = sj * (cc + ss);
-        ((br_scalar*)q)[a2] = sj * (cs - sc);
-        q->w = cj * (cc - ss);
+        ((br_scalar*)q)[a0] = BR_MUL(cj, (cs + sc));
+        ((br_scalar*)q)[a1] = BR_MUL(sj, (cc + ss));
+        ((br_scalar*)q)[a2] = BR_MUL(sj, (cs - sc));
+        q->w = BR_MUL(cj, (cc - ss));
     } else {
-        ((br_scalar*)q)[a0] = cj * sc - sj * cs;
-        ((br_scalar*)q)[a1] = cj * ss + sj * cc;
-        ((br_scalar*)q)[a2] = cj * cs - sj * sc;
-        q->w = cj * cc + sj * ss;
+        ((br_scalar*)q)[a0] = BR_MUL(cj, sc) - BR_MUL(sj, cs);
+        ((br_scalar*)q)[a1] = BR_MUL(cj, ss) + BR_MUL(sj, cc);
+        ((br_scalar*)q)[a2] = BR_MUL(cj, cs) - BR_MUL(sj, sc);
+        q->w = BR_MUL(cj, cc) + BR_MUL(sj, ss);
     }
     if (o & 4) {
         ((br_scalar*)q)[a1] = -((br_scalar*)q)[a1];
@@ -282,6 +286,7 @@ br_quat* C2_HOOK_CDECL BrEulerToQuat(br_quat* q, const br_euler* euler) {
 
 // FUNCTION: CARMA2_HW 0x005325a0
 // FUNCTION: CARMA2_SW 0x0052dc40
+// FUNCTION: CARMA2_CHEAT 0x00538190
 br_euler* C2_HOOK_CDECL BrQuatToEuler(br_euler* euler, const br_quat* q) {
     br_matrix34 mat;
 

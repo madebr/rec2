@@ -136,7 +136,7 @@ extern int gArrow_mode;
 
 extern int gRace_head_ups[22];
 
-//extern int gInfo_on;
+extern int gInfo_on;
 extern int gHost_abandon_game;
 extern int gRecover_car;
 extern int gDisallow_abandon_race;
@@ -239,7 +239,9 @@ extern br_pixelmap* gIcons_low_pix;
 extern br_scalar gCamera_yon;
 extern br_actor* gCamera;
 extern br_actor* gOther_selfs[4];
-//extern br_actor* gArrow_actor;
+#ifdef REC2_CHEAT
+extern br_actor* gArrow_actor;
+#endif
 //extern br_pixelmap* gIcons_pix_low_res;
 extern br_pixelmap* gDepth_buffer;
 //extern int gInitial_net_credits[5];
@@ -250,6 +252,7 @@ extern int gJump_start_fine[3];
 //extern float gCar_time_value[3];
 //extern int gTyping_slot;
 //extern int gCunning_stunt_bonus[3];
+extern int gCountRaceGroups;
 extern tU32 gKnobbled_frame_period;
 //extern int gWait_for_it;
 //extern int gCheck_point_cash[3];
@@ -270,7 +273,7 @@ extern int gOn_drugs;
 extern int gCheckpoint;
 //extern int gRoll_over_time[3];
 //extern int gWasted_creds[3];
-extern tU32 gTimer;
+extern int gTimer;
 extern int gCheckpoint_count;
 extern int gCountdown;
 extern int gFrame_rate;

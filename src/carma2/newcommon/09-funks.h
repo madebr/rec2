@@ -20,6 +20,18 @@ extern int gGroovidelics_array_size;
 extern tU32 gPrevious_groove_times[2];
 extern tGroove_funk_binding gGroove_funk_bindings[1440];
 extern int gFunkotronics_array_size;
+extern const char* gFunk_type_names[5];
+extern const char* gFunk_anim_names[4];
+extern const char* gTime_mode_names[2];
+extern const char* gFunk_move_names[7];
+extern const char* gFunk_nature_names[4];
+extern const char* gGroove_nature_names[2];
+extern const char* gLollipop_names[3];
+extern const char* gGroove_path_names[2];
+extern const char* gGroove_object_names[4];
+extern const char* gCamera_animation_names[2];
+extern float gTemp;
+extern br_actor* gGroove_by_proxy_actor;
 
 extern int C2_HOOK_FASTCALL CalculateTextureBitsValue(tFunk_texturebits* pTexturebits);
 
@@ -27,15 +39,15 @@ extern float C2_HOOK_FASTCALL MapSawToTriangle(float pNumber);
 
 extern void C2_HOOK_STDCALL SetSightDistance(br_scalar pYon);
 
-// AddFunkGrooveBinding
+extern void C2_HOOK_FASTCALL AddFunkGrooveBinding(int pSlot_number, float* pPeriod_address);
 
 extern void C2_HOOK_FASTCALL ControlBoundFunkGroove(int pSlot_number, float pValue);
 
-// ControlBoundFunkGroovePlus
+extern float C2_HOOK_FASTCALL ControlBoundFunkGroovePlus(int pSlot_number, float pValue);
 
-// ShiftBoundGrooveFunks
+extern void C2_HOOK_FASTCALL ShiftBoundGrooveFunks(char* pStart, char* pEnd, ptrdiff_t pDelta);
 
-// AddNewFunkotronic
+extern tFunkotronic_spec* C2_HOOK_FASTCALL AddNewFunkotronic(void);
 
 extern void C2_HOOK_FASTCALL DisposeFunkotronics(int pOwner);
 
@@ -43,25 +55,25 @@ extern br_uint_32 C2_HOOK_FASTCALL CalcProximities(br_actor* pActor, br_material
 
 // AddProximities
 
-// TryThisFunkLink
+extern br_material* C2_HOOK_FASTCALL TryThisFunkLink(tCar_crush_buffer_entry* pFunk_link, const char* pStr, tFunkotronic_spec* pFunk);
 
-// FindSmashableMaterial
+extern br_material* C2_HOOK_FASTCALL FindSmashableMaterial(const char* pStr, tFunkotronic_spec* pFunk, tCar_crush_buffer* pCar_crush_datas);
 
-// AddFunkotronics
+extern void C2_HOOK_FASTCALL AddFunkotronics(FILE* pF, int pOwner, int pRef_offset, tCar_crush_buffer* pCar_crush_datas);
 
 extern void C2_HOOK_FASTCALL DisposeGroovidelics(int pOwner);
 
-// AddNewGroovidelic
+extern tGroovidelic_spec* C2_HOOK_FASTCALL AddNewGroovidelic(void);
 
-// AddGroovidelics
+extern void C2_HOOK_FASTCALL AddGroovidelics(FILE* pF, int pOwner, br_actor* pParent_actor, int pRef_offset, int pAllowed_to_be_absent);
 
 extern void C2_HOOK_FASTCALL KillGroovadelic(int pOwner);
 
 extern void C2_HOOK_FASTCALL KillFunkotronic(int pOwner);
 
-// NormaliseDegreeAngle
+extern br_scalar C2_HOOK_FASTCALL NormaliseDegreeAngle(br_scalar pAngle);
 
-// FunkThoseTronics
+extern void C2_HOOK_FASTCALL FunkThoseTronics(void);
 
 extern void C2_HOOK_FASTCALL PathGrooveBastard(tGroovidelic_spec* pGroove, tU32 pTime, br_matrix34* pMat, int pInterrupt_it);
 

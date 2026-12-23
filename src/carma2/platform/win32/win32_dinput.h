@@ -16,12 +16,11 @@
 
 extern int gASCII_table[151];
 extern int gASCII_shift_table[151];
-extern int gScan_code[256];
+extern int gScan_code[151];
 extern int gJoystick_deadzone;
+extern int gForceFeedbackAvailable;
 
 extern void C2_HOOK_FASTCALL KeyBegin(void);
-
-extern void C2_HOOK_FASTCALL Win32InitInputDevice(void);
 
 extern void C2_HOOK_FASTCALL CloseDirectInput(void);
 
@@ -35,15 +34,13 @@ extern void C2_HOOK_FASTCALL ResetDInputJoystickFFB(int pIndex);
 
 extern void C2_HOOK_FASTCALL RegisterJoystickFFBForces(void);
 
-extern void C2_HOOK_FASTCALL Win32InitInputDevice(void);
-
 extern int C2_HOOK_FASTCALL SetDinputEffectGain(int pIndex, int pGain);
 
 extern int C2_HOOK_FASTCALL JoystickDInputBegin(void);
 
-extern tU32 C2_HOOK_FASTCALL PDGetJoystickButtonStates(void);
+extern void C2_HOOK_FASTCALL CollectJoystickButtonInfos(void);
 
-extern void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark);
+extern tU32 C2_HOOK_FASTCALL PDGetJoystickButtonStates(void);
 
 extern void C2_HOOK_FASTCALL PDReadJoysticks(void);
 
@@ -89,6 +86,10 @@ extern int C2_HOOK_FASTCALL PDIsJoystickDPadEnabled(void);
 
 extern void C2_HOOK_FASTCALL UnloadDinputFFBEffectAtIndex(int index);
 
+extern tJoystick_force_effect* C2_HOOK_FASTCALL GetJoystickEffect(int pIndex);
+
 extern void C2_HOOK_FASTCALL DownloadDinputFFBEffectAtIndex(int index);
+
+extern int C2_HOOK_FASTCALL AcquireDInputJoystickDevice(int pIndex);
 
 #endif // C2_WIN32_INPUT_H

@@ -30,88 +30,110 @@
 #define PHYSICS_BUFFER_PART_SIZE 40000
 #define PHYSICS_BUFFER_OTHER_SIZE 50000
 
+/* FIXME: name is a guess; nothing in the exe writes it. */
+// GLOBAL: CARMA2_HW 0x006923d8
+// GLOBAL: CARMA2_SW 0x0068c430
+// GLOBAL: CARMA2_CHEAT 0x00699dc0
+tPhysics_object* gTest_object;
+
 // GLOBAL: CARMA2_HW 0x00692dc8
 // GLOBAL: CARMA2_SW 0x0068ce20
+// GLOBAL: CARMA2_CHEAT 0x0069a940
 int gINT_00692dc8;
 
 // GLOBAL: CARMA2_HW 0x006940c0
 // GLOBAL: CARMA2_SW 0x0068e118
+// GLOBAL: CARMA2_CHEAT 0x0069bc38
 tPhysicsError_cbfn* gPhysics_error_cb;
 
 // GLOBAL: CARMA2_HW 0x00744818
 // GLOBAL: CARMA2_SW 0x0073b2d8
+// GLOBAL: CARMA2_CHEAT 0x0074beb8
 void* gPhysics_buffer1_ptr;
 
 // GLOBAL: CARMA2_HW 0x00744814
 // GLOBAL: CARMA2_SW 0x0073b2d4
+// GLOBAL: CARMA2_CHEAT 0x0074beb4
 void* gPhysics_buffer2_ptr;
 
 // GLOBAL: CARMA2_HW 0x0074480c
 // GLOBAL: CARMA2_SW 0x0073b2cc
+// GLOBAL: CARMA2_CHEAT 0x0074beac
 int gTotal_count_smash_peds;
 
 // GLOBAL: CARMA2_HW 0x00744810
 // GLOBAL: CARMA2_SW 0x0073b2d0
+// GLOBAL: CARMA2_CHEAT 0x0074beb0
 int gImmortal_peds;
 
 // GLOBAL: CARMA2_HW 0x00744804
 // GLOBAL: CARMA2_SW 0x0073b2c4
+// GLOBAL: CARMA2_CHEAT 0x0074bea4
 int gBOOL_00744804;
 
 // GLOBAL: CARMA2_HW 0x00744800
 // GLOBAL: CARMA2_SW 0x0073b2c0
+// GLOBAL: CARMA2_CHEAT 0x0074bea0
 float gPed_head_scale;
 
 // GLOBAL: CARMA2_HW 0x00744808
 // GLOBAL: CARMA2_SW 0x0073b2c8
+// GLOBAL: CARMA2_CHEAT 0x0074bea8
 tPedestrian* gPedestrian_array;
 
 // GLOBAL: CARMA2_HW 0x0074a5e0
 // GLOBAL: CARMA2_SW 0x007410a0
+// GLOBAL: CARMA2_CHEAT 0x00751c80
 void* gPhysics_buffer3_ptr;
 
 // GLOBAL: CARMA2_HW 0x0074a5e4
 // GLOBAL: CARMA2_SW 0x007410a4
+// GLOBAL: CARMA2_CHEAT 0x00751c84
 int gPHIL_mechanics_time_sync;
 
 // GLOBAL: CARMA2_HW 0x0074a5e8
 // GLOBAL: CARMA2_SW 0x007410a8
+// GLOBAL: CARMA2_CHEAT 0x00751c88
 int gPHIL_munging_objects;
 
 // GLOBAL: CARMA2_HW 0x006940c8
 // GLOBAL: CARMA2_SW 0x0068e120
+// GLOBAL: CARMA2_CHEAT 0x0069bc40
 int gPhysics_other_buffer_capacity;
-
-// GLOBAL: CARMA2_HW 0x00694140
-// GLOBAL: CARMA2_SW 0x0068e198
-tProximity_ray gProximity_rays[20];
 
 // GLOBAL: CARMA2_HW 0x00694274
 // GLOBAL: CARMA2_SW 0x0068e2cc
+// GLOBAL: CARMA2_CHEAT 0x0069bdec
 tPed_giblet_size_spec* gGiblet_sizes;
 
 // GLOBAL: CARMA2_HW 0x00694278
 // GLOBAL: CARMA2_SW 0x0068e2d0
+// GLOBAL: CARMA2_CHEAT 0x0069bdf0
 br_model* gPed_spurt_model;
 
 // GLOBAL: CARMA2_HW 0x0069427c
 // GLOBAL: CARMA2_SW 0x0068e2d4
+// GLOBAL: CARMA2_CHEAT 0x0069bdf4
 int gPed_spurty_lumps_count;
 
 // GLOBAL: CARMA2_HW 0x00694268
 // GLOBAL: CARMA2_SW 0x0068e2c0
+// GLOBAL: CARMA2_CHEAT 0x0069bde0
 int gPed_times[3];
 
 // GLOBAL: CARMA2_HW 0x00694280
 // GLOBAL: CARMA2_SW 0x0068e2d8
+// GLOBAL: CARMA2_CHEAT 0x0069bdf8
 br_actor* gPed_limbed_actors[30];
 
 // GLOBAL: CARMA2_HW 0x006942f8
 // GLOBAL: CARMA2_SW 0x0068e350
+// GLOBAL: CARMA2_CHEAT 0x0069be70
 tShrapnel_time_info gPed_spurt_min_max_time;
 
 // GLOBAL: CARMA2_HW 0x006940c4
 // GLOBAL: CARMA2_SW 0x0068e11c
+// GLOBAL: CARMA2_CHEAT 0x0069bc3c
 void* gPhysics_other_buffer;
 
 // GLOBAL: CARMA2_HW 0x006940bc
@@ -120,10 +142,22 @@ void* gPhysics_scratch_ptr;
 
 // GLOBAL: CARMA2_HW 0x006940b0
 // GLOBAL: CARMA2_SW 0x0068e108
+// GLOBAL: CARMA2_CHEAT 0x0069bc28
 int gFace_count;
+
+// GLOBAL: CARMA2_HW 0x00679438
+// GLOBAL: CARMA2_SW 0x00673ba8
+// GLOBAL: CARMA2_CHEAT 0x00680ce8
+int gTesting_sensible_place;
+
+// GLOBAL: CARMA2_HW 0x0079ecbc
+// GLOBAL: CARMA2_SW 0x00795248
+// GLOBAL: CARMA2_CHEAT 0x007a635c
+tPhysics_object* gObject_blocking_sensible_place;
 
 // GLOBAL: CARMA2_HW 0x0065cf78
 // GLOBAL: CARMA2_SW 0x006578b0
+// GLOBAL: CARMA2_CHEAT 0x00664570
 tWorld_callbacks gWorld_callbacks = {
     ProcessForcesCallback,
     ProcessJointForcesCallBack,
@@ -139,6 +173,7 @@ tWorld_callbacks gWorld_callbacks = {
 
 // FUNCTION: CARMA2_HW 0x004225b0
 // FUNCTION: CARMA2_SW 0x00422630
+// FUNCTION: CARMA2_CHEAT 0x00422800
 void C2_HOOK_FASTCALL DrMatrix34ApplyLPInverse(br_vector3* dest, const br_vector3* source, const br_matrix34* matrix) {
     br_vector3 relative;
 
@@ -213,6 +248,7 @@ tFace_ref* C2_HOOK_FASTCALL RayCastThruFaceList(br_vector3* pPosition, br_vector
 
 // FUNCTION: CARMA2_HW 0x004226d0
 // FUNCTION: CARMA2_SW 0x00422750
+// FUNCTION: CARMA2_CHEAT 0x00422920
 tFace_ref* C2_HOOK_FASTCALL RayCastThruFaceList2(br_vector3* pPosition, br_vector3* pDirection, br_vector3* pNormal, br_scalar* pT, br_vector3* pCollision_position, tFace_ref* pFaces, int pCount) {
     br_vector3 normal;
     br_vector3 collision_position;
@@ -273,18 +309,60 @@ tFace_ref* C2_HOOK_FASTCALL RayCastThruFaceList2(br_vector3* pPosition, br_vecto
 
 // SetUpWorkspace
 
-// GetObjectWallForceInfo
-
-// GetObjectCornerToObjectFacePoints
-
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00425ba0
-// STUB: CARMA2_SW 0x00425c40
-int C2_HOOK_FASTCALL BoundsOverlapTest(br_bounds3* pBounds_1, br_bounds3* pBounds_2) {
+// STUB: CARMA2_HW 0x004228b0
+// STUB: CARMA2_SW 0x00422930
+// STUB: CARMA2_CHEAT 0x00422a30
+int C2_HOOK_FASTCALL GetObjectWallForceInfo(tPhysics_object* pObject, tPhysics_joint_force* pForces, int pCount) {
     NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// GetObjectCornerToObjectFacePoints
+
+static int C2_HOOK_FASTCALL TestForNan_physics(const float* f) {
+
+    /* FIXME: copy of TestForNan for inlining in BoundsOverlapTest.
+     **/
+    if (f != NULL) {
+        return ((~*(tU32*)f) & 0x7f800000) == 0;
+    } else {
+        return 0;
+    }
+}
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// FUNCTION: CARMA2_HW 0x00425ba0
+// FUNCTION: CARMA2_SW 0x00425c40
+// FUNCTION: CARMA2_CHEAT 0x00425d30
+int C2_HOOK_FASTCALL BoundsOverlapTest(const br_bounds3* pBounds_1, const br_bounds3* pBounds_2) {
+    int i;
+
+    if (pBounds_1->min.v[2] > pBounds_2->max.v[2]
+            || pBounds_2->min.v[2] > pBounds_1->max.v[2]
+            || pBounds_1->min.v[1] > pBounds_2->max.v[1]
+            || pBounds_2->min.v[1] > pBounds_1->max.v[1]
+            || pBounds_1->min.v[0] > pBounds_2->max.v[0]
+            || pBounds_2->min.v[0] > pBounds_1->max.v[0]) {
+        return 0;
+    }
+    for (i = 0; i < 3; i++) {
+        if (TestForNan_physics(&pBounds_1->min.v[i])
+                || TestForNan_physics(&pBounds_1->max.v[i])
+                || TestForNan_physics(&pBounds_2->min.v[i])
+                || TestForNan_physics(&pBounds_2->max.v[i])) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 #ifdef REC2_MATCHING
@@ -343,6 +421,7 @@ int C2_HOOK_FASTCALL AddOldForces(tPhysics_joint_force* pForces, int pCount, con
 
 // FUNCTION: CARMA2_HW 0x00428d40
 // FUNCTION: CARMA2_SW 0x00428dd0
+// FUNCTION: CARMA2_CHEAT 0x00428ed0
 int C2_HOOK_FASTCALL TestObjectOverlap(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2) {
     tPhysics_shape* shape1;
     tPhysics_shape* shape2;
@@ -367,6 +446,7 @@ int C2_HOOK_FASTCALL TestObjectOverlap(tPhysics_object* pCollision_1, tPhysics_o
 
 // FUNCTION: CARMA2_HW 0x00428dc0
 // FUNCTION: CARMA2_SW 0x00428e50
+// FUNCTION: CARMA2_CHEAT 0x00428f50
 int C2_HOOK_FASTCALL TestShapeEdgeIntersection(tPhysics_object* pCollision_info_1, tPhysics_object* pCollision_info_2, tPhysics_shape* pCollision_shape_1, tPhysics_shape* pCollision_shape_2) {
     br_vector3 points[64];
     br_vector3 transformed;
@@ -435,14 +515,73 @@ int C2_HOOK_FASTCALL TestShapeEdgeIntersection(tPhysics_object* pCollision_info_
     return 0;
 }
 
-// TestObjectOverlapIgnoreCloseRelatives
+inline int C2_HOOK_FASTCALL TestObjectOverlapIgnoreCloseRelatives(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2) {
 
-// TestObjectOverlapRecurse
+    if (pCollision_2 == pCollision_1 || pCollision_1->parent == pCollision_2 || pCollision_2->parent == pCollision_1) {
+        return 0;
+    }
+    return TestObjectOverlap(pCollision_1, pCollision_2);
+}
 
-// STUB: CARMA2_HW 0x00429070
-// STUB: CARMA2_SW 0x00429100
+// FUNCTION: CARMA2_HW 0x004293c0
+// FUNCTION: CARMA2_SW 0x00429450
+// FUNCTION: CARMA2_CHEAT 0x00429550
+int C2_HOOK_FASTCALL TestObjectOverlapRecurse(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2) {
+    tPhysics_object* child;
+
+    if (TestObjectOverlapIgnoreCloseRelatives(pCollision_1, pCollision_2)) {
+        return 1;
+    }
+    for (child = pCollision_2->child; child != NULL; child = child->next) {
+        if (TestObjectOverlapRecurse(pCollision_1, child)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x00429070
+// FUNCTION: CARMA2_SW 0x00429100
+// FUNCTION: CARMA2_CHEAT 0x00429200
 int C2_HOOK_FASTCALL TestForObjectInSensiblePlace(tPhysics_object* pCollision_info_1, tPhysics_object* pCollision_info_2, br_vector3* pVec3, tWorld_callbacks* pCar_callbacks) {
-    NOT_IMPLEMENTED();
+    tPhysics_joint_force forces[8];
+    br_vector3 normal;
+    int count;
+    int i;
+    tPhysics_object* object;
+
+    gObject_blocking_sensible_place = NULL;
+    GetNewBoundingBox(&pCollision_info_1->field_0xf4, &pCollision_info_1->bb1, &pCollision_info_1->transform_matrix);
+    GetFacesNearObject(pCollision_info_1, pCar_callbacks);
+    gTesting_sensible_place = 1;
+    count = GetObjectWallForceInfo(pCollision_info_1, forces, 0);
+    gTesting_sensible_place = 0;
+    if (count != 0) {
+        BrVector3Copy(&normal, &forces[0].direction_a);
+        if (count > 1) {
+            for (i = 1; i < count; i++) {
+                BrVector3Accumulate(&normal, &forces[i].direction_a);
+            }
+            BrVector3Normalise(&normal, &normal);
+        }
+        BrMatrix34ApplyV(pVec3, &normal, &pCollision_info_1->transform_matrix);
+        return 0;
+    }
+    object = pCollision_info_2;
+    while (1) {
+        if (object == NULL) {
+            return -1;
+        }
+        if (TestObjectOverlapRecurse(pCollision_info_1, object)) {
+            BrVector3Add(pVec3, &pCollision_info_1->field_0x10c.min, &pCollision_info_1->field_0x10c.max);
+            BrVector3Sub(pVec3, pVec3, &object->field_0x10c.min);
+            BrVector3Sub(pVec3, pVec3, &object->field_0x10c.max);
+            BrVector3Normalise(pVec3, pVec3);
+            gObject_blocking_sensible_place = object;
+            return 0;
+        }
+        object = object->next;
+    }
 }
 
 // HierarchyCalcEnergy
@@ -568,12 +707,29 @@ void C2_HOOK_FASTCALL PositionWorldJointedObject(tPhysics_object* pObject, br_sc
 
 // CountJointForces
 
-// MoveJointedObject
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// STUB: CARMA2_HW 0x004b9750
-// STUB: CARMA2_SW 0x004b5e70
-void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_info) {
+// STUB: CARMA2_HW 0x004b7510
+// STUB: CARMA2_SW 0x004b3c30
+// STUB: CARMA2_CHEAT 0x004bd040
+void C2_HOOK_FASTCALL MoveJointedObject(tPhysics_object* pObject, float pDelta_time) {
     NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// FUNCTION: CARMA2_HW 0x004b9750
+// FUNCTION: CARMA2_SW 0x004b5e70
+// FUNCTION: CARMA2_CHEAT 0x004bf280
+void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_info) {
+
+    pCollision_info->field_0x218 = 0;
+    MoveJointedObject(pCollision_info, 0.0f);
+    gINT_00692dc8 = 1;
 }
 
 // CombineBounds
@@ -586,7 +742,12 @@ void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_i
 
 // InternalPrepareObject
 
-// PrepareObject
+// STUB: CARMA2_HW 0x004b9770
+// STUB: CARMA2_SW 0x004b5e90
+// STUB: CARMA2_CHEAT 0x004bf2a0
+void C2_HOOK_FASTCALL PrepareObject(tPhysics_object* pObject, tPhysics_object** pList) {
+    NOT_IMPLEMENTED();
+}
 
 // PrepareForCollisions
 
@@ -623,6 +784,7 @@ void C2_HOOK_FASTCALL WriteNewPositions(tPhysics_object* pObject) {
 
 // FUNCTION: CARMA2_HW 0x004b9eb0
 // FUNCTION: CARMA2_SW 0x004b65d0
+// FUNCTION: CARMA2_CHEAT 0x004bf9e0
 void C2_HOOK_FASTCALL SetListDoingNothingFlag(tPhysics_object* pObject, int pFlag) {
     while (pObject != NULL) {
         pObject->disable_move_rotate = pFlag;
@@ -634,10 +796,23 @@ void C2_HOOK_FASTCALL SetListDoingNothingFlag(tPhysics_object* pObject, int pFla
     }
 }
 
-// SetGroupDoingNothingFlag
+// FUNCTION: CARMA2_HW 0x004b9e40
+// FUNCTION: CARMA2_SW 0x004b6560
+// FUNCTION: CARMA2_CHEAT 0x004bf970
+void C2_HOOK_FASTCALL SetGroupDoingNothingFlag(tPhysics_object* pObject, int pFlag) {
+    tPhysics_object* object;
+
+    pObject->disable_move_rotate = pFlag;
+    object = pObject;
+    do {
+        SetHierarchyDoingNothingFlag(object, pFlag);
+        object = object->field183_0x1d8;
+    } while (object != NULL && object != pObject);
+}
 
 // FUNCTION: CARMA2_HW 0x004b9ef0
 // FUNCTION: CARMA2_SW 0x004b6610
+// FUNCTION: CARMA2_CHEAT 0x004bfa20
 void C2_HOOK_FASTCALL SetHierarchyDoingNothingFlag(tPhysics_object* pObject, int pFlag) {
     pObject->disable_move_rotate = pFlag;
     pObject->field_0x1df = 0;
@@ -667,11 +842,13 @@ void C2_HOOK_FASTCALL SetGroup(tPhysics_object* pObject, int pGroup) {
 // GetPreCalculatedJointForces
 
 // FUNCTION: CARMA2_HW 0x004b9f40
+// FUNCTION: CARMA2_SW 0x004b6660
+// FUNCTION: CARMA2_CHEAT 0x004bfa70
 void C2_HOOK_FASTCALL MakeObjectListDoSomething(tPhysics_object* pObject) {
     while (pObject != NULL) {
         if (pObject->disable_move_rotate) {
-            pObject->disable_move_rotate = 0;
             pObject->box_face_ref = gFace_num__car - 2;
+            pObject->disable_move_rotate = 0;
         }
         if (pObject->child != NULL) {
             MakeObjectListDoSomething(pObject->child);
@@ -714,6 +891,7 @@ void C2_HOOK_FASTCALL SetObjectTrialPositionType(tPhysics_object* pObject, int p
 
 // FUNCTION: CARMA2_HW 0x004ba4f0
 // FUNCTION: CARMA2_SW 0x004b6c10
+// FUNCTION: CARMA2_CHEAT 0x004c0020
 int C2_HOOK_FASTCALL FlagsAreGo(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2) {
     int blocked;
 
@@ -742,6 +920,7 @@ int C2_HOOK_FASTCALL FlagsAreGo(tPhysics_object* pCollision_1, tPhysics_object* 
 
 // FUNCTION: CARMA2_HW 0x004ba550
 // FUNCTION: CARMA2_SW 0x004b6c70
+// FUNCTION: CARMA2_CHEAT 0x004c0080
 int C2_HOOK_FASTCALL ReduceEffectOfForces(tPhysics_joint_force* pForces, br_scalar* pImpulses, int pCount, const int* pIndices, int pIndex_count, br_scalar pThreshold) {
     int i;
     br_scalar total;
@@ -887,11 +1066,20 @@ void C2_HOOK_FASTCALL TranslateObject(tPhysics_object* pObject, br_scalar pDelta
     BrVector3Accumulate(&pObject->actor->t.t.translate.t, &tv);
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // STUB: CARMA2_HW 0x004c2060
 // STUB: CARMA2_SW 0x004be790
+// STUB: CARMA2_CHEAT 0x004c7b80
 void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callbacks *pCallbacks) {
     NOT_IMPLEMENTED();
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x004c25a0
 // FUNCTION: CARMA2_SW 0x004becd0
@@ -931,6 +1119,7 @@ void C2_HOOK_FASTCALL ResetObjectList(tPhysics_object* pObjects) {
 
 // FUNCTION: CARMA2_HW 0x004c2910
 // FUNCTION: CARMA2_SW 0x004bf040
+// FUNCTION: CARMA2_CHEAT 0x004c8430
 void C2_HOOK_FASTCALL ApplyGravitySingleObject(tPhysics_object* pObject) {
 
     if (!pObject->disable_move_rotate) {
@@ -943,6 +1132,7 @@ void C2_HOOK_FASTCALL ApplyGravitySingleObject(tPhysics_object* pObject) {
 
 // FUNCTION: CARMA2_HW 0x004c2970
 // FUNCTION: CARMA2_SW 0x004bf0a0
+// FUNCTION: CARMA2_CHEAT 0x004c8490
 void C2_HOOK_FASTCALL ApplyGravity(tPhysics_object* pObject) {
 
     for (; pObject != NULL; pObject = pObject->next) {
@@ -952,6 +1142,7 @@ void C2_HOOK_FASTCALL ApplyGravity(tPhysics_object* pObject) {
 
 // FUNCTION: CARMA2_HW 0x004c29d0
 // FUNCTION: CARMA2_SW 0x004bf100
+// FUNCTION: CARMA2_CHEAT 0x004c84f0
 void C2_HOOK_FASTCALL SetGravityDeltaV(tPhysics_object* pObject, br_vector3* pImpulse) {
     tPhysics_object* pChild;
 
@@ -965,6 +1156,7 @@ void C2_HOOK_FASTCALL SetGravityDeltaV(tPhysics_object* pObject, br_vector3* pIm
 
 // FUNCTION: CARMA2_HW 0x004c2b20
 // FUNCTION: CARMA2_SW 0x004bf250
+// FUNCTION: CARMA2_CHEAT 0x004c8640
 void C2_HOOK_FASTCALL InternalPositionChildren(tPhysics_object* pParent, tPhysics_object* pRoot) {
     tPhysics_object* child;
     br_vector3 parent_point;
@@ -989,12 +1181,21 @@ void C2_HOOK_FASTCALL InternalPositionChildren(tPhysics_object* pParent, tPhysic
     }
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004c2b10
 // FUNCTION: CARMA2_SW 0x004bf240
+// FUNCTION: CARMA2_CHEAT 0x004c8630
 void C2_HOOK_FASTCALL PositionChildren(tPhysics_object* pCollision_info) {
 
     InternalPositionChildren(pCollision_info, pCollision_info);
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x004c2c30
 // FUNCTION: CARMA2_SW 0x004bf360
@@ -1011,6 +1212,7 @@ void C2_HOOK_FASTCALL ApplyTorque(tPhysics_object* pObject, const br_vector3* pT
 
 // FUNCTION: CARMA2_HW 0x004c2c90
 // FUNCTION: CARMA2_SW 0x004bf3c0
+// FUNCTION: CARMA2_CHEAT 0x004c87b0
 void C2_HOOK_FASTCALL ApplyDiminishingTorque(tPhysics_object* pObject, const br_vector3* pV) {
     br_vector3 original_omega;
     br_vector3 tv;
@@ -1220,6 +1422,7 @@ void C2_HOOK_FASTCALL IncreasePhysicsScratchPointer(int pSize) {
 }
 
 // FUNCTION: CARMA2_HW 0x004c5d00
+// FUNCTION: CARMA2_SW 0x004c2430
 void C2_HOOK_FASTCALL ClearPhysicsScratchSpace(void) {
 
     gPhysics_scratch_ptr = gPhysics_other_buffer;
@@ -1227,6 +1430,7 @@ void C2_HOOK_FASTCALL ClearPhysicsScratchSpace(void) {
 
 // FUNCTION: CARMA2_HW 0x004c5d10
 // FUNCTION: CARMA2_SW 0x004c2440
+// FUNCTION: CARMA2_CHEAT 0x004cb830
 tCollision_shape_sphere* C2_HOOK_FASTCALL AllocateShapeSphere(int pType) {
     tCollision_shape_sphere* result;
 
@@ -1237,14 +1441,17 @@ tCollision_shape_sphere* C2_HOOK_FASTCALL AllocateShapeSphere(int pType) {
 
 // FUNCTION: CARMA2_HW 0x004c5d70
 // FUNCTION: CARMA2_SW 0x004c24a0
+// FUNCTION: CARMA2_CHEAT 0x004cb890
 tCollision_shape_polyhedron* C2_HOOK_FASTCALL AllocateShapePolyhedron(int pCount_points, int pType) {
     tCollision_shape_polyhedron* result;
     tU8* raw_memory;
     int count_edges;
+    int count_planes;
 
+    count_planes = (pCount_points - 2) * 2;
     count_edges = (pCount_points - 2) * 3;
     result = BrMemAllocate(sizeof(tCollision_shape_polyhedron) + pCount_points * sizeof(br_vector3)
-        + count_edges * sizeof(tPolyhedron_edge_indexes) + (pCount_points - 2) * 2 * sizeof(br_vector4), (br_uint_8)pType);
+        + count_edges * sizeof(tPolyhedron_edge_indexes) + count_planes * sizeof(br_vector4), (br_uint_8)pType);
     raw_memory = (tU8*)result + sizeof(tCollision_shape_polyhedron);
     result->polyhedron.points = (br_vector3*)raw_memory;
     raw_memory += pCount_points * sizeof(br_vector3);
@@ -1259,6 +1466,8 @@ tCollision_shape_polyhedron* C2_HOOK_FASTCALL AllocateShapePolyhedron(int pCount
 }
 
 // FUNCTION: CARMA2_HW 0x004c5dc0
+// FUNCTION: CARMA2_SW 0x004c24f0
+// FUNCTION: CARMA2_CHEAT 0x004cb8e0
 tCollision_shape_wireframe* C2_HOOK_FASTCALL AllocateShapeWireFrame(int pCount_points, int pCount_lines, int pType) {
     tCollision_shape_wireframe* result;
     tU8* raw_memory;
@@ -1276,6 +1485,8 @@ tCollision_shape_wireframe* C2_HOOK_FASTCALL AllocateShapeWireFrame(int pCount_p
 }
 
 // FUNCTION: CARMA2_HW 0x004c5e00
+// FUNCTION: CARMA2_SW 0x004c2530
+// FUNCTION: CARMA2_CHEAT 0x004cb920
 tCollision_shape_box* C2_HOOK_FASTCALL AllocateShapeBox(int pType) {
     tCollision_shape_box* result;
 
@@ -1288,6 +1499,7 @@ tCollision_shape_box* C2_HOOK_FASTCALL AllocateShapeBox(int pType) {
 
 // FUNCTION: CARMA2_HW 0x004c5e20
 // FUNCTION: CARMA2_SW 0x004c2550
+// FUNCTION: CARMA2_CHEAT 0x004cb940
 tPhysics_joint* C2_HOOK_FASTCALL AllocatePhysicsJoint(int pCount_limits, int pType) {
     return BrMemAllocate(offsetof(tPhysics_joint, limits) + pCount_limits * sizeof(tPhysics_joint_limit), (br_uint_8)pType);
 }
@@ -1305,12 +1517,14 @@ tPhysics_joint* C2_HOOK_FASTCALL ClonePhysicsJoint(const tPhysics_joint* pJoint,
 
 // FUNCTION: CARMA2_HW 0x004c5e70
 // FUNCTION: CARMA2_SW 0x004c25a0
+// FUNCTION: CARMA2_CHEAT 0x004cb990
 void C2_HOOK_FASTCALL FreeShape(void* pData) {
     BrMemFree(pData);
 }
 
 // FUNCTION: CARMA2_HW 0x004c5e80
 // FUNCTION: CARMA2_SW 0x004c25b0
+// FUNCTION: CARMA2_CHEAT 0x004cb9a0
 void C2_HOOK_FASTCALL FreeShapeList(tPhysics_shape *pShape) {
 
     if (pShape->common.next != NULL) {
@@ -1321,6 +1535,7 @@ void C2_HOOK_FASTCALL FreeShapeList(tPhysics_shape *pShape) {
 
 // FUNCTION: CARMA2_HW 0x004c5ea0
 // FUNCTION: CARMA2_SW 0x004c25d0
+// FUNCTION: CARMA2_CHEAT 0x004cb9c0
 void C2_HOOK_FASTCALL FreePhysicsJoint(tPhysics_joint* pJoint) {
 
     BrMemFree(pJoint);
@@ -1328,6 +1543,7 @@ void C2_HOOK_FASTCALL FreePhysicsJoint(tPhysics_joint* pJoint) {
 
 // FUNCTION: CARMA2_HW 0x004c5eb0
 // FUNCTION: CARMA2_SW 0x004c25e0
+// FUNCTION: CARMA2_CHEAT 0x004cb9d0
 void C2_HOOK_FASTCALL GetBoundsFromPointList(const br_vector3* pVertices, int pCount_vertices, br_bounds3* pBounds) {
     int i;
 
@@ -1348,6 +1564,7 @@ void C2_HOOK_FASTCALL GetBoundsFromPointList(const br_vector3* pVertices, int pC
 
 // FUNCTION: CARMA2_HW 0x004c5f20
 // FUNCTION: CARMA2_SW 0x004c2650
+// FUNCTION: CARMA2_CHEAT 0x004cba40
 void C2_HOOK_FASTCALL FillInShape(tPhysics_shape* pShape) {
     int i;
     tPhysicsError error;
@@ -1402,14 +1619,42 @@ void C2_HOOK_FASTCALL FillInShape(tPhysics_shape* pShape) {
     }
 }
 
-// STUB: CARMA2_HW 0x004c60a0
-// STUB: CARMA2_SW 0x004c27d0
+// FUNCTION: CARMA2_HW 0x004c60a0
+// FUNCTION: CARMA2_SW 0x004c27d0
+// FUNCTION: CARMA2_CHEAT 0x004cbbc0
 void C2_HOOK_FASTCALL UpdateCollisionObject(tPhysics_object* pCollision_info) {
-    NOT_IMPLEMENTED();
+    tPhysics_shape* shape;
+    tPhysics_shape* current;
+    br_scalar radius;
+
+    shape = pCollision_info->shape;
+    if (shape == NULL) {
+        return;
+    }
+    pCollision_info->bb1 = shape->common.bb;
+
+    for (current = shape->common.next; current != NULL; current = current->common.next) {
+        int i;
+
+        for (i = 0; i < 3; i++) {
+
+            pCollision_info->bb1.min.v[i] = pCollision_info->bb1.min.v[i] < current->common.bb.min.v[i] ? pCollision_info->bb1.min.v[i] : current->common.bb.min.v[i];
+            pCollision_info->bb1.max.v[i] = pCollision_info->bb1.max.v[i] > current->common.bb.max.v[i] ? pCollision_info->bb1.max.v[i] : current->common.bb.max.v[i];
+        }
+    }
+    pCollision_info->bb2 = pCollision_info->bb1;
+
+    pCollision_info->radius_squared = 0.0f
+            + MAX(REC2_SQR(pCollision_info->bb2.min.v[0]), REC2_SQR(pCollision_info->bb2.max.v[0]))
+            + MAX(REC2_SQR(pCollision_info->bb2.min.v[1]), REC2_SQR(pCollision_info->bb2.max.v[1]))
+            + MAX(REC2_SQR(pCollision_info->bb2.min.v[2]), REC2_SQR(pCollision_info->bb2.max.v[2]));
+    radius = (br_scalar)sqrt(pCollision_info->radius_squared);
+    pCollision_info->radius = radius;
 }
 
 // FUNCTION: CARMA2_HW 0x004c61c0
 // FUNCTION: CARMA2_SW 0x004c28f0
+// FUNCTION: CARMA2_CHEAT 0x004cbce0
 void C2_NORETURN C2_HOOK_FASTCALL PhysicsError(tPhysicsError pError, const char* pMessage) {
 
     if (gPhysics_error_cb != NULL) {
@@ -1420,12 +1665,14 @@ void C2_NORETURN C2_HOOK_FASTCALL PhysicsError(tPhysicsError pError, const char*
 
 // FUNCTION: CARMA2_HW 0x004c61e0
 // FUNCTION: CARMA2_SW 0x004c2910
+// FUNCTION: CARMA2_CHEAT 0x004cbd00
 void C2_HOOK_FASTCALL PhysicsWarning(const char* pMessage) {
     (void)pMessage;
 }
 
 // FUNCTION: CARMA2_HW 0x004c61f0
 // FUNCTION: CARMA2_SW 0x004c2920
+// FUNCTION: CARMA2_CHEAT 0x004cbd10
 void C2_HOOK_FASTCALL PhysicsSetErrorHandler(tPhysicsError_cbfn* pError_cbfn) {
 
     gPhysics_error_cb = pError_cbfn;
@@ -1433,6 +1680,7 @@ void C2_HOOK_FASTCALL PhysicsSetErrorHandler(tPhysicsError_cbfn* pError_cbfn) {
 
 // FUNCTION: CARMA2_HW 0x004c62e0
 // FUNCTION: CARMA2_SW 0x004c2a10
+// FUNCTION: CARMA2_CHEAT 0x004cbe00
 void C2_HOOK_FASTCALL RepositionAndOrientateChildren(tPhysics_object* pObject, br_matrix34* pParent_matrix) {
     br_matrix34 inverse;
     br_matrix34 parent_matrix;
@@ -1460,6 +1708,7 @@ void C2_HOOK_FASTCALL RepositionAndOrientateChildren(tPhysics_object* pObject, b
 
 // FUNCTION: CARMA2_HW 0x004c63b0
 // FUNCTION: CARMA2_SW 0x004c2ae0
+// FUNCTION: CARMA2_CHEAT 0x004cbed0
 void C2_HOOK_FASTCALL PhysicsAddObject(tPhysics_object* pParent, tPhysics_object* pChild) {
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPhysics_object, next, 0x220);
@@ -1473,6 +1722,7 @@ void C2_HOOK_FASTCALL PhysicsAddObject(tPhysics_object* pParent, tPhysics_object
 
 // FUNCTION: CARMA2_HW 0x004c63d0
 // FUNCTION: CARMA2_SW 0x004c2b00
+// FUNCTION: CARMA2_CHEAT 0x004cbef0
 void C2_HOOK_FASTCALL PhysicsAddObjectList(tPhysics_object* pParent, tPhysics_object* pChild) {
     tPhysics_object* last;
 
@@ -1492,6 +1742,7 @@ void C2_HOOK_FASTCALL PhysicsAddObjectList(tPhysics_object* pParent, tPhysics_ob
 
 // FUNCTION: CARMA2_HW 0x004c6410
 // FUNCTION: CARMA2_SW 0x004c2b40
+// FUNCTION: CARMA2_CHEAT 0x004cbf30
 void C2_HOOK_FASTCALL PhysicsRemoveObject(tPhysics_object* pObject) {
     tPhysics_object* parent;
     tPhysics_object* sibling;
@@ -1512,6 +1763,7 @@ void C2_HOOK_FASTCALL PhysicsRemoveObject(tPhysics_object* pObject) {
 
 // FUNCTION: CARMA2_HW 0x004c6470
 // FUNCTION: CARMA2_SW 0x004c2ba0
+// FUNCTION: CARMA2_CHEAT 0x004cbf90
 int C2_HOOK_FASTCALL PhysicsObjectRecurse(tPhysics_object* pObject, tEnumCollision_cbfn* pCallback, void* pContext) {
     int result;
     tPhysics_object* child;
@@ -1546,6 +1798,7 @@ int C2_HOOK_FASTCALL PhysicsObjectRecurseChildren(tPhysics_object* pObject, tEnu
 
 // FUNCTION: CARMA2_HW 0x004c6510
 // FUNCTION: CARMA2_SW 0x004c2c40
+// FUNCTION: CARMA2_CHEAT 0x004cc030
 void C2_HOOK_FASTCALL InitPhysicsWorkspace(tU8* pBuffer, int pSize) {
 
     gPhysics_buffer1_ptr = pBuffer;
@@ -1561,6 +1814,8 @@ void C2_HOOK_FASTCALL InitPhysicsWorkspace(tU8* pBuffer, int pSize) {
 }
 
 // FUNCTION: CARMA2_HW 0x004b57d0
+// FUNCTION: CARMA2_SW 0x004b1ef0
+// FUNCTION: CARMA2_CHEAT 0x004bb0a0
 int C2_HOOK_FASTCALL FindFacesInBox(tBounds* pBounds, tFace_ref* pFace_list, int pMax_face, tWorld_callbacks* pWorld_callbacks) {
     tU8 cx_min;
     tU8 cz_min;
@@ -1619,6 +1874,7 @@ float C2_HOOK_FASTCALL GetFrictionFromFace(const tFace_ref* pFace) {
 
 // FUNCTION: CARMA2_HW 0x004b5990
 // FUNCTION: CARMA2_SW 0x004b20b0
+// FUNCTION: CARMA2_CHEAT 0x004bb260
 void C2_HOOK_FASTCALL DoPhysicsError(tPhysicsError pError, const char* pMessage) {
     char s[256];
 
@@ -1647,16 +1903,53 @@ void C2_HOOK_FASTCALL DoPhysicsError(tPhysicsError pError, const char* pMessage)
     FatalError(1000 + pError, s);
 }
 
-// ResetMan2
+inline void C2_HOOK_FASTCALL ResetMan2(void) {
+
+    if (gTest_object != NULL) {
+        BrMatrix34Translate(&gTest_object->transform_matrix, -54.0f, 7.1325f, -155.0f);
+        gTest_object->disable_move_rotate = 1;
+        BrVector3SetFloat(&gTest_object->v, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&gTest_object->omega, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&gTest_object->rotate_omega, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&gTest_object->velocity_car_space, 0.0f, 0.0f, 0.0f);
+        ResetObjectList_test(gTest_object->child);
+        PositionChildren(gTest_object);
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004b5aa0
+// FUNCTION: CARMA2_SW 0x004b21c0
+// FUNCTION: CARMA2_CHEAT 0x004bb370
 void C2_HOOK_FASTCALL SetUpTestObjects(void) {
 
 }
 
-// ResetObjectList
+/* The original names this static ResetObjectList too. */
+// FUNCTION: CARMA2_HW 0x004b5c00
+// FUNCTION: CARMA2_SW 0x004b2320
+// FUNCTION: CARMA2_CHEAT 0x004bb4d0
+void C2_HOOK_FASTCALL ResetObjectList_test(tPhysics_object* pObject) {
 
-// ResetMan
+    for (; pObject != NULL; pObject = pObject->next) {
+        BrMatrix34Translate(&pObject->transform_matrix, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&pObject->v, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&pObject->omega, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&pObject->rotate_omega, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&pObject->velocity_car_space, 0.0f, 0.0f, 0.0f);
+        pObject->disable_move_rotate = 1;
+        if (pObject->child != NULL) {
+            ResetObjectList_test(pObject->child);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004b5ab0
+// FUNCTION: CARMA2_SW 0x004b21d0
+// FUNCTION: CARMA2_CHEAT 0x004bb380
+void C2_HOOK_FASTCALL ResetMan(void) {
+
+    ResetMan2();
+}
 
 #if defined(REC2_MATCHING) && defined(_MSC_VER)
 #pragma inline_depth(0)
@@ -1664,6 +1957,7 @@ void C2_HOOK_FASTCALL SetUpTestObjects(void) {
 
 // FUNCTION: CARMA2_HW 0x004b5ca0
 // FUNCTION: CARMA2_SW 0x004b23c0
+// FUNCTION: CARMA2_CHEAT 0x004bb570
 void C2_HOOK_FASTCALL InitPhysics(void) {
 
     PhysicsSetErrorHandler(DoPhysicsError);
@@ -1674,12 +1968,12 @@ void C2_HOOK_FASTCALL InitPhysics(void) {
 #pragma inline_depth()
 #endif
 
-// PointOutOfSightNotAR
+// PointOutOfSightNotAR (moved to 51-smash for inlining purposes)
 
 // CalcCollObjIDFromCarSpec
 
 // CalcCollObjID
 
-// GetCarSpecFromCollObjID
+// GetCarSpecFromCollObjID (moved to 51-smash for inlining purposes)
 
-// GetCollObjFromID
+// GetCollObjFromID (moved to 51-smash for inlining purposes)

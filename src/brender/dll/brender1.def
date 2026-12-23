@@ -140,11 +140,11 @@ EXPORTS
     BrZbSceneRender
     BrZbSceneRenderAdd
     BrZbSceneRenderEnd
-    BrZbsBegin
-    BrZbsSceneRender
-    BrZbsSceneRenderAdd
-    BrZbsSceneRenderBegin
-    BrZbsSceneRenderEnd
+    BrZsbBegin
+    BrZsbSceneRender
+    BrZsbSceneRenderAdd
+    BrZsbSceneRenderBegin
+    BrZsbSceneRenderEnd
     BrZsModelRender
     BrAbort
     BrAddHead

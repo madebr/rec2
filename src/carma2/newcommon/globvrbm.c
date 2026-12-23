@@ -10,341 +10,455 @@
 
 #ifdef REC2_HW
 // GLOBAL: CARMA2_HW 0x0074ca90
+// GLOBAL: CARMA2_CHEAT 0x00754130
 br_actor* gPrat_actor;
 
 // GLOBAL: CARMA2_HW 0x0074cac4
+// GLOBAL: CARMA2_CHEAT 0x00754164
 br_actor* g2d_camera;
 
 // GLOBAL: CARMA2_HW 0x0074cf34
+// GLOBAL: CARMA2_CHEAT 0x007545d4
 br_actor* gPowerupHUD_actor;
 
 // GLOBAL: CARMA2_HW 0x0074ca7c
+// GLOBAL: CARMA2_CHEAT 0x0075411c
 br_actor* gStatbarHUD1_actor;
 
 // GLOBAL: CARMA2_HW 0x0074cab0
+// GLOBAL: CARMA2_CHEAT 0x00754150
 br_actor* gHeadup2_actor;
 
+#endif
+
+// GLOBAL: CARMA2_HW 0x0074cee8
+// GLOBAL: CARMA2_CHEAT 0x00754588
+br_material* gMaterial[2] = { NULL };
+
+#ifdef REC2_HW
 // GLOBAL: CARMA2_HW 0x0074cef0
-br_actor* gHUDsquare_actor;
+// GLOBAL: CARMA2_CHEAT 0x00754590
+br_actor* gHUDsquare_actor = NULL;
 
 // GLOBAL: CARMA2_HW 0x0074cf0c
+// GLOBAL: CARMA2_CHEAT 0x007545ac
 br_actor* gMapHUD_actor;
 
 // GLOBAL: CARMA2_HW 0x0074ca24
+// GLOBAL: CARMA2_CHEAT 0x007540c4
 br_actor* gTimerRightHUD_actor;
 
 // GLOBAL: CARMA2_HW 0x0074ca84
+// GLOBAL: CARMA2_CHEAT 0x00754124
 br_actor* gOffense_actor;
 
 // GLOBAL: CARMA2_HW 0x0074ca40
+// GLOBAL: CARMA2_CHEAT 0x007540e0
 br_actor* gTimerLeftHUD_actor;
 
 // GLOBAL: CARMA2_HW 0x0074ca98
+// GLOBAL: CARMA2_CHEAT 0x00754138
 br_actor* gPower_actor;
 
 // GLOBAL: CARMA2_HW 0x0074ca68
+// GLOBAL: CARMA2_CHEAT 0x00754108
 br_actor* gHUDcurve_actor;
 
 // GLOBAL: CARMA2_HW 0x0074ca58
+// GLOBAL: CARMA2_CHEAT 0x007540f8
 br_actor* gStatbarRightHUD_actor;
 
 // GLOBAL: CARMA2_HW 0x0074cef4
+// GLOBAL: CARMA2_CHEAT 0x00754594
 br_actor* gHeadup_actor;
 
 // GLOBAL: CARMA2_HW 0x0074cf18
+// GLOBAL: CARMA2_CHEAT 0x007545b8
 br_actor* gStatbarHUD5_actor;
 
 // GLOBAL: CARMA2_HW 0x0074cf24
+// GLOBAL: CARMA2_CHEAT 0x007545c4
 br_actor* gDim_actor;
 
 // GLOBAL: CARMA2_HW 0x0074cf80
+// GLOBAL: CARMA2_CHEAT 0x00754620
 br_actor* gArmour_actor;
 
 // GLOBAL: CARMA2_HW 0x0074c9f8
+// GLOBAL: CARMA2_CHEAT 0x00754098
 br_actor* gHUD_root_actor;
 
 // GLOBAL: CARMA2_HW 0x0074ca14
+// GLOBAL: CARMA2_CHEAT 0x007540b4
 br_actor* gStatbarHUD3_actor;
 
 // GLOBAL: CARMA2_HW 0x0074cabc
+// GLOBAL: CARMA2_CHEAT 0x0075415c
 br_actor* gTestFont_actor;
 
 
 // GLOBAL: CARMA2_HW 0x0074cefc
+// GLOBAL: CARMA2_CHEAT 0x0075459c
 br_model* gPrat_model;
 
 // GLOBAL: CARMA2_HW 0x0074ca78
+// GLOBAL: CARMA2_CHEAT 0x00754118
 br_model* gMapHUD_model;
 
 // GLOBAL: CARMA2_HW 0x0074cf6c
+// GLOBAL: CARMA2_CHEAT 0x0075460c
 br_model* gStatbarRightHUD_model;
 
 // GLOBAL: CARMA2_HW 0x0074cf54
+// GLOBAL: CARMA2_CHEAT 0x007545f4
 br_model* gTestFont_model;
 
 // GLOBAL: CARMA2_HW 0x0074caa0
+// GLOBAL: CARMA2_CHEAT 0x00754140
 br_model* gHeadup_model;
 
 // GLOBAL: CARMA2_HW 0x0074ca3c
+// GLOBAL: CARMA2_CHEAT 0x007540dc
 br_model* gHUDsquare_model;
 
 // GLOBAL: CARMA2_HW 0x0074cad8
+// GLOBAL: CARMA2_CHEAT 0x00754178
 br_model* gTimerRightHUD_model;
 
 // GLOBAL: CARMA2_HW 0x0074ca64
+// GLOBAL: CARMA2_CHEAT 0x00754104
 br_model* gOffence_model;
 
 // GLOBAL: CARMA2_HW 0x0074cf88
+// GLOBAL: CARMA2_CHEAT 0x00754628
 br_model* gTimerLeftHUD_model;
 
 // GLOBAL: CARMA2_HW 0x0074cee0
+// GLOBAL: CARMA2_CHEAT 0x00754580
 br_model* gPower_model;
 
 // GLOBAL: CARMA2_HW 0x0074ca88
+// GLOBAL: CARMA2_CHEAT 0x00754128
 br_model* gStatbarHUD5_model;
 
 // GLOBAL: CARMA2_HW 0x0074cf44
+// GLOBAL: CARMA2_CHEAT 0x007545e4
 br_model* gStatbarHUD3_model;
 
 // GLOBAL: CARMA2_HW 0x0074ca50
+// GLOBAL: CARMA2_CHEAT 0x007540f0
 br_model* gStatbarHUD1_model;
 
 // GLOBAL: CARMA2_HW 0x0074cf4c
+// GLOBAL: CARMA2_CHEAT 0x007545ec
 br_model* gPowerupHUD_model;
 
 // GLOBAL: CARMA2_HW 0x0074cf3c
+// GLOBAL: CARMA2_CHEAT 0x007545dc
 br_model* gHeadup2_model;
 
 // GLOBAL: CARMA2_HW 0x0074ca70
+// GLOBAL: CARMA2_CHEAT 0x00754110
 br_model* gDim_model;
 
 // GLOBAL: CARMA2_HW 0x0074cef8
+// GLOBAL: CARMA2_CHEAT 0x00754598
 br_model* gHUDcurve_model;
 
 // GLOBAL: CARMA2_HW 0x0074cf08
+// GLOBAL: CARMA2_CHEAT 0x007545a8
 br_model* gArmour_model;
 
 
 // GLOBAL: CARMA2_HW 0x0074cf78
+// GLOBAL: CARMA2_CHEAT 0x00754618
 br_material* gPowerupHUD_material;
 
 // GLOBAL: CARMA2_HW 0x0074cf28
+// GLOBAL: CARMA2_CHEAT 0x007545c8
 br_material* gTestFont_material;
 
 // GLOBAL: CARMA2_HW 0x0074ca38
+// GLOBAL: CARMA2_CHEAT 0x007540d8
 br_material* gArmour_material;
 
 // GLOBAL: CARMA2_HW 0x0074cf14
+// GLOBAL: CARMA2_CHEAT 0x007545b4
 br_material* gStatbarHUD1_material;
 
 // GLOBAL: CARMA2_HW 0x0074c9fc
+// GLOBAL: CARMA2_CHEAT 0x0075409c
 br_material* gStatbarHUD5_material;
 
 // GLOBAL: CARMA2_HW 0x0074cf50
+// GLOBAL: CARMA2_CHEAT 0x007545f0
 br_material* gHeadup_material;
 
 // GLOBAL: CARMA2_HW 0x0074cacc
+// GLOBAL: CARMA2_CHEAT 0x0075416c
 br_material* gStatbarHUD3_material;
 
 // GLOBAL: CARMA2_HW 0x0074ca9c
+// GLOBAL: CARMA2_CHEAT 0x0075413c
 br_material* gOffence_material;
 
 // GLOBAL: CARMA2_HW 0x0074cf58
+// GLOBAL: CARMA2_CHEAT 0x007545f8
 br_material* gPower_material;
 
 // GLOBAL: CARMA2_HW 0x0074ca8c
+// GLOBAL: CARMA2_CHEAT 0x0075412c
 br_material* gStatbarRightHUD_material;
 
 // GLOBAL: CARMA2_HW 0x0074ca30
+// GLOBAL: CARMA2_CHEAT 0x007540d0
 br_material* gPrat_material;
 
 // GLOBAL: CARMA2_HW 0x0074caa4
+// GLOBAL: CARMA2_CHEAT 0x00754144
 br_material* gHUDcurve_material;
 
 // GLOBAL: CARMA2_HW 0x0074cf70
+// GLOBAL: CARMA2_CHEAT 0x00754610
 br_material* gMapHUD_material;
 
 // GLOBAL: CARMA2_HW 0x0074cf1c
+// GLOBAL: CARMA2_CHEAT 0x007545bc
 br_material* gHeadup2_material;
 
 // GLOBAL: CARMA2_HW 0x0074cac0
+// GLOBAL: CARMA2_CHEAT 0x00754160
 br_material* gTimerRightHUD_material;
 
 // GLOBAL: CARMA2_HW 0x0074cad4
+// GLOBAL: CARMA2_CHEAT 0x00754174
 br_material* gDim_material;
 
 // GLOBAL: CARMA2_HW 0x0074cf40
+// GLOBAL: CARMA2_CHEAT 0x007545e0
 br_material* gHUDsquare_material;
 
 // GLOBAL: CARMA2_HW 0x0074cf64
+// GLOBAL: CARMA2_CHEAT 0x00754604
 br_material* gTimerLeftHUD_material;
 
 
 // GLOBAL: CARMA2_HW 0x00655e64
+// GLOBAL: CARMA2_CHEAT 0x0065c6e4
 int gHeadup_dim_w = 0xc0;
 
 // GLOBAL: CARMA2_HW 0x00655e68
+// GLOBAL: CARMA2_CHEAT 0x0065c6e8
 int gHeadup_dim_h = 0x26;
 
 // GLOBAL: CARMA2_HW 0x00655e6c
+// GLOBAL: CARMA2_CHEAT 0x0065c6ec
 int gHeadup_dim_x = 0x44;
 
 // GLOBAL: CARMA2_HW 0x00655e70
+// GLOBAL: CARMA2_CHEAT 0x0065c6f0
 int gHeadup_dim_y = 0x1b3;
 
 
 // GLOBAL: CARMA2_HW 0x00655e74
+// GLOBAL: CARMA2_CHEAT 0x0065c6f4
 int gHeadup2_dim_w = 0xb8;
 
 // GLOBAL: CARMA2_HW 0x00655e78
+// GLOBAL: CARMA2_CHEAT 0x0065c6f8
 int gHeadup2_dim_h = 0x17;
 
 // GLOBAL: CARMA2_HW 0x00655e7c
+// GLOBAL: CARMA2_CHEAT 0x0065c6fc
 int gHeadup2_dim_x = 0x124;
 
 // GLOBAL: CARMA2_HW 0x00655e80
+// GLOBAL: CARMA2_CHEAT 0x0065c700
 int gHeadup2_dim_y = 0x1c3;
 
 
 // GLOBAL: CARMA2_HW 0x00655e84
+// GLOBAL: CARMA2_CHEAT 0x0065c704
 int gPowerupHUD_dim_w = 0x40;
 
 // GLOBAL: CARMA2_HW 0x00655e88
-int gPowerupHUD_dim_h = 0x40;
+// GLOBAL: CARMA2_CHEAT 0x0065c708
+int gPowerupHUD_dim_h = 0x100;
 
 // GLOBAL: CARMA2_HW 0x00655e8c
+// GLOBAL: CARMA2_CHEAT 0x0065c70c
 int gPowerupHUD_dim_x = 0xa;
 
 // GLOBAL: CARMA2_HW 0x00655e90
+// GLOBAL: CARMA2_CHEAT 0x0065c710
 int gPowerupHUD_dim_y = 0x8c;
 
 
 // GLOBAL: CARMA2_HW 0x00655e94
+// GLOBAL: CARMA2_CHEAT 0x0065c714
 int gStatbarHUD1_dim_w = 0x80;
 
 // GLOBAL: CARMA2_HW 0x00655e98
+// GLOBAL: CARMA2_CHEAT 0x0065c718
 int gStatbarHUD1_dim_h = 0x80;
 
 // GLOBAL: CARMA2_HW 0x0068b8f0
+// GLOBAL: CARMA2_CHEAT 0x00693194
 int gStatbarHUD1_dim_x;
 
 // GLOBAL: CARMA2_HW 0x0068b8f4
+// GLOBAL: CARMA2_CHEAT 0x00693198
 int gStatbarHUD1_dim_y;
 
 
 // GLOBAL: CARMA2_HW 0x00655eac
+// GLOBAL: CARMA2_CHEAT 0x0065c72c
 int gStatbarHUD3_dim_w = 0x8e;
 
 // GLOBAL: CARMA2_HW 0x00655eb0
+// GLOBAL: CARMA2_CHEAT 0x0065c730
 int gStatbarHUD3_dim_h = 0x26;
 
 // GLOBAL: CARMA2_HW 0x00655eb4
+// GLOBAL: CARMA2_CHEAT 0x0065c734
 int gStatbarHUD3_dim_x = 0x80;
 
 // GLOBAL: CARMA2_HW 0x00655eb8
+// GLOBAL: CARMA2_CHEAT 0x0065c738
 int gStatbarHUD3_dim_y = 0xa;
 
 
 // GLOBAL: CARMA2_HW 0x00655ebc
+// GLOBAL: CARMA2_CHEAT 0x0065c73c
 int gHUDsquare_dim_w = 0x80;
 
 // GLOBAL: CARMA2_HW 0x00655ec0
+// GLOBAL: CARMA2_CHEAT 0x0065c740
 int gHUDsquare_dim_h = 0x40;
 
 // GLOBAL: CARMA2_HW 0x00655ec4
-int gHUDsquare_dim_x = 0x40;
+// GLOBAL: CARMA2_CHEAT 0x0065c744
+int gHUDsquare_dim_x = 0x180;
 
 // GLOBAL: CARMA2_HW 0x0068b8f8
+// GLOBAL: CARMA2_CHEAT 0x0069319c
 int gHUDsquare_dim_y;
 
 
 // GLOBAL: CARMA2_HW 0x00655ec8
+// GLOBAL: CARMA2_CHEAT 0x0065c748
 int gStatbarHUD5_dim_w = 0x40;
 
 // GLOBAL: CARMA2_HW 0x00655ecc
+// GLOBAL: CARMA2_CHEAT 0x0065c74c
 int gStatbarHUD5_dim_h = 0x80;
 
 // GLOBAL: CARMA2_HW 0x00655ed0
+// GLOBAL: CARMA2_CHEAT 0x0065c750
 int gStatbarHUD5_dim_x = 0x240;
 
 // GLOBAL: CARMA2_HW 0x0068b8fc
+// GLOBAL: CARMA2_CHEAT 0x006931a0
 int gStatbarHUD5_dim_y;
 
 
 // GLOBAL: CARMA2_HW 0x00655eec
+// GLOBAL: CARMA2_CHEAT 0x0065c76c
 int gStatbarRightHUD_dim_w = 0xb2;
 
 // GLOBAL: CARMA2_HW 0x00655ef0
+// GLOBAL: CARMA2_CHEAT 0x0065c770
 int gStatbarRightHUD_dim_h = 0x26;
 
 // GLOBAL: CARMA2_HW 0x00655ef4
+// GLOBAL: CARMA2_CHEAT 0x0065c774
 int gStatbarRightHUD_dim_x = 0x18e;
 
 // GLOBAL: CARMA2_HW 0x00655ef8
+// GLOBAL: CARMA2_CHEAT 0x0065c778
 int gStatbarRightHUD_dim_y = 0xa;
 
 
 // GLOBAL: CARMA2_HW 0x00655ed4
+// GLOBAL: CARMA2_CHEAT 0x0065c754
 int gTimerLeftHUD_dim_w = 0x40;
 
 // GLOBAL: CARMA2_HW 0x00655ed8
+// GLOBAL: CARMA2_CHEAT 0x0065c758
 int gTimerLeftHUD_dim_h = 0x40;
 
 // GLOBAL: CARMA2_HW 0x00655edc
+// GLOBAL: CARMA2_CHEAT 0x0065c75c
 int gTimerLeftHUD_dim_x = 0x10e;
 
 // GLOBAL: CARMA2_HW 0x0068b900
+// GLOBAL: CARMA2_CHEAT 0x006931a4
 int gTimerLeftHUD_dim_y;
 
-
 // GLOBAL: CARMA2_HW 0x00655ee0
+// GLOBAL: CARMA2_CHEAT 0x0065c760
 int gTimerRightHUD_dim_w = 0x40;
 
 // GLOBAL: CARMA2_HW 0x00655ee4
+// GLOBAL: CARMA2_CHEAT 0x0065c764
 int gTimerRightHUD_dim_h = 0x40;
 
 // GLOBAL: CARMA2_HW 0x00655ee8
+// GLOBAL: CARMA2_CHEAT 0x0065c768
 int gTimerRightHUD_dim_x = 0x14e;
 
 // GLOBAL: CARMA2_HW 0x0068b904
+// GLOBAL: CARMA2_CHEAT 0x006931a8
 int gTimerRightHUD_dim_y;
 
 
 // GLOBAL: CARMA2_HW 0x00655f0c
+// GLOBAL: CARMA2_CHEAT 0x0065c78c
 int gArmour_dim_w = 0x80;
 
 // GLOBAL: CARMA2_HW 0x00655f10
+// GLOBAL: CARMA2_CHEAT 0x0065c790
 int gArmour_dim_h = 0x10;
 
 // GLOBAL: CARMA2_HW 0x00655f14
+// GLOBAL: CARMA2_CHEAT 0x0065c794
 int gArmour_dim_x = 0x95;
 
 // GLOBAL: CARMA2_HW 0x00655f18
+// GLOBAL: CARMA2_CHEAT 0x0065c798
 int gArmour_dim_y = 0x31;
 
 
 // GLOBAL: CARMA2_HW 0x00655f1c
+// GLOBAL: CARMA2_CHEAT 0x0065c79c
 int gPower_dim_w = 0x80;
 
 // GLOBAL: CARMA2_HW 0x00655f20
+// GLOBAL: CARMA2_CHEAT 0x0065c7a0
 int gPower_dim_h = 0x10;
 
 // GLOBAL: CARMA2_HW 0x00655f24
+// GLOBAL: CARMA2_CHEAT 0x0065c7a4
 int gPower_dim_x = 0x12a;
 
 // GLOBAL: CARMA2_HW 0x00655f28
+// GLOBAL: CARMA2_CHEAT 0x0065c7a8
 int gPower_dim_y = 0x31;
 
 
 // GLOBAL: CARMA2_HW 0x00655f2c
+// GLOBAL: CARMA2_CHEAT 0x0065c7ac
 int gOffence_dim_w = 0x80;
 
 // GLOBAL: CARMA2_HW 0x00655f30
+// GLOBAL: CARMA2_CHEAT 0x0065c7b0
 int gOffence_dim_h = 0x10;
 
 // GLOBAL: CARMA2_HW 0x00655f34
+// GLOBAL: CARMA2_CHEAT 0x0065c7b4
 int gOffence_dim_x = 0x1c0;
 
 // GLOBAL: CARMA2_HW 0x00655f38
+// GLOBAL: CARMA2_CHEAT 0x0065c7b8
 int gOffence_dim_y = 0x31;
 #endif

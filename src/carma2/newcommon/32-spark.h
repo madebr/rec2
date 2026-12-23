@@ -24,6 +24,7 @@ extern tSmash_vertex gSmash_glass_fragments[200];
 extern int gNum_dust_tables;
 extern int gSpark_flags;
 extern br_pixelmap* gIt_shade_table;
+extern int gAFE_color_cycle;
 extern int gSmoke_flags;
 extern int gSmoke_num;
 extern tSmoke gSmoke[25];
@@ -52,7 +53,7 @@ extern br_model* gSplash_model;
 extern br_pixelmap* gFog_shade_table;
 extern br_pixelmap* gAcid_shade_table;
 
-// DrawDot
+extern void C2_HOOK_FASTCALL DrawDot(br_scalar z, tU8* scr_ptr, tU16* depth_ptr, tU8* shade_ptr);
 
 // SetWorldToScreen
 
@@ -86,11 +87,11 @@ extern void C2_HOOK_FASTCALL CreateShrapnelShower2(const br_vector3* pPosition, 
 
 extern void C2_HOOK_FASTCALL CreateShrapnelShowerWorld(const br_vector3* pPosition, const br_vector3* pVelocity, const br_vector3* pDirection, br_scalar pStrength, int pMaterialCount, br_material** pMaterials);
 
-// CreateShrapnelShower
+extern void C2_HOOK_FASTCALL CreateShrapnelShower(const br_vector3* pPosition, const br_vector3* pVelocity, const br_vector3* pDirection, br_scalar pStrength, tCar_spec* pCar1, tCar_spec* pCar2);
 
 // random
 
-// InitShrapnel
+extern void C2_HOOK_FASTCALL InitShrapnel(void);
 
 extern void C2_HOOK_FASTCALL LoadInShrapnel(void);
 
@@ -112,27 +113,35 @@ extern void C2_HOOK_FASTCALL DoCamouflageThing(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL DoSolidGraniteThing(tCar_spec* pCar);
 
-// DoTrueColModelThing
+#ifdef REC2_HW
+extern void C2_HOOK_CDECL DoTrueColModelThing(br_actor* pActor, br_model* pModel, br_material* pMaterial, void* pArg4, br_uint_8 pArg5, int pArg6);
 
-// SetFoxModelCallback
+extern int C2_HOOK_FASTCALL SetFoxModelCallback(br_model* pModel);
 
 extern int C2_HOOK_FASTCALL ResetFoxModelCallback(br_model* pModel);
 
 extern int C2_HOOK_FASTCALL ResetFoxLighting(br_material* pMaterial);
 
-// CancelAlternateFoxEffect
+extern void C2_HOOK_FASTCALL CancelAlternateFoxEffect(tCar_spec* pCar_spec);
 
-// SetFoxLighting
+extern int C2_HOOK_FASTCALL SetFoxLighting(br_material* pMaterial);
 
-// SetupAlternateFoxEffect
+extern void C2_HOOK_FASTCALL SetupAlternateFoxEffect(tCar_spec* pCar_spec);
+#endif
+
+#ifdef REC2_SW
+extern void C2_HOOK_CDECL DoModelThing(br_actor* pActor, br_model* pModel, br_material* pMaterial, void* pArg4, br_uint_8 pArg5, int pArg6);
+
+extern void C2_HOOK_FASTCALL SetModelShade(br_model* pModel, br_pixelmap* pIndex_shade, int pArg3);
+#endif
 
 extern int C2_HOOK_FASTCALL RestorePixelmap(br_material* pMaterial);
 
 extern void C2_HOOK_FASTCALL RestoreCarPixelmaps(tCar_spec* pCar);
 
-// MungeShrapnel
+extern void C2_HOOK_FASTCALL MungeShrapnel(tU32 pTime);
 
-// DrMatrix34Rotate
+extern void C2_HOOK_FASTCALL DrMatrix34Rotate(br_matrix34* mat, br_angle r, const br_vector3* a);
 
 extern int C2_HOOK_CDECL CmpSmokeZ(const void* p1, const void* p2);
 
@@ -148,7 +157,7 @@ extern void C2_HOOK_FASTCALL RenderRecordedSmokeCircles(void);
 
 // ReplaySmoke
 
-// GenerateContinuousSmoke
+extern void C2_HOOK_FASTCALL GenerateContinuousSmoke(tCar_spec* pCar, int pWheel, tU32 pTime);
 
 // RenderSmoke
 
@@ -188,11 +197,11 @@ extern void C2_HOOK_FASTCALL InitFlame(void);
 
 extern void C2_HOOK_FASTCALL InitSplash(FILE* pF);
 
-// DisposeSplash
+extern void C2_HOOK_FASTCALL DisposeSplash(void);
 
 // DrawTheGlow
 
-// PipeInstantUnSmudge
+extern void C2_HOOK_FASTCALL PipeInstantUnSmudge(tCar_spec* pCar_spec);
 
 extern void C2_HOOK_FASTCALL SmudgeCar(tCar_spec* pCar, int pFire_point);
 
@@ -218,7 +227,7 @@ extern void C2_HOOK_FASTCALL GeneralCreateSplash(tPhysics_object* pObject, const
 
 extern void C2_HOOK_FASTCALL CreateSplash(tPhysics_object* pObject, tU32 pTime);
 
-// GetVelocitiesFromMatrices
+extern void C2_HOOK_FASTCALL GetVelocitiesFromMatrices(br_vector3* pVel, br_vector3* pRot, br_matrix34* pMat_now, br_matrix34* pMat_prev, tU32 pTime);
 
 // MungeSplash
 
@@ -226,13 +235,19 @@ extern void C2_HOOK_FASTCALL GetSmokeShadeTables(FILE* pF);
 
 extern void C2_HOOK_FASTCALL FreeSmokeShadeTables(void);
 
-// LoadInKevStuff
+extern void C2_HOOK_FASTCALL LoadInKevStuff(FILE* pF);
 
-// DisposeKevStuff
+extern void C2_HOOK_FASTCALL DisposeKevStuff(void);
 
 extern void C2_HOOK_FASTCALL DisposeKevStuffCar(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL MakeCarIt(tCar_spec* pCar);
+
+#ifdef REC2_SW
+extern void C2_HOOK_FASTCALL FoxifyModel(br_model *pModel);
+
+extern intptr_t C2_HOOK_CDECL FoxifyModelCB(br_actor* pActor, void* pContext);
+#endif
 
 extern void C2_HOOK_FASTCALL StopCarBeingIt(tCar_spec* pCar);
 
@@ -242,13 +257,19 @@ extern intptr_t C2_HOOK_CDECL ForEveryActorMaterial(br_actor* pActor, void* pCon
 
 extern intptr_t C2_HOOK_CDECL ForEveryActorMaterialNoGrooves(br_actor* pActor, void* pContext);
 
+#ifdef REC2_SW
+extern void C2_HOOK_FASTCALL UnFoxifyModel(br_model *pModel);
+
+extern intptr_t C2_HOOK_CDECL UnFoxifyModelCB(br_actor* pActor, void* pContext);
+#endif
+
 extern void C2_HOOK_FASTCALL ForEveryCarMaterial(tCar_spec* pCar_spec, tMaterialMaybeUpdate_cbfn* pCallback, int pGrooves);
 
 // ForEveryCarModelCB
 
 extern intptr_t C2_HOOK_CDECL ForEveryCarModelCB(br_actor* pActor, void *pContext);
 
-// ForEveryCarModel
+extern void C2_HOOK_FASTCALL ForEveryCarModel(tCar_spec* pCar_spec, int (C2_HOOK_FASTCALL* pCallback)(br_model*), int pGrooves);
 
 extern int C2_HOOK_FASTCALL MightBlendifyMaterial(br_material* pMaterial, int pBlend_factor);
 
@@ -262,13 +283,13 @@ extern void C2_HOOK_FASTCALL UnBlendifyCar(tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL IsCarSmoking(tCar_spec* pCar);
 
-// ClearSplashReplay
+extern void C2_HOOK_FASTCALL ClearSplashReplay(uintptr_t pObject);
 
 extern void* C2_HOOK_FASTCALL GetSplashIndex(tPhysics_object* pObject);
 
-// ClearSplashes
+extern void C2_HOOK_FASTCALL ClearSplashes(tPhysics_object* pObject);
 
-// AdjustSplashReplay
+extern void C2_HOOK_FASTCALL AdjustSplashReplay(void* pObject, int pType, float pWater_density, br_vector3* pNormal, br_bounds3* pBounds);
 
 extern void C2_HOOK_FASTCALL InitReplaySplashes(void);
 

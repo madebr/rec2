@@ -1,3 +1,7 @@
 address,type,name
 0x0054d036,library,_DirectSoundCreate@12
 0x0054d03c,library,_DirectInputCreateA@16
+0x0054d310,global,c_dfDIJoystick
+0x0054e330,global,c_dfDIKeyboard
+0x0058b398,global,IID_IDirectInputDevice2A
+0x0058b488,global,GUID_SysKeyboard

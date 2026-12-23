@@ -9,18 +9,19 @@
 #include "72-interface-wrecks.h"
 
 #include "72-interface.h"
+#include "72-interface-main.h"
 
 
 // GLOBAL: CARMA2_HW 0x005f8e68
 // GLOBAL: CARMA2_SW 0x005f3d98
+// GLOBAL: CARMA2_CHEAT 0x005ff6e8
 tFrontend_spec gFrontend_WRECKS = {
-#if 0 // FIXME: enable this
     "Wrecks",
     0,
     12,
     WrecksInFunc,
     WrecksOutFunc,
-    WrecksUpdateFunc,
+    NULL /* FIXME: WrecksUpdateFunc */,
     &gFrontend_MAIN,
     0,
     0,
@@ -42,7 +43,4 @@ tFrontend_spec gFrontend_WRECKS = {
         { 0x7,   temp,              NULL, 1, 0, 0, 0, 0, 0, 0, 1, 1, },
         { 0x402, temp,              NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1, },
     }
-#else
-    0
-#endif
 };

@@ -19,7 +19,12 @@ void* C2_HOOK_FASTCALL S3MemAllocate(br_size_t size, br_uint_8 type);
 
 void C2_HOOK_FASTCALL S3MemFree(void* p);
 
+#ifdef REC2_V101A
+FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath);
+#endif
+#ifdef REC2_V102A
 FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath, const char* pMode);
+#endif
 
 int C2_HOOK_FASTCALL S3GetFileSize(FILE *pF);
 

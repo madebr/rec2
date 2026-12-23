@@ -26,60 +26,91 @@
 
 // GLOBAL: CARMA2_HW 0x006b3380
 // GLOBAL: CARMA2_SW 0x006acae0
+// GLOBAL: CARMA2_CHEAT 0x006baa20
 char gPathNetworkIni[240];
 
 // GLOBAL: CARMA2_HW 0x006ad4c4
 // GLOBAL: CARMA2_SW 0x006a6c4c
+// GLOBAL: CARMA2_CHEAT 0x006b4b50
 int gPathNetworkIniValid;
 
 // GLOBAL: CARMA2_HW 0x006ac12c
+// GLOBAL: CARMA2_SW 0x006a567c
+// GLOBAL: CARMA2_CHEAT 0x006b37bc
 tU16 gIpx_sock_addr;
 
 // GLOBAL: CARMA2_HW 0x006ac310
 // GLOBAL: CARMA2_SW 0x006a5860
+// GLOBAL: CARMA2_CHEAT 0x006b39a0
 struct sockaddr gLocal_address;
 
 // GLOBAL: CARMA2_HW 0x006abf08
+// GLOBAL: CARMA2_SW 0x006a5458
+// GLOBAL: CARMA2_CHEAT 0x006b3598
 struct sockaddr gLocal_address_2;
 
 // GLOBAL: CARMA2_HW 0x006ac358
+// GLOBAL: CARMA2_SW 0x006a58a8
+// GLOBAL: CARMA2_CHEAT 0x006b39e8
 struct sockaddr* gPtr_local_address; /* FIXME: rename to gLocal_addr_ipx? */
 
 // GLOBAL: CARMA2_HW 0x006ac118
+// GLOBAL: CARMA2_SW 0x006a5668
+// GLOBAL: CARMA2_CHEAT 0x006b37a8
 struct sockaddr gListen_address;
 
 // GLOBAL: CARMA2_HW 0x006ac340
+// GLOBAL: CARMA2_SW 0x006a5890
+// GLOBAL: CARMA2_CHEAT 0x006b39d0
 struct sockaddr* gPtr_listen_address;  /* FIXME: rename to gRemote_addr_ipx? */
 
 // GLOBAL: CARMA2_HW 0x006ac300
+// GLOBAL: CARMA2_SW 0x006a5850
+// GLOBAL: CARMA2_CHEAT 0x006b3990
 struct sockaddr gBroadcast_address;
 
 // GLOBAL: CARMA2_HW 0x006ac348
 struct sockaddr gLast_received_addr;
 
 // GLOBAL: CARMA2_HW 0x006abf00
+// GLOBAL: CARMA2_SW 0x006a5450
+// GLOBAL: CARMA2_CHEAT 0x006b3590
 struct sockaddr* gPtr_broadcast_address;
 
 // GLOBAL: CARMA2_HW 0x006ac170
+// GLOBAL: CARMA2_SW 0x006a56c0
+// GLOBAL: CARMA2_CHEAT 0x006b3800
 WSADATA gWSA_data;
 
 // GLOBAL: CARMA2_HW 0x006619b0
+// GLOBAL: CARMA2_SW 0x0065c2a0
+// GLOBAL: CARMA2_CHEAT 0x00669214
 SOCKET gSocket = SOCKET_ERROR;
 
 // GLOBAL: CARMA2_HW 0x006ac320
+// GLOBAL: CARMA2_SW 0x006a5870
+// GLOBAL: CARMA2_CHEAT 0x006b39b0
 char gLocal_address_text[32];
 
 // GLOBAL: CARMA2_HW 0x006ac128
+// GLOBAL: CARMA2_SW 0x006a5678
+// GLOBAL: CARMA2_CHEAT 0x006b37b8
 int gNumber_of_networks;
 
 // GLOBAL: CARMA2_HW 0x006abf04
+// GLOBAL: CARMA2_SW 0x006a5454
+// GLOBAL: CARMA2_CHEAT 0x006b3594
 int gMsg_header_strlen;
 
 // GLOBAL: CARMA2_HW 0x006ac578
+// GLOBAL: CARMA2_SW 0x006a5ac8
+// GLOBAL: CARMA2_CHEAT 0x006b3c08
 int gSpecial_server;
 
 // GLOBAL: CARMA2_HW 0x006ac130
-char gIpx_network_numbers [16][4];
+// GLOBAL: CARMA2_SW 0x006a5680
+// GLOBAL: CARMA2_CHEAT 0x006b37c0
+char gIpx_network_numbers[16][4];
 
 // GLOBAL: CARMA2_HW 0x006ac360
 char gSend_buffer[512];
@@ -89,14 +120,17 @@ char gReceive_buffer[512];
 
 // GLOBAL: CARMA2_HW 0x006ac35c
 // GLOBAL: CARMA2_SW 0x006a58ac
+// GLOBAL: CARMA2_CHEAT 0x006b39ec
 int gNumber_of_hosts;
 
 // GLOBAL: CARMA2_HW 0x006ac574
 // GLOBAL: CARMA2_SW 0x006a5ac4
+// GLOBAL: CARMA2_CHEAT 0x006b3c04
 tPD_net_game_info* gJoinable_games;
 
 // FUNCTION: CARMA2_HW 0x0051a190
 // FUNCTION: CARMA2_SW 0x00513c70
+// FUNCTION: CARMA2_CHEAT 0x0051f8b0
 void C2_HOOK_FASTCALL PDNetObtainSystemUserName(char* pName, int pMax_length) {
     char buffer[16];
     DWORD size;
@@ -116,71 +150,80 @@ void C2_HOOK_FASTCALL PDNetObtainSystemUserName(char* pName, int pMax_length) {
 
 // FUNCTION: CARMA2_HW 0x0051a010
 // FUNCTION: CARMA2_SW 0x00513af0
+// FUNCTION: CARMA2_CHEAT 0x0051f730
 void C2_HOOK_FASTCALL NetNowIPXLocalTarget2String(char* pString, struct sockaddr* pSock_addr) {
+    SOCKADDR_IPX* addr;
+
+    addr = (SOCKADDR_IPX*)pSock_addr;
 
     sprintf(pString,
         "%2.2x%2.2x%2.2x%2.2x:%2.2x%2.2x%2.2x%2.2x%2.2x%2.2x,%2.2x%2.2x",
-        pSock_addr->sa_data[0],
-        pSock_addr->sa_data[1],
-        pSock_addr->sa_data[2],
-        pSock_addr->sa_data[3],
-        pSock_addr->sa_data[4],
-        pSock_addr->sa_data[5],
-        pSock_addr->sa_data[6],
-        pSock_addr->sa_data[7],
-        pSock_addr->sa_data[8],
-        pSock_addr->sa_data[9],
-        pSock_addr->sa_data[10],
-        pSock_addr->sa_data[11]);
+        (tU8)addr->sa_netnum[0],
+        (tU8)addr->sa_netnum[1],
+        (tU8)addr->sa_netnum[2],
+        (tU8)addr->sa_netnum[3],
+        (tU8)addr->sa_nodenum[0],
+        (tU8)addr->sa_nodenum[1],
+        (tU8)addr->sa_nodenum[2],
+        (tU8)addr->sa_nodenum[3],
+        (tU8)addr->sa_nodenum[4],
+        (tU8)addr->sa_nodenum[5],
+        (tU8)addr->sa_socket,
+        (tU8)(addr->sa_socket >> 8));
 }
+
 
 // FUNCTION: CARMA2_HW 0x00519560
 // FUNCTION: CARMA2_SW 0x00513040
+// FUNCTION: CARMA2_CHEAT 0x0051ec80
 int C2_HOOK_FASTCALL PDNetInitialise(void) {
     char default_null;
     char s[32];
+    // GLOBAL: CARMA2_HW 0x006619b4
+    // GLOBAL: CARMA2_SW 0x0065c2a4
+    // GLOBAL: CARMA2_CHEAT 0x00669218
     static u_long broadcast = 1;
-    LINGER linger;
-    int namelen;
+    int linger[2];
+    int namelen = sizeof(SOCKADDR_IPX);
+    int ipx_address;
+    tU32 netnum;
 
     default_null = '\0';
     dr_dprintf("PDNetInitialise()");
     gIpx_sock_addr = 0xfe2f;
     if (gPathNetworkIniValid && GetPrivateProfileStringA("Network", "IPXSocket", &default_null, s, sizeof(s), gPathNetworkIni) != 0) {
-        int ipx_address;
         int count;
 
         count = sscanf(s, "%x", &ipx_address);
         if (count != 0 && count != -1) {
-            dr_dprintf("New IPX socket %4.4x", socket);
+            dr_dprintf("New IPX socket %4.4x", ipx_address);
             /* byte swap */
-            gIpx_sock_addr = (ipx_address << 8) | ((ipx_address >> 8) & 0xff);
+            gIpx_sock_addr = ((ipx_address & 0xff) << 8) + ((ipx_address >> 8) & 0xff);
         }
     }
 
-    memset(gLocal_address.sa_data, 0, sizeof(gLocal_address.sa_data));
-    gLocal_address.sa_family = AF_IPX;
-    gLocal_address.sa_data[10] = gIpx_sock_addr & 0xff;
-    gLocal_address.sa_data[11] = gIpx_sock_addr >> 8;
+    memset(&gLocal_address, 0, sizeof(gLocal_address));
+    memset(&gListen_address, 0, sizeof(gListen_address));
+    memset(&gBroadcast_address, 0, sizeof(gBroadcast_address));
+
     gPtr_local_address = &gLocal_address;
-
-    memset(gListen_address.sa_data, 0, sizeof(gListen_address.sa_data));
-    gListen_address.sa_family = AF_IPX;
-    gListen_address.sa_data[10] = gIpx_sock_addr & 0xff;
-    gListen_address.sa_data[11] = gIpx_sock_addr >> 8;
     gPtr_listen_address = &gListen_address;
+    gPtr_broadcast_address = &gBroadcast_address;
 
-    memset(gBroadcast_address.sa_data, 0, sizeof(gListen_address.sa_data));
+    gLocal_address.sa_family = AF_IPX;
+    gListen_address.sa_family = AF_IPX;
     gBroadcast_address.sa_family = AF_IPX;
+
+    ((SOCKADDR_IPX*)&gLocal_address)->sa_socket = gIpx_sock_addr;
+    ((SOCKADDR_IPX*)&gListen_address)->sa_socket = gIpx_sock_addr;
+    ((SOCKADDR_IPX*)&gBroadcast_address)->sa_socket = gIpx_sock_addr;
+
     gBroadcast_address.sa_data[4] = 0xffu;
     gBroadcast_address.sa_data[5] = 0xffu;
     gBroadcast_address.sa_data[6] = 0xffu;
     gBroadcast_address.sa_data[7] = 0xffu;
     gBroadcast_address.sa_data[8] = 0xffu;
     gBroadcast_address.sa_data[9] = 0xffu;
-    gBroadcast_address.sa_data[10] = gIpx_sock_addr & 0xff;
-    gBroadcast_address.sa_data[11] = gIpx_sock_addr >> 8;
-    gPtr_broadcast_address = &gBroadcast_address;
 
     if (WSAStartup(MAKEWORD(1, 1), &gWSA_data) == -1) {
         /* FIXME WSAStartup returns error code */
@@ -196,9 +239,9 @@ int C2_HOOK_FASTCALL PDNetInitialise(void) {
     }
     setsockopt(gSocket, SOL_SOCKET, SO_BROADCAST, (const char*)&broadcast, sizeof(broadcast));
 
-    linger.l_onoff = 1;
-    linger.l_linger = 0;
-    setsockopt(gSocket, SOL_SOCKET, SO_LINGER, (const char*)&linger, sizeof(linger));
+    linger[0] = 1;
+    linger[1] = 0;
+    setsockopt(gSocket, SOL_SOCKET, SO_LINGER, (const char*)linger, sizeof(linger));
 
     if (ioctlsocket(gSocket, FIONBIO, &broadcast) == SOCKET_ERROR) {
         dr_dprintf("Error on ioctlsocket() - WSAGetLastError=%d", WSAGetLastError());
@@ -216,7 +259,6 @@ int C2_HOOK_FASTCALL PDNetInitialise(void) {
         return -1;
     }
 
-    namelen = sizeof(SOCKADDR_IPX);
     getsockname(gSocket, &gLocal_address, &namelen);
     NetNowIPXLocalTarget2String(gLocal_address_text, gPtr_local_address);
 
@@ -226,11 +268,10 @@ int C2_HOOK_FASTCALL PDNetInitialise(void) {
         char key[32];
         int i;
 
-        for (i = 0; i < 16; i++) {
+        for (i = 1; i <= 15; i++) {
             sprintf(key, "%s%d", "Network", i);
             if (GetPrivateProfileStringA("Network", key, &default_null, s, sizeof(s), gPathNetworkIni) != 0) {
                 int count;
-                tU32 netnum;
 
                 count = sscanf(s, "%x", &netnum);
                 if (count != 0 && count != -1) {
@@ -262,6 +303,7 @@ int C2_HOOK_FASTCALL PDNetInitialise(void) {
 
 // FUNCTION: CARMA2_HW 0x00519a10
 // FUNCTION: CARMA2_SW 0x005134f0
+// FUNCTION: CARMA2_CHEAT 0x0051f130
 int C2_HOOK_FASTCALL PDNetShutdown(void) {
 
     dr_dprintf("PDNetShutdown()");
@@ -274,6 +316,7 @@ int C2_HOOK_FASTCALL PDNetShutdown(void) {
 
 // FUNCTION: CARMA2_HW 0x00519a40
 // FUNCTION: CARMA2_SW 0x00513520
+// FUNCTION: CARMA2_CHEAT 0x0051f160
 void C2_HOOK_FASTCALL PDNetStartProducingJoinList(void) {
 
     C2_HOOK_BUG_ON(sizeof(tPD_net_game_info) * JOINABLE_GAMES_CAPACITY != 0x140);
@@ -288,6 +331,7 @@ void C2_HOOK_FASTCALL PDNetStartProducingJoinList(void) {
 
 // FUNCTION: CARMA2_HW 0x00519a80
 // FUNCTION: CARMA2_SW 0x00513560
+// FUNCTION: CARMA2_CHEAT 0x0051f1a0
 void C2_HOOK_FASTCALL PDNetEndJoinList(void) {
 
     dr_dprintf("PDNetEndJoinList()");
@@ -412,6 +456,7 @@ int C2_HOOK_FASTCALL ReceiveHostResponses(void) {
 
 // FUNCTION: CARMA2_HW 0x00519ab0
 // FUNCTION: CARMA2_SW 0x00513590
+// FUNCTION: CARMA2_CHEAT 0x0051f1d0
 int C2_HOOK_FASTCALL PDNetGetNextJoinGame(tNet_game_details* pGame, int pIndex) {
     static tU32 next_broadcast_time = 0;
     int i;
@@ -453,6 +498,7 @@ int C2_HOOK_FASTCALL PDNetGetNextJoinGame(tNet_game_details* pGame, int pIndex) 
 
 // FUNCTION: CARMA2_HW 0x0051a6a0
 // FUNCTION: CARMA2_SW 0x00514180
+// FUNCTION: CARMA2_CHEAT 0x0051fdc0
 int C2_HOOK_FASTCALL PDNetGetHeaderSize(void) {
 
     return 0;
@@ -460,6 +506,7 @@ int C2_HOOK_FASTCALL PDNetGetHeaderSize(void) {
 
 // FUNCTION: CARMA2_HW 0x0051a0a0
 // FUNCTION: CARMA2_SW 0x00513b80
+// FUNCTION: CARMA2_CHEAT 0x0051f7c0
 int C2_HOOK_FASTCALL PDNetJoinGame(tNet_game_details* pGame_details, const char* pName) {
 
     dr_dprintf("PDNetJoinGame()");
@@ -468,20 +515,75 @@ int C2_HOOK_FASTCALL PDNetJoinGame(tNet_game_details* pGame_details, const char*
 
 // FUNCTION: CARMA2_HW 0x0051a0c0
 // FUNCTION: CARMA2_SW 0x00513ba0
-void C2_HOOK_FASTCALL PDNetHostFinishGame(void) {
+// FUNCTION: CARMA2_CHEAT 0x0051f7e0
+void C2_HOOK_FASTCALL PDNetHostFinishGame(tNet_game_details* pDetails) {
 
     dr_dprintf("PDNetHostFinishGame()");
 }
 
 // FUNCTION: CARMA2_HW 0x0051a0b0
 // FUNCTION: CARMA2_SW 0x00513b90
-void C2_HOOK_FASTCALL PDNetLeaveGame(void) {
+// FUNCTION: CARMA2_CHEAT 0x0051f7d0
+void C2_HOOK_FASTCALL PDNetLeaveGame(tNet_game_details* pDetails) {
 
     dr_dprintf("PDNetLeaveGame()");
 }
 
+// FUNCTION: CARMA2_HW 0x0051a070
+// FUNCTION: CARMA2_SW 0x00513b50
+// FUNCTION: CARMA2_CHEAT 0x0051f790
+void C2_HOOK_FASTCALL PDNetDisposeGameDetails(void) {
+
+    dr_dprintf("PDNetDisposeGameDetails()");
+}
+
+// FUNCTION: CARMA2_HW 0x0051a080
+// FUNCTION: CARMA2_SW 0x00513b60
+// FUNCTION: CARMA2_CHEAT 0x0051f7a0
+int C2_HOOK_FASTCALL PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address) {
+    dr_dprintf("PDNetHostGame()");
+    *pHost_address = &gLocal_address;
+    return 1;
+}
+
+// FUNCTION: CARMA2_HW 0x0051a0d0
+// FUNCTION: CARMA2_SW 0x00513bb0
+// FUNCTION: CARMA2_CHEAT 0x0051f7f0
+tU32 C2_HOOK_FASTCALL PDNetExtractGameID(const tNet_game_details* pDetails) {
+    tU8 *addr = (tU8*)pDetails->pd_net_info.addr;
+
+    dr_dprintf("PDNetExtractGameID()");
+    dr_dprintf("...returning %8.8x",
+        addr[8] << 24 | addr[9] << 16 | addr[10] << 8 | addr[11]);
+    return addr[8] << 24 | addr[9] << 16 | addr[10] << 8 | addr[11];
+}
+
+// FUNCTION: CARMA2_HW 0x0051a130
+// FUNCTION: CARMA2_SW 0x00513c10
+// FUNCTION: CARMA2_CHEAT 0x0051f850
+tU32 C2_HOOK_FASTCALL PDNetExtractPlayerID(void) {
+    tU8* addr;
+
+    dr_dprintf("PDNetExtractPlayerID()");
+    addr = (tU8*)gPtr_local_address;
+    dr_dprintf("...returning %8.8x", addr[8] << 24 | addr[9] << 16 | addr[10] << 8 | addr[11]);
+    addr = (tU8*)gPtr_local_address;
+    return addr[8] << 24 | addr[9] << 16 | addr[10] << 8 | addr[11];
+}
+
+// FUNCTION: CARMA2_HW 0x0051a5f0
+// FUNCTION: CARMA2_SW 0x005140d0
+// FUNCTION: CARMA2_CHEAT 0x0051fd10
+void C2_HOOK_FASTCALL PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address) {
+    C2_HOOK_BUG_ON(sizeof(SOCKADDR_IPX) != PD_NET_ADDRESS_SIZE);
+
+    dr_dprintf("PDNetSetPlayerSystemInfo()");
+    memcpy(pPlayer->pd_net_info.addr, pSender_address, sizeof(SOCKADDR_IPX));
+}
+
 // FUNCTION: CARMA2_HW 0x0051a380
 // FUNCTION: CARMA2_SW 0x00513e60
+// FUNCTION: CARMA2_CHEAT 0x0051faa0
 tNet_message* C2_HOOK_FASTCALL PDNetGetNextMessage(tNet_game_details* pDetails, void** pSender_address) {
     char addr_str[32];
     int sa_len;
@@ -529,13 +631,15 @@ tNet_message* C2_HOOK_FASTCALL PDNetGetNextMessage(tNet_game_details* pDetails, 
 
 // FUNCTION: CARMA2_HW 0x0051a620
 // FUNCTION: CARMA2_SW 0x00514100
-void C2_HOOK_FASTCALL PDNetDisposePlayer(void) {
+// FUNCTION: CARMA2_CHEAT 0x0051fd40
+void C2_HOOK_FASTCALL PDNetDisposePlayer(tNet_game_player_info* pPlayer) {
 
     dr_dprintf("PDNetDisposePlayer()");
 }
 
 // FUNCTION: CARMA2_HW 0x0051a630
 // FUNCTION: CARMA2_SW 0x00514110
+// FUNCTION: CARMA2_CHEAT 0x0051fd50
 int C2_HOOK_FASTCALL PDNetSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress) {
 
     /* FIXME: sizeof(struct sockaddr) == 16 */
@@ -551,6 +655,7 @@ int C2_HOOK_FASTCALL PDNetSendMessageToAddress(tNet_game_details* pDetails, tNet
 
 // FUNCTION: CARMA2_HW 0x0051a690
 // FUNCTION: CARMA2_SW 0x00514170
+// FUNCTION: CARMA2_CHEAT 0x0051fdb0
 int C2_HOOK_FASTCALL PDNetInitClient(void) {
 
     dr_dprintf("PDNetInitClient()");

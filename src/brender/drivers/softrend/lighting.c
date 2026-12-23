@@ -17,6 +17,7 @@
 
 // GLOBAL: CARMA2_HW 0x0058bf40
 // GLOBAL: CARMA2_SW 0x00586f08
+// GLOBAL: CARMA2_CHEAT 0x00590fa8
 const br_geometry_lighting_dispatch geometryLightingDispatch = {
     NULL,
     NULL,
@@ -42,13 +43,14 @@ const br_geometry_lighting_dispatch geometryLightingDispatch = {
 // GLOBAL: CARMA2_HW 0x0058bef8
 // GLOBAL: CARMA2_SW 0x00586ec0
 br_tv_template_entry geometryLightingTemplateEntries[] = {
-    { BRT_IDENTIFIER_CSTR,      NULL,   offsetof(br_geometry_lighting_soft, identifier),        4,  3,  0,  0, },
+    { BRT_IDENTIFIER_CSTR,      NULL,   offsetof(br_geometry_lighting_soft, identifier),        5,  3,  0,  0, },
     { BRT_RENDERER_FACILITY_O,  NULL,   offsetof(br_geometry_lighting_soft, renderer_facility), 5,  3,  0,  0, },
     { BRT_FACILITY_O,           NULL,   offsetof(br_geometry_lighting_soft, renderer_facility), 1,  3,  0,  0, },
 };
 
 // FUNCTION: CARMA2_HW 0x00540e30
 // FUNCTION: CARMA2_SW 0x0053c4d0
+// FUNCTION: CARMA2_CHEAT 0x00546a20
 br_geometry_lighting* C2_HOOK_STDCALL GeometryLightingAllocate(br_soft_renderer_facility* type, const char* id) {
     br_geometry_lighting_soft* self;
 
@@ -69,6 +71,7 @@ br_geometry_lighting* C2_HOOK_STDCALL GeometryLightingAllocate(br_soft_renderer_
 
 // FUNCTION: CARMA2_HW 0x00540e80
 // FUNCTION: CARMA2_SW 0x0053c520
+// FUNCTION: CARMA2_CHEAT 0x00546a70
 void C2_HOOK_CDECL _M_br_geometry_lighting_soft_free(br_geometry_lighting_soft* self) {
 
     self->renderer_facility->dispatch->_remove((br_object_container*)self->renderer_facility, (br_object*)self);
@@ -78,6 +81,7 @@ void C2_HOOK_CDECL _M_br_geometry_lighting_soft_free(br_geometry_lighting_soft* 
 
 // FUNCTION: CARMA2_HW 0x00540ea0
 // FUNCTION: CARMA2_SW 0x0053c540
+// FUNCTION: CARMA2_CHEAT 0x00546a90
 br_token C2_HOOK_CDECL _M_br_geometry_lighting_soft_type(br_geometry_lighting_soft* self) {
 
     return BRT_GEOMETRY_LIGHTING;
@@ -85,6 +89,7 @@ br_token C2_HOOK_CDECL _M_br_geometry_lighting_soft_type(br_geometry_lighting_so
 
 // FUNCTION: CARMA2_HW 0x00540eb0
 // FUNCTION: CARMA2_SW 0x0053c550
+// FUNCTION: CARMA2_CHEAT 0x00546aa0
 br_boolean C2_HOOK_CDECL _M_br_geometry_lighting_soft_isType(br_geometry_lighting_soft* self, br_token t) {
 
     return t == BRT_GEOMETRY_LIGHTING || t == BRT_GEOMETRY || t == BRT_OBJECT;
@@ -92,6 +97,7 @@ br_boolean C2_HOOK_CDECL _M_br_geometry_lighting_soft_isType(br_geometry_lightin
 
 // FUNCTION: CARMA2_HW 0x00540ed0
 // FUNCTION: CARMA2_SW 0x0053c570
+// FUNCTION: CARMA2_CHEAT 0x00546ac0
 br_int_32 C2_HOOK_CDECL _M_br_geometry_lighting_soft_space(br_geometry_lighting_soft* self) {
 
     C2_HOOK_BUG_ON(sizeof(br_geometry_lighting_soft) != 0x10);
@@ -100,6 +106,7 @@ br_int_32 C2_HOOK_CDECL _M_br_geometry_lighting_soft_space(br_geometry_lighting_
 
 // FUNCTION: CARMA2_HW 0x00540ee0
 // FUNCTION: CARMA2_SW 0x0053c580
+// FUNCTION: CARMA2_CHEAT 0x00546ad0
 br_tv_template* C2_HOOK_CDECL _M_br_geometry_lighting_soft_templateQuery(br_geometry_lighting_soft* self) {
 
 #ifndef REC2_MATCHING
@@ -118,6 +125,7 @@ br_tv_template* C2_HOOK_CDECL _M_br_geometry_lighting_soft_templateQuery(br_geom
 
 // FUNCTION: CARMA2_HW 0x00540f10
 // FUNCTION: CARMA2_SW 0x0053c5b0
+// FUNCTION: CARMA2_CHEAT 0x00546b00
 br_error C2_HOOK_CDECL _M_br_geometry_lighting_soft_render(br_geometry_lighting_soft* self, br_soft_renderer* renderer, br_vector3* points, br_vector3* normals, br_colour* colour_in, br_colour* colour_out, br_uint_16* redirect, int pstride, int nstride, int cinstride, int coutstride, int nvertices) {
     int i, j;
     br_vector2 map = { { BR_SCALAR(0.0), BR_SCALAR(0.0) } };

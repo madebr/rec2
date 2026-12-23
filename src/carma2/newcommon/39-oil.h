@@ -17,6 +17,7 @@ extern br_pixelmap* gOil_pixies[1];
 extern tOil_spill_info gOily_spills[32];
 extern br_material* oily_material;
 extern int gNext_oil_pixie;
+extern int gBig_bang;
 
 extern void C2_HOOK_FASTCALL InitOilSpills(void);
 
@@ -34,7 +35,7 @@ extern void C2_HOOK_FASTCALL MungeIndexedOilsHeightAboveGround(int pIndex);
 
 extern void C2_HOOK_FASTCALL SetInitialOilStuff(tOil_spill_info* pOil, br_model* pModel);
 
-// ProcessOilSpills
+extern void C2_HOOK_FASTCALL ProcessOilSpills(tU32 pFrame_period);
 
 extern int C2_HOOK_FASTCALL GetOilSpillCount(void);
 

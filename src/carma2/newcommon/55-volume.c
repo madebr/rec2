@@ -24,14 +24,17 @@
 
 // GLOBAL: CARMA2_HW 0x00761b80
 // GLOBAL: CARMA2_SW 0x007580e0
+// GLOBAL: CARMA2_CHEAT 0x00769220
 tSpecial_volume gDefault_default_water_spec_vol;
 
 // GLOBAL: CARMA2_HW 0x00761f44
 // GLOBAL: CARMA2_SW 0x007584a4
+// GLOBAL: CARMA2_CHEAT 0x007695e4
 tSpecial_volume* gDefault_water_spec_vol_real;
 
 // GLOBAL: CARMA2_HW 0x00660268
 // GLOBAL: CARMA2_SW 0x0065ab48
+// GLOBAL: CARMA2_CHEAT 0x00667ab0
 const char* gSoundType_choices[2] = {
     "SATURATED",
     "SCATTERED"
@@ -47,6 +50,8 @@ const char* gSpecial_effects_boundary_choices[4] = {
 };
 
 // FUNCTION: CARMA2_HW 0x004ff110
+// FUNCTION: CARMA2_SW 0x004fa9f0
+// FUNCTION: CARMA2_CHEAT 0x00504db0
 tSpecial_volume* C2_HOOK_FASTCALL GetDefaultSpecialVolumeForWater(void) {
     return gDefault_water_spec_vol_real;
 }
@@ -57,6 +62,7 @@ tSpecial_volume* C2_HOOK_FASTCALL GetDefaultSpecialVolumeForWater(void) {
 
 // STUB: CARMA2_HW 0x004ff120
 // STUB: CARMA2_SW 0x004faa00
+// STUB: CARMA2_CHEAT 0x00504dc0
 tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_volume* pLast_vol, int pArg3) {
     NOT_IMPLEMENTED();
 }
@@ -67,6 +73,7 @@ tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_vol
 
 // FUNCTION: CARMA2_HW 0x004ff410
 // FUNCTION: CARMA2_SW 0x004facf0
+// FUNCTION: CARMA2_CHEAT 0x005050b0
 void C2_HOOK_FASTCALL MungeSpecialVolume(tPhysics_object* pObject) {
     tSpecial_volume* new_special_volume;
     tCar_spec* car;
@@ -103,6 +110,7 @@ void C2_HOOK_FASTCALL MungeSpecialVolume(tPhysics_object* pObject) {
 
 // FUNCTION: CARMA2_HW 0x004ff530
 // FUNCTION: CARMA2_SW 0x004fae10
+// FUNCTION: CARMA2_CHEAT 0x005051d0
 void C2_HOOK_FASTCALL ResetCarSpecialVolume(tPhysics_object* pObject) {
     br_vector3 direction;
     br_vector3 normal;
@@ -130,12 +138,14 @@ void C2_HOOK_FASTCALL ResetCarSpecialVolume(tPhysics_object* pObject) {
 
 // STUB: CARMA2_HW 0x004ff5d0
 // STUB: CARMA2_SW 0x004faeb0
+// STUB: CARMA2_CHEAT 0x00505270
 void C2_HOOK_FASTCALL TestAutoSpecialVolume(tPhysics_object* pObject) {
     NOT_IMPLEMENTED();
 }
 
 // FUNCTION: CARMA2_HW 0x004ff8d0
 // FUNCTION: CARMA2_SW 0x004fb1b0
+// FUNCTION: CARMA2_CHEAT 0x00505580
 void C2_HOOK_FASTCALL ParseSpecialVolume(FILE* pF, tSpecial_volume* pSpec, char* pScreen_name_str, int soundfx) {
     char s[256];
 
@@ -183,6 +193,7 @@ void C2_HOOK_FASTCALL ParseSpecialVolume(FILE* pF, tSpecial_volume* pSpec, char*
 
 // FUNCTION: CARMA2_HW 0x004ffa20
 // FUNCTION: CARMA2_SW 0x004fb300
+// FUNCTION: CARMA2_CHEAT 0x005056d0
 void C2_HOOK_FASTCALL SaveSpecialVolumes(void) {
     tPath_name the_path;
     FILE* f;
@@ -245,7 +256,8 @@ void C2_HOOK_FASTCALL SaveSpecialVolumes(void) {
 
 // FUNCTION: CARMA2_HW 0x004ffd20
 // FUNCTION: CARMA2_SW 0x004fb600
-void C2_HOOK_FASTCALL FindInverseAndWorlBox(tSpecial_volume* pSpec) {
+// FUNCTION: CARMA2_CHEAT 0x005059d0
+void C2_HOOK_FASTCALL FindInverseAndWorldBox(tSpecial_volume* pSpec) {
     br_bounds bnds;
 
     BrVector3Set(&bnds.min, -1.0f, -1.0f, -1.0f);
@@ -283,7 +295,7 @@ void C2_HOOK_FASTCALL ReadSpecialVolumes(FILE* pF) {
                 GetThreeScalars(pF, &spec->boundary.box.mat.m[1][0], &spec->boundary.box.mat.m[1][1], &spec->boundary.box.mat.m[1][2]);
                 GetThreeScalars(pF, &spec->boundary.box.mat.m[2][0], &spec->boundary.box.mat.m[2][1], &spec->boundary.box.mat.m[2][2]);
                 GetThreeScalars(pF, &spec->boundary.box.mat.m[3][0], &spec->boundary.box.mat.m[3][1], &spec->boundary.box.mat.m[3][2]);
-                FindInverseAndWorlBox(spec);
+                FindInverseAndWorldBox(spec);
                 spec->boundary.box.axis_length.v[0] = BrVector3Length((br_vector3*)spec->boundary.box.inv_mat.m[0]);
                 spec->boundary.box.axis_length.v[1] = BrVector3Length((br_vector3*)spec->boundary.box.inv_mat.m[1]);
                 spec->boundary.box.axis_length.v[2] = BrVector3Length((br_vector3*)spec->boundary.box.inv_mat.m[2]);

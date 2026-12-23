@@ -22,58 +22,73 @@
 
 // GLOBAL: CARMA2_HW 0x006b2c6c
 // GLOBAL: CARMA2_SW 0x006ac3f4
+// GLOBAL: CARMA2_CHEAT 0x006ba2fc
 float gFLOAT_006b2c6c;
 
 // GLOBAL: CARMA2_HW 0x006b2c4c
 // GLOBAL: CARMA2_SW 0x006ac3d4
+// GLOBAL: CARMA2_CHEAT 0x006ba2dc
 float gFLOAT_006b2c4c;
 
 // GLOBAL: CARMA2_HW 0x006b2c68
 // GLOBAL: CARMA2_SW 0x006ac3f0
+// GLOBAL: CARMA2_CHEAT 0x006ba2f8
 float gFLOAT_006b2c68;
 
 // GLOBAL: CARMA2_HW 0x006b2c20
 // GLOBAL: CARMA2_SW 0x006ac3a8
+// GLOBAL: CARMA2_CHEAT 0x006ba2b0
 br_vector3 gS3_listener_position_now;
 
 // GLOBAL: CARMA2_HW 0x006b2c58
 // GLOBAL: CARMA2_SW 0x006ac3e0
+// GLOBAL: CARMA2_CHEAT 0x006ba2e8
 br_vector3 gS3_listener_vel_now;
 
 // GLOBAL: CARMA2_HW 0x006b2c30
 // GLOBAL: CARMA2_SW 0x006ac3b8
+// GLOBAL: CARMA2_CHEAT 0x006ba2c0
 br_vector3 gS3_listener_left_now;
 
 // GLOBAL: CARMA2_HW 0x006b2c50
 // GLOBAL: CARMA2_SW 0x006ac3d8
+// GLOBAL: CARMA2_CHEAT 0x006ba2e0
 int gS3_listener_pos_is_brender;
 
 // GLOBAL: CARMA2_HW 0x006b2c70
 // GLOBAL: CARMA2_SW 0x006ac3f8
+// GLOBAL: CARMA2_CHEAT 0x006ba300
 br_vector3* gS3_listener_pos_ptr;
 
 // GLOBAL: CARMA2_HW 0x006b2c40
 // GLOBAL: CARMA2_SW 0x006ac3c8
+// GLOBAL: CARMA2_CHEAT 0x006ba2d0
 br_vector3 gS3_listener_position_old;
 
 // GLOBAL: CARMA2_HW 0x006b2c74
 // GLOBAL: CARMA2_SW 0x006ac3fc
+// GLOBAL: CARMA2_CHEAT 0x006ba304
 br_vector3* gS3_listener_vel_ptr;
 
 // GLOBAL: CARMA2_HW 0x006b2c64
 // GLOBAL: CARMA2_SW 0x006ac3ec
+// GLOBAL: CARMA2_CHEAT 0x006ba2f4
 int gS3_listener_vel_is_brender;
 
 // GLOBAL: CARMA2_HW 0x006b2c78
 // GLOBAL: CARMA2_SW 0x006ac400
+// GLOBAL: CARMA2_CHEAT 0x006ba308
 br_vector3* gS3_listener_left_ptr;
 
 // GLOBAL: CARMA2_HW 0x006b2c54
 // GLOBAL: CARMA2_SW 0x006ac3dc
+// GLOBAL: CARMA2_CHEAT 0x006ba2e4
 int gS3_listener_left_is_brender;
 
 
 // FUNCTION: CARMA2_HW 0x00567ab8
+// FUNCTION: CARMA2_SW 0x00563158
+// FUNCTION: CARMA2_CHEAT 0x0056d6af
 void C2_HOOK_FASTCALL S3StopSoundSource(tS3_sound_source* src) {
 
     if (gS3_enabled) {
@@ -92,93 +107,98 @@ void C2_HOOK_FASTCALL S3StopSoundSource(tS3_sound_source* src) {
 
 // FUNCTION: CARMA2_HW 0x00567875
 // FUNCTION: CARMA2_SW 0x00562f15
+// FUNCTION: CARMA2_CHEAT 0x0056d46c
 void C2_HOOK_FASTCALL S3UpdateSoundSource(tS3_outlet* outlet, tS3_sound_tag tag, tS3_sound_source* src, float pMax_distance_squared, int pPeriod, tS3_repeats pAmbient_repeats, tS3_volume pVolume, int pPitch, tS3_speed pSpeed) {
     tS3_channel* channel;
-    int is_sample;
+    int sample;
+    tS3_descriptor* desc;
 
-    is_sample = 0;
-    if (!gS3_enabled) {
-        return;
-    }
-    if (src == NULL) {
-        return;
-    }
-    channel = src->channel;
-    if (tag != -1 && src->sound_id != tag) {
-        tS3_descriptor* desc = S3GetDescriptorByID(tag);
-        if (desc == NULL) {
+    sample = 0;
+    if (gS3_enabled) {
+        if (src == NULL) {
             return;
         }
-        if (desc->type == 0) {
-            src->sound_id = tag;
-            if (desc->buffer_description == NULL || (desc->flags & 0x2)) {
-                if (S3LoadSample(tag) == eS3_error_none) {
-                    return;
-                }
+        channel = src->channel;
+        if (tag != -1 && src->sound_id != tag) {
+            desc = S3GetDescriptorByID(tag);
+            if (desc == NULL) {
+                return;
             }
-            is_sample = 1;
+            if (desc->type == 0) {
+                src->sound_id = tag;
+                if (desc->buffer_description == NULL || (desc->flags & 0x2)) {
+                    if (S3LoadSample(tag) == eS3_error_none) {
+                        return;
+                    }
+                }
+                sample = 1;
+            }
         }
-    }
-    if (pSpeed != -1) {
-        if (pSpeed <= 0) {
-            pSpeed = 0x10000;
+        if (pSpeed != -1) {
+            if (pSpeed < 1) {
+                pSpeed = 0x10000;
+            }
+            src->speed = pSpeed;
         }
-        src->speed = pSpeed;
-    }
-    if (pPitch != -1) {
-        if (pPitch <= 0) {
-            pPitch = 0x10000;
-        }
-        src->pitch = pPitch;
-        if (channel != NULL && channel->descriptor != NULL && channel->descriptor->type == 0) {
-            C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tS3_channel, source_rate, 0x54);
+        if (pPitch != -1) {
+            if (pPitch < 1) {
+                pPitch = 0x10000;
+            }
+            src->pitch = pPitch;
+            if (channel != NULL && channel->descriptor != NULL && channel->descriptor->type == 0) {
+                C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tS3_channel, source_rate, 0x54);
 
-            channel->source_rate = S3IRandomBetweenLog(channel->descriptor->min_pitch, channel->descriptor->max_pitch, channel->descriptor->buffer_description->sample_rate);
-            channel->source_rate = (int)((float)channel->source_rate * ldexpf((float)src->pitch, -16));
+                channel->source_rate = S3IRandomBetweenLog(channel->descriptor->min_pitch, channel->descriptor->max_pitch, channel->descriptor->buffer_description->sample_rate);
+                channel->source_rate = (int)(channel->source_rate * ldexp(src->pitch, -16));
+            }
         }
-    }
-    if (pAmbient_repeats != -1) {
-        src->ambient_repeats = MAX(0, pAmbient_repeats);
-        if (channel != NULL) {
-            channel->repetitions = src->ambient_repeats;
+        if (pAmbient_repeats != -1) {
+            src->ambient_repeats = pAmbient_repeats <= 0 ? 0 : pAmbient_repeats;
+            if (channel != NULL) {
+                channel->repetitions = src->ambient_repeats;
+            }
         }
-    }
 
-    if (pMax_distance_squared != -1.0f) {
-        src->max_distance_sq = pMax_distance_squared;
-        if (channel != NULL) {
-            C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tS3_channel, max_distance_squared, 0x58);
+        if (pMax_distance_squared != -1.0f) {
+            src->max_distance_sq = pMax_distance_squared;
+            if (channel != NULL) {
+                C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tS3_channel, max_distance_squared, 0x58);
 
-            channel->max_distance_squared = pMax_distance_squared;
+                channel->max_distance_squared = pMax_distance_squared;
+            }
         }
-    }
-    if (pPeriod != -1) {
-        src->period = pPeriod;
-    }
-    if (pVolume != -1) {
-        if (pVolume > 255) {
-            pVolume = 255;
+        if (pPeriod != -1) {
+            src->period = pPeriod;
         }
-        if (pVolume < 0) {
-            pVolume = 0;
-        }
-        if (src->volume != pVolume) {
-            src->volume = pVolume;
+        if (pVolume != -1) {
+            if (pVolume > 255) {
+                pVolume = 255;
+            }
+            if (pVolume < 0) {
+                pVolume = 0;
+            }
+            if (src->volume != pVolume) {
+                src->volume = pVolume;
+            }
+            if (channel != NULL) {
+#ifdef REC2_CHEAT
+                channel->source_volume = pVolume;
+#else
+                channel->volume_multiplier = pVolume;
+#endif
+            }
         }
         if (channel != NULL) {
-            channel->volume_multiplier = pVolume;
-        }
-    }
-    if (channel != NULL) {
-        if (channel->sound_source_ptr != src) {
-            S3StopChannel(channel);
-        }
-        if (pVolume == 0 || is_sample) {
-            channel->spatial_sound = 0;
-            channel->needs_service = 1;
-            S3StopChannel(channel);
-            src->channel = NULL;
-            src->tag = 0;
+            if (channel->sound_source_ptr != src) {
+                S3StopChannel(channel);
+            }
+            if (pVolume == 0 || sample) {
+                channel->spatial_sound = 0;
+                channel->needs_service = 1;
+                S3StopChannel(channel);
+                src->channel = NULL;
+                src->tag = 0;
+            }
         }
     }
 }
@@ -199,6 +219,7 @@ void C2_HOOK_FASTCALL S3UpdateSoundSource(tS3_outlet* outlet, tS3_sound_tag tag,
 
 // FUNCTION: CARMA2_HW 0x00565e39
 // FUNCTION: CARMA2_SW 0x005614d9
+// FUNCTION: CARMA2_CHEAT 0x0056ba29
 int C2_HOOK_STDCALL FUN_00565e39(float a1, float a2, float a3) {
 
     S3_FUN_00565e39_MACRO(a1, a2, a3);
@@ -207,6 +228,7 @@ int C2_HOOK_STDCALL FUN_00565e39(float a1, float a2, float a3) {
 
 // FUNCTION: CARMA2_HW 0x00565ea0
 // FUNCTION: CARMA2_SW 0x00561540
+// FUNCTION: CARMA2_CHEAT 0x0056ba90
 void C2_HOOK_FASTCALL S3SetVector3(tS3_vector3* pVec, float pX, float pY, float pZ) {
 
     pVec->x = pX;
@@ -216,6 +238,7 @@ void C2_HOOK_FASTCALL S3SetVector3(tS3_vector3* pVec, float pX, float pY, float 
 
 // FUNCTION: CARMA2_HW 0x00565d70
 // FUNCTION: CARMA2_SW 0x00561410
+// FUNCTION: CARMA2_CHEAT 0x0056b960
 int C2_HOOK_STDCALL S3Set3DSoundEnvironment(float a1, float a2, float a3) {
 
     S3_FUN_00565e39_MACRO(a1, a2, a3);
@@ -227,6 +250,7 @@ int C2_HOOK_STDCALL S3Set3DSoundEnvironment(float a1, float a2, float a3) {
 
 // FUNCTION: CARMA2_HW 0x00565ec7
 // FUNCTION: CARMA2_SW 0x00561567
+// FUNCTION: CARMA2_CHEAT 0x0056bab7
 void C2_HOOK_FASTCALL S3CopyBrVector3(br_vector3* pDest, const br_vector3* pSrc) {
 
     pDest->v[0] = pSrc->v[0];
@@ -236,6 +260,7 @@ void C2_HOOK_FASTCALL S3CopyBrVector3(br_vector3* pDest, const br_vector3* pSrc)
 
 // FUNCTION: CARMA2_HW 0x00565ef9
 // FUNCTION: CARMA2_SW 0x00561599
+// FUNCTION: CARMA2_CHEAT 0x0056bae9
 void C2_HOOK_FASTCALL S3SetListenerPositionNow(const br_vector3* pPos) {
 
     gS3_listener_position_now.v[0] = pPos->v[0];
@@ -245,6 +270,7 @@ void C2_HOOK_FASTCALL S3SetListenerPositionNow(const br_vector3* pPos) {
 
 // FUNCTION: CARMA2_HW 0x00565f26
 // FUNCTION: CARMA2_SW 0x005615c6
+// FUNCTION: CARMA2_CHEAT 0x0056bb16
 void C2_HOOK_FASTCALL S3SetListenerVelocityNow(const br_vector3* pSrc) {
 
     gS3_listener_vel_now.v[0] = pSrc->v[0];
@@ -254,6 +280,7 @@ void C2_HOOK_FASTCALL S3SetListenerVelocityNow(const br_vector3* pSrc) {
 
 // FUNCTION: CARMA2_HW 0x00565f53
 // FUNCTION: CARMA2_SW 0x005615f3
+// FUNCTION: CARMA2_CHEAT 0x0056bb43
 void C2_HOOK_FASTCALL S3SetListenerLeftNow(const br_vector3* pLeft) {
 
     gS3_listener_left_now.v[0] = pLeft->v[0];
@@ -263,6 +290,7 @@ void C2_HOOK_FASTCALL S3SetListenerLeftNow(const br_vector3* pLeft) {
 
 // FUNCTION: CARMA2_HW 0x00565f80
 // FUNCTION: CARMA2_SW 0x00561620
+// FUNCTION: CARMA2_CHEAT 0x0056bb70
 void C2_HOOK_FASTCALL S3BindListenerPosition(tS3_vector3* pos) {
 
     gS3_listener_pos_ptr = (br_vector3*)pos;
@@ -272,6 +300,7 @@ void C2_HOOK_FASTCALL S3BindListenerPosition(tS3_vector3* pos) {
 
 // FUNCTION: CARMA2_HW 0x0056770a
 // FUNCTION: CARMA2_SW 0x00562daa
+// FUNCTION: CARMA2_CHEAT 0x0056d301
 void C2_HOOK_FASTCALL S3CopyS3Vector3(tS3_vector3* pDest, tS3_vector3* pSrc) {
 
     pDest->x = pSrc->x;
@@ -281,6 +310,7 @@ void C2_HOOK_FASTCALL S3CopyS3Vector3(tS3_vector3* pDest, tS3_vector3* pSrc) {
 
 // FUNCTION: CARMA2_HW 0x00565faa
 // FUNCTION: CARMA2_SW 0x0056164a
+// FUNCTION: CARMA2_CHEAT 0x0056bb9a
 void C2_HOOK_FASTCALL S3BindListenerPositionBRender(br_vector3* pPos) {
 
     gS3_listener_pos_ptr = pPos;
@@ -290,6 +320,7 @@ void C2_HOOK_FASTCALL S3BindListenerPositionBRender(br_vector3* pPos) {
 
 // FUNCTION: CARMA2_HW 0x00565fd4
 // FUNCTION: CARMA2_SW 0x00561674
+// FUNCTION: CARMA2_CHEAT 0x0056bbc4
 void C2_HOOK_FASTCALL S3BindListenerVelocity(br_vector3* vel) {
 
     gS3_listener_vel_ptr = vel;
@@ -298,6 +329,7 @@ void C2_HOOK_FASTCALL S3BindListenerVelocity(br_vector3* vel) {
 
 // FUNCTION: CARMA2_HW 0x00565ff1
 // FUNCTION: CARMA2_SW 0x00561691
+// FUNCTION: CARMA2_CHEAT 0x0056bbe1
 void C2_HOOK_FASTCALL S3BindListenerVelocityBRender(br_vector3* vel) {
 
     gS3_listener_vel_ptr = vel;
@@ -306,6 +338,7 @@ void C2_HOOK_FASTCALL S3BindListenerVelocityBRender(br_vector3* vel) {
 
 // FUNCTION: CARMA2_HW 0x0056600e
 // FUNCTION: CARMA2_SW 0x005616ae
+// FUNCTION: CARMA2_CHEAT 0x0056bbfe
 void C2_HOOK_FASTCALL S3BindListenerLeft(br_vector3* left) {
 
     gS3_listener_left_ptr = left;
@@ -314,6 +347,7 @@ void C2_HOOK_FASTCALL S3BindListenerLeft(br_vector3* left) {
 
 // FUNCTION: CARMA2_HW 0x0056602b
 // FUNCTION: CARMA2_SW 0x005616cb
+// FUNCTION: CARMA2_CHEAT 0x0056bc1b
 void C2_HOOK_FASTCALL S3BindListenerLeftBRender(br_vector3* left) {
 
     gS3_listener_left_ptr = left;
@@ -322,21 +356,22 @@ void C2_HOOK_FASTCALL S3BindListenerLeftBRender(br_vector3* left) {
 
 // FUNCTION: CARMA2_HW 0x00566048
 // FUNCTION: CARMA2_SW 0x005616e8
+// FUNCTION: CARMA2_CHEAT 0x0056bc38
 int C2_HOOK_FASTCALL S3StartSound3D(tS3_outlet *pOutlet, int pSound, const br_vector3* pInitial_position, const br_vector3* pInitial_velocity, int pRepeats, int pVolume, int pPitch, int pSpeed) {
-    tS3_descriptor* descriptor;
+    tS3_descriptor* desc;
     tS3_channel* channel;
-    float rate;
+    int prio;
 
     if (gS3_enabled) {
-        descriptor = S3GetDescriptorByID(pSound);
-        if (descriptor == NULL) {
+        desc = S3GetDescriptorByID(pSound);
+        if (desc == NULL) {
             gS3_last_error = eS3_error_bad_id;
             return 0;
         }
-        if (descriptor->type != 0) {
+        if (desc->type != 0) {
             return 0;
         }
-        if (descriptor->buffer_description == NULL || (descriptor->flags & 0x2)) {
+        if (desc->buffer_description == NULL || (desc->flags & 0x2)) {
             if (!S3LoadSample(pSound)) {
                 gS3_last_error = eS3_error_load_sound;
                 return 0;
@@ -346,25 +381,24 @@ int C2_HOOK_FASTCALL S3StartSound3D(tS3_outlet *pOutlet, int pSound, const br_ve
             pVolume = 255;
         }
         if (pVolume < 0) {
-            pVolume = S3IRandomBetween__dup(descriptor->min_volume, descriptor->max_volume, 128);
+            pVolume = S3IRandomBetween__dup(desc->min_volume, desc->max_volume, 128);
         }
         memset(&gS3_channel_template, 0, sizeof(gS3_channel_template));
         gS3_channel_template.sound_source_ptr = NULL;
         gS3_channel_template.max_distance_squared = 150.0f;
         gS3_channel_template.volume_multiplier = pVolume;
         gS3_channel_template.source_volume = pVolume;
-        gS3_channel_template.rate = S3IRandomBetweenLog(descriptor->min_pitch,descriptor->max_pitch,
-        descriptor->buffer_description->sample_rate);
+        gS3_channel_template.rate = S3IRandomBetweenLog(desc->min_pitch,desc->max_pitch,
+        desc->buffer_description->sample_rate);
         if (pPitch == -1) {
             pPitch = BR_FIXED_INT(1);
         }
         if (pSpeed == -1) {
             pSpeed = BR_FIXED_INT(1);
         }
-        rate = (float)(gS3_channel_template.rate * ldexp((double)pPitch, -16));
-        gS3_channel_template.rate = (int)rate;
+        gS3_channel_template.rate = (int)((float)gS3_channel_template.rate * (float)ldexp((double)pPitch, -16));
         if (!pOutlet->independent_pitch) {
-            gS3_channel_template.rate = (int)((float)ldexp((double)pSpeed, -16) * rate);
+            gS3_channel_template.rate = (int)((float)gS3_channel_template.rate * (float)ldexp((double)pSpeed, -16));
         }
         gS3_channel_template.field_0x28 = 0.0f;
         gS3_channel_template.source_rate = gS3_channel_template.rate;
@@ -375,7 +409,8 @@ int C2_HOOK_FASTCALL S3StartSound3D(tS3_outlet *pOutlet, int pSound, const br_ve
         gS3_channel_template.velocity.y = pInitial_velocity->v[1];
         gS3_channel_template.velocity.z = pInitial_velocity->v[2];
         if (S3Calculate3D(&gS3_channel_template, 0)) {
-            channel = S3AllocateChannel(pOutlet, S3CalculatePriority(gS3_channel_template.volume_multiplier, descriptor->priority));
+            prio = S3CalculatePriority(gS3_channel_template.volume_multiplier, desc->priority);
+            channel = S3AllocateChannel(pOutlet, prio);
             if (channel == NULL) {
                 gS3_last_error = eS3_error_channel_alloc;
                 return 0;
@@ -385,25 +420,19 @@ int C2_HOOK_FASTCALL S3StartSound3D(tS3_outlet *pOutlet, int pSound, const br_ve
             channel->rate = gS3_channel_template.rate;
             channel->spatial_sound = 1;
             channel->sound_source_ptr = NULL;
-            channel->descriptor = descriptor;
+            channel->descriptor = desc;
             channel->needs_service = 0;
             channel->termination_reason = 0;
-            channel->position.x = gS3_channel_template.position.x;
-            channel->position.y = gS3_channel_template.position.y;
-            channel->position.z = gS3_channel_template.position.z;
-            channel->prev_position.x = gS3_channel_template.prev_position.x;
-            channel->prev_position.y = gS3_channel_template.prev_position.y;
-            channel->prev_position.z = gS3_channel_template.prev_position.z;
-            channel->velocity.x = gS3_channel_template.velocity.x;
-            channel->velocity.y = gS3_channel_template.velocity.y;
-            channel->velocity.z = gS3_channel_template.velocity.z;
+            channel->position = gS3_channel_template.position;
+            channel->prev_position = gS3_channel_template.prev_position;
+            channel->velocity = gS3_channel_template.velocity;
             channel->repetitions = (pRepeats <= 0) ? 0 : pRepeats;
             channel->tag = S3GenerateTag(pOutlet);
             channel->source_volume = gS3_channel_template.source_volume;
             channel->source_rate = gS3_channel_template.source_rate;
             channel->max_distance_squared = gS3_channel_template.max_distance_squared;
             S3ExecuteSampleFilterFuncs(channel);
-            if (!S3PlaySample(channel, descriptor)) {
+            if (!S3PlaySample(channel, desc)) {
                 channel->needs_service = 1;
                 gS3_last_error = eS3_error_start_sound;
                 return 0;
@@ -416,6 +445,7 @@ int C2_HOOK_FASTCALL S3StartSound3D(tS3_outlet *pOutlet, int pSound, const br_ve
 
 // FUNCTION: CARMA2_HW 0x0056773c
 // FUNCTION: CARMA2_SW 0x00562ddc
+// FUNCTION: CARMA2_CHEAT 0x0056d333
 int C2_HOOK_FASTCALL S3BindAmbientSoundToOutlet(tS3_outlet* pOutlet, int pSound, tS3_sound_source* source, float pMax_distance, int pPeriod, int pRepeats, int pVolume, int pPitch, int pSpeed) {
     tS3_descriptor* desc;
 
@@ -465,6 +495,7 @@ int C2_HOOK_FASTCALL S3BindAmbientSoundToOutlet(tS3_outlet* pOutlet, int pSound,
 
 // FUNCTION: CARMA2_HW 0x005676da
 // FUNCTION: CARMA2_SW 0x00562d7a
+// FUNCTION: CARMA2_CHEAT 0x0056d2d1
 void C2_HOOK_FASTCALL S3CopyVector3(void* pDest, void* pSrc, int pIs_BRender) {
 
     if (pIs_BRender) {
@@ -476,6 +507,7 @@ void C2_HOOK_FASTCALL S3CopyVector3(void* pDest, void* pSrc, int pIs_BRender) {
 
 // FUNCTION: CARMA2_HW 0x005675ce
 // FUNCTION: CARMA2_SW 0x00562c6e
+// FUNCTION: CARMA2_CHEAT 0x0056d1c5
 void C2_HOOK_FASTCALL S3UpdateListenerVectors(void) {
 
     if (gS3_listener_pos_ptr != NULL) {
@@ -484,9 +516,15 @@ void C2_HOOK_FASTCALL S3UpdateListenerVectors(void) {
     if (gS3_listener_vel_ptr != NULL) {
         S3CopyVector3(&gS3_listener_vel_now, gS3_listener_vel_ptr, gS3_listener_vel_is_brender);
     } else {
+#ifdef REC2_V101A
+        gS3_listener_vel_now.v[0] = (gS3_listener_position_now.v[0] - gS3_listener_position_old.v[0]) / 1000.0f * (float)gS3_delta_time;
+        gS3_listener_vel_now.v[1] = (gS3_listener_position_now.v[1] - gS3_listener_position_old.v[1]) / 1000.0f * (float)gS3_delta_time;
+        gS3_listener_vel_now.v[2] = (gS3_listener_position_now.v[2] - gS3_listener_position_old.v[2]) / 1000.0f * (float)gS3_delta_time;
+#else
         gS3_listener_vel_now.v[0] = (gS3_listener_position_now.v[0] - gS3_listener_position_old.v[0]) * (float)gS3_delta_time / 1000.f;
         gS3_listener_vel_now.v[1] = (gS3_listener_position_now.v[1] - gS3_listener_position_old.v[1]) * (float)gS3_delta_time / 1000.f;
         gS3_listener_vel_now.v[2] = (gS3_listener_position_now.v[2] - gS3_listener_position_old.v[2]) * (float)gS3_delta_time / 1000.f;
+#endif
         gS3_listener_position_old.v[0] = gS3_listener_position_now.v[0];
         gS3_listener_position_old.v[1] = gS3_listener_position_now.v[1];
         gS3_listener_position_old.v[2] = gS3_listener_position_now.v[2];
@@ -501,14 +539,18 @@ void C2_HOOK_FASTCALL S3UpdateListenerVectors(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00567b2d
+// FUNCTION: CARMA2_SW 0x005631cd
+// FUNCTION: CARMA2_CHEAT 0x0056d724
 int C2_HOOK_FASTCALL S3UpdateSourcePosition(tS3_sound_source *pSource) {
+    tS3_outlet* outlet;
+    tS3_descriptor* descriptor;
+    tS3_channel* channel;
+    int prio;
+
     if (pSource == NULL) {
         return 0;
     }
     if (gS3_enabled && pSource->ambient) {
-        tS3_outlet* outlet;
-        tS3_descriptor* descriptor;
-
         outlet = pSource->bound_outlet;
         descriptor = S3GetDescriptorByID(pSource->sound_id);
         if (descriptor == NULL) {
@@ -532,9 +574,9 @@ int C2_HOOK_FASTCALL S3UpdateSourcePosition(tS3_sound_source *pSource) {
         if (pSource->speed < 0) {
             pSource->speed = BR_FIXED_INT(1);
         }
-        gS3_channel_template.rate = (int)(ldexpf((float)pSource->pitch, -16) * (float)gS3_channel_template.rate);
+        gS3_channel_template.rate = (int)(gS3_channel_template.rate * ldexp(pSource->pitch, -16));
         if (!outlet->independent_pitch) {
-            gS3_channel_template.rate = (int)(ldexpf((float)pSource->speed, -16) * (float)gS3_channel_template.rate);
+            gS3_channel_template.rate = (int)(gS3_channel_template.rate * ldexp(pSource->speed, -16));
         }
         gS3_channel_template.source_rate = gS3_channel_template.rate;
         gS3_channel_template.sound_source_ptr = pSource;
@@ -543,9 +585,8 @@ int C2_HOOK_FASTCALL S3UpdateSourcePosition(tS3_sound_source *pSource) {
         }
         gS3_channel_template.max_distance_squared = pSource->max_distance_sq;
         if (S3Calculate3D(&gS3_channel_template, 1) != 0) {
-            tS3_channel* channel;
-
-            channel = S3AllocateChannel(outlet, S3CalculatePriority(gS3_channel_template.volume_multiplier, descriptor->priority));
+            prio = S3CalculatePriority(gS3_channel_template.volume_multiplier, descriptor->priority);
+            channel = S3AllocateChannel(outlet, prio);
             if (channel == NULL) {
                 gS3_last_error = eS3_error_channel_alloc;
                 pSource->tag = 0;
@@ -560,15 +601,9 @@ int C2_HOOK_FASTCALL S3UpdateSourcePosition(tS3_sound_source *pSource) {
             channel->volume_multiplier = gS3_channel_template.volume_multiplier;
             channel->field_0x28 = gS3_channel_template.field_0x28;
             channel->rate = gS3_channel_template.rate;
-            channel->position.x = gS3_channel_template.position.x;
-            channel->position.y = gS3_channel_template.position.y;
-            channel->position.z = gS3_channel_template.position.z;
-            channel->velocity.x = gS3_channel_template.velocity.x;
-            channel->velocity.y = gS3_channel_template.velocity.y;
-            channel->velocity.z = gS3_channel_template.velocity.z;
-            channel->prev_position.x = gS3_channel_template.prev_position.x;
-            channel->prev_position.y = gS3_channel_template.prev_position.y;
-            channel->prev_position.z = gS3_channel_template.prev_position.z;
+            channel->position = gS3_channel_template.position;
+            channel->velocity = gS3_channel_template.velocity;
+            channel->prev_position = gS3_channel_template.prev_position;
             channel->source_volume = gS3_channel_template.source_volume;
             channel->source_rate = gS3_channel_template.source_rate;
             channel->max_distance_squared = gS3_channel_template.max_distance_squared;
@@ -597,127 +632,147 @@ int C2_HOOK_FASTCALL S3UpdateSourcePosition(tS3_sound_source *pSource) {
 
 // FUNCTION: CARMA2_HW 0x00567ea5
 // FUNCTION: CARMA2_SW 0x00563545
+// FUNCTION: CARMA2_CHEAT 0x0056da9c
 int C2_HOOK_FASTCALL S3UpdateSourceVectors(void) {
     tS3_sound_source* source;
 
-    for (source = gS3_state.sources; source != NULL; source = source->next) {
-        if (!source->ambient) {
-            continue;
-        }
-        if (source->period > 0) {
-            source->time_since_last_played += gS3_delta_time;
-        }
-        if (source->channel != NULL && source->tag != source->channel->tag) {
-            S3StopChannel(source->channel);
-            source->channel = NULL;
-            source->tag = 0;
-        }
-        if (source->channel == NULL) {
-            if (source->period < source->time_since_last_played && source->period != 0 && source->tag == 0) {
-                if (source->volume > 0) {
-                    if (S3UpdateSourcePosition(source) == 0) {
-                        source->channel = NULL;
-                        source->tag = 0;
-                    }
-                }
-                source->time_since_last_played = 0;
+    source = gS3_state.sources;
+    while (source != NULL) {
+        if (source->ambient) {
+            if (source->period > 0) {
+                source->time_since_last_played += gS3_delta_time;
             }
-            else if ((!source->ambient_repeats || source->period == 0) && source->tag == 0) {
-                if (source->volume > 0) {
-                    if (S3UpdateSourcePosition(source) == 0) {
-                        source->channel = NULL;
-                        source->tag = 0;
+            if (source->channel != NULL && source->tag != source->channel->tag) {
+                S3StopChannel(source->channel);
+                source->channel = NULL;
+                source->tag = 0;
+            }
+            if (source->channel == NULL) {
+                if (source->time_since_last_played > source->period && source->period != 0 && source->tag == 0) {
+                    if (source->volume > 0) {
+                        if (S3UpdateSourcePosition(source) == 0) {
+                            source->channel = NULL;
+                            source->tag = 0;
+                        }
                     }
+                    source->time_since_last_played = 0;
+                } else if ((!source->ambient_repeats || source->period == 0) && source->tag == 0) {
+                    if (source->volume > 0) {
+                        if (S3UpdateSourcePosition(source) == 0) {
+                            source->channel = NULL;
+                            source->tag = 0;
+                        }
+                    }
+                    source->time_since_last_played = 0;
                 }
-                source->time_since_last_played = 0;
             }
         }
+        source = source->next;
     }
     return 0;
 }
 
+
 // FUNCTION: CARMA2_HW 0x0056711c
 // FUNCTION: CARMA2_SW 0x005627bc
+// FUNCTION: CARMA2_CHEAT 0x0056cd0c
 int C2_HOOK_FASTCALL S3Calculate3D(tS3_channel* pChannel, int pAmbient) {
+    float pitch = 1.0f;
     float dist_squared;
-    float dist;
-    float sound_volume_factor;
-    br_vector3 dir_pos_listener;
-    br_vector3 dir_left;
+    float attenuation; // amplification really
+    float the_pan_value;
+    br_vector3 dir_to_listener;
+    br_vector3 ear_v;
+    tS3_sound_source* src;
+    float sqr_dist;
+    float len;
+    br_vector3 up = { { 0.0f, -1.0f, 0.0f } };
 
-    if (pChannel->sound_source_ptr != NULL) {
-        tS3_sound_source* sound_source = pChannel->sound_source_ptr;
-
-        if (sound_source->position_ptr != NULL) {
-            S3CopyVector3(&pChannel->position, sound_source->position_ptr, sound_source->brender_vector);
+    src = pChannel->sound_source_ptr;
+    if (src != NULL) {
+        if (src->position_ptr != NULL) {
+            S3CopyVector3(&pChannel->position, src->position_ptr, src->brender_vector);
         }
-        if (sound_source->velocity_ptr != NULL) {
-            S3CopyVector3(&pChannel->velocity, sound_source->velocity_ptr, sound_source->brender_vector);
+        if (src->velocity_ptr != NULL) {
+            S3CopyVector3(&pChannel->velocity, src->velocity_ptr, src->brender_vector);
         } else {
-            pChannel->velocity.x = (pChannel->position.x - pChannel->prev_position.x) * (float)gS3_delta_time / 1000.f;
-            pChannel->velocity.y = (pChannel->position.y - pChannel->prev_position.y) * (float)gS3_delta_time / 1000.f;
-            pChannel->velocity.z = (pChannel->position.z - pChannel->prev_position.z) * (float)gS3_delta_time / 1000.f;
+#ifdef REC2_V101A
+            pChannel->velocity.x = (pChannel->position.x - pChannel->prev_position.x) / 1000.0f * gS3_delta_time;
+            pChannel->velocity.y = (pChannel->position.y - pChannel->prev_position.y) / 1000.0f * gS3_delta_time;
+            pChannel->velocity.z = (pChannel->position.z - pChannel->prev_position.z) / 1000.0f * gS3_delta_time;
+#else
+            pChannel->velocity.x = (pChannel->position.x - pChannel->prev_position.x) * gS3_delta_time / 1000.0f;
+            pChannel->velocity.y = (pChannel->position.y - pChannel->prev_position.y) * gS3_delta_time / 1000.0f;
+            pChannel->velocity.z = (pChannel->position.z - pChannel->prev_position.z) * gS3_delta_time / 1000.0f;
+#endif
             pChannel->prev_position.x = pChannel->position.x;
             pChannel->prev_position.y = pChannel->position.y;
             pChannel->prev_position.z = pChannel->position.z;
         }
     }
-    dist_squared =
-              (pChannel->position.x - gS3_listener_position_now.v[0]) * (pChannel->position.x - gS3_listener_position_now.v[0])
+    sqr_dist = (pChannel->position.x - gS3_listener_position_now.v[0]) * (pChannel->position.x - gS3_listener_position_now.v[0])
             + (pChannel->position.y - gS3_listener_position_now.v[1]) * (pChannel->position.y - gS3_listener_position_now.v[1])
             + (pChannel->position.z - gS3_listener_position_now.v[2]) * (pChannel->position.z - gS3_listener_position_now.v[2]);
-
-    if (dist_squared < 0.f) {
-        dist_squared = -dist_squared;
+    if (sqr_dist < 0.0f) {
+        sqr_dist = -sqr_dist;
     }
-    if (dist_squared > pChannel->max_distance_squared) {
+    if (sqr_dist > pChannel->max_distance_squared) {
         return 0;
     }
-    dist = dist_squared != 0.f ? (float)sqrt(dist_squared) : 0.f;
-    if (pAmbient && dist != 0.f) {
-        float doppler;
-
-        doppler = 1.f -
-                ( (pChannel->velocity.x - gS3_listener_vel_now.v[0]) * (pChannel->position.x - gS3_listener_position_now.v[0])
-                + (pChannel->velocity.y - gS3_listener_vel_now.v[1]) * (pChannel->position.y - gS3_listener_position_now.v[1])
-                + (pChannel->velocity.z - gS3_listener_vel_now.v[2]) * (pChannel->position.z - gS3_listener_position_now.v[2])) / dist / gFLOAT_006b2c68;
-        if (doppler > 2.f) {
-            doppler = 2.f;
-        } else if (doppler < .5f) {
-            doppler = .5f;
+    if (sqr_dist != 0.0) {
+        len = (float)sqrt(sqr_dist);
+    } else {
+        len = 0.0f;
+    }
+    if (pAmbient && len != 0.0f) {
+        dist_squared = (pChannel->position.x - gS3_listener_position_now.v[0]) * (pChannel->velocity.x - gS3_listener_vel_now.v[0])
+            + (pChannel->position.y - gS3_listener_position_now.v[1]) * (pChannel->velocity.y - gS3_listener_vel_now.v[1])
+            + (pChannel->position.z - gS3_listener_position_now.v[2]) * (pChannel->velocity.z - gS3_listener_vel_now.v[2]);
+        pitch = (float)(1.0 - (dist_squared / len) / gFLOAT_006b2c68);
+        if (pitch > 2.0f) {
+            pitch = 2.0f;
+        } else if (pitch < 0.5) {
+            pitch = 0.5f;
         }
-        pChannel->rate = (int)((float)pChannel->source_rate * doppler);
+        pChannel->rate = (int)(pChannel->source_rate * pitch);
     } else {
         pChannel->rate = pChannel->source_rate;
     }
-    sound_volume_factor = 1.f / (1.f + dist / 6.f);
+    attenuation = 1.0f / (len / 6.0f + 1.0f);
     if (!gS3_inside_cockpit) {
-        sound_volume_factor *= 1.3f;
+        attenuation *= 1.3f;
     }
-    dir_pos_listener.v[0] = pChannel->position.x - gS3_listener_position_now.v[0];
-    dir_pos_listener.v[1] = pChannel->position.y - gS3_listener_position_now.v[1];
-    dir_pos_listener.v[2] = pChannel->position.z - gS3_listener_position_now.v[2];
-    dir_left.v[0] = gS3_listener_left_now.v[0];
-    dir_left.v[1] = gS3_listener_left_now.v[1];
-    dir_left.v[2] = gS3_listener_left_now.v[2];
-    BrVector3Normalise(&dir_left, &dir_left);
-    BrVector3Normalise(&dir_pos_listener, &dir_pos_listener);
-    pChannel->field_0x28 = -BrVector3Dot(&dir_left, &dir_pos_listener);
-    pChannel->volume_multiplier = (int)((float)pChannel->source_volume * sound_volume_factor);
+    dir_to_listener.v[0] = pChannel->position.x - gS3_listener_position_now.v[0];
+    dir_to_listener.v[1] = pChannel->position.y - gS3_listener_position_now.v[1];
+    dir_to_listener.v[2] = pChannel->position.z - gS3_listener_position_now.v[2];
+    ear_v.v[0] = gS3_listener_left_now.v[0];
+    ear_v.v[1] = gS3_listener_left_now.v[1];
+    ear_v.v[2] = gS3_listener_left_now.v[2];
+    BrVector3Normalise(&ear_v, &ear_v);
+    BrVector3Normalise(&dir_to_listener, &dir_to_listener);
+    the_pan_value = -BrVector3Dot(&ear_v, &dir_to_listener);
+    pChannel->field_0x28 = the_pan_value;
+    pChannel->volume_multiplier = (int)(pChannel->source_volume * attenuation);
     if (pChannel->volume_multiplier < 0) {
         pChannel->volume_multiplier = 0;
     }
     if (pChannel->volume_multiplier > 255) {
         pChannel->volume_multiplier = 255;
     }
+    (void)up;
     return 1;
 }
 
+
 // FUNCTION: CARMA2_HW 0x00567575
 // FUNCTION: CARMA2_SW 0x00562c15
+// FUNCTION: CARMA2_CHEAT 0x0056d165
 int C2_HOOK_FASTCALL S3Service3D(tS3_channel* pChannel) {
     int updated;
 
+#ifdef REC2_V101A
+    updated = 0;
+#endif
     updated = S3Calculate3D(pChannel, pChannel->sound_source_ptr != NULL && !!pChannel->sound_source_ptr->ambient);
     if (updated) {
         PDS3UpdateChannelVolume(pChannel);

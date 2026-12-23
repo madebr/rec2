@@ -26,11 +26,16 @@
 #include "28-world3.h"
 #include "11-world1.h"
 #include "18b-graphics2.h"
+#include "05-drmem.h"
+#include "42-input.h"
+#include "53-controls.h"
+#include "68-timer.h"
 
 #include <string.h>
 
 // FUNCTION: CARMA2_HW 0x00491f70
 // FUNCTION: CARMA2_SW 0x0048f1e0
+// FUNCTION: CARMA2_CHEAT 0x00492020
 C2_NORETURN void C2_HOOK_FASTCALL QuitGame(void) {
     SaveOptions();
     if (gSave_game_out_of_sync) {
@@ -38,12 +43,14 @@ C2_NORETURN void C2_HOOK_FASTCALL QuitGame(void) {
     }
     MovieStopRecordingIfNecessary();
     PHILDisable();
+#ifdef REC2_V102A
     dr_dprintf("QuitGame() - Point 1");
     if (gProgram_state.racing && gAdditional_actors != NULL && gAdditional_actors->children != NULL) {
         dr_dprintf("QuitGame() - Point 2");
         AutoSaveAdditionalStuff();
         dr_dprintf("QuitGame() - Point 3");
     }
+#endif
     gProgram_state.racing = 0;
     SaveOptions();
     if (gNet_mode != eNet_mode_none) {
@@ -68,21 +75,48 @@ C2_NORETURN void C2_HOOK_FASTCALL QuitGame(void) {
     exit(0);
 }
 
-// ServiceTheGame
+inline void C2_HOOK_FASTCALL ServiceTheGame(int pRacing) {
 
-// STUB: CARMA2_HW 0x00492180
-void C2_HOOK_FASTCALL ServiceGame(void) {
-    NOT_IMPLEMENTED();
+    CheckMemory();
+    if (!pRacing) {
+        CyclePollKeys();
+    }
+    PollKeys();
+    rand();
+    if (PDServiceSystem(gFrame_period)) {
+        QuitGame();
+    }
+    if (!pRacing) {
+        CheckSystemKeys(0);
+        if (gSound_enabled) {
+            SoundService();
+        }
+    }
+    NetService(pRacing);
 }
 
-// STUB: CARMA2_HW 0x004922a0
-// STUB: CARMA2_SW 0x0048f4e0
+// FUNCTION: CARMA2_HW 0x00492180
+// FUNCTION: CARMA2_SW 0x0048f3d0
+// FUNCTION: CARMA2_CHEAT 0x004921a0
+void C2_HOOK_FASTCALL ServiceGame(void) {
+
+    ServiceTheGame(0);
+}
+
+// FUNCTION: CARMA2_HW 0x004922a0
+// FUNCTION: CARMA2_SW 0x0048f4e0
+// FUNCTION: CARMA2_CHEAT 0x00492270
 void C2_HOOK_FASTCALL ServiceGameInRace(void) {
-    NOT_IMPLEMENTED();
+
+    Timers_Push(TIMER_SER);
+    ServiceTheGame(1);
+    CheckKevKeys();
+    Timers_Pop(TIMER_SER);
 }
 
 // FUNCTION: CARMA2_HW 0x004924a0
 // FUNCTION: CARMA2_SW 0x0048f6d0
+// FUNCTION: CARMA2_CHEAT 0x00492430
 void C2_HOOK_FASTCALL GameMain(int pArgc, const char** pArgv) {
     tPath_name location;
 

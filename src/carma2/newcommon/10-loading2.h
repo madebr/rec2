@@ -14,9 +14,12 @@
 
 extern int gCamera_type;
 extern int gKey_map_index;
+extern int gCurrent_race_file_index;
+extern const char* gRaces_file_names[10];
 
 extern const char* gPedTextTxtPath;
 extern int gGroove_funk_offset;
+extern tCar_spec* gCurrent_car_spec;
 extern const char* gNet_avail_names[4];
 extern tHeadup_info gHeadup_image_info[45];
 extern br_pixelmap* gHeadup_images[45];
@@ -45,7 +48,7 @@ extern void C2_HOOK_FASTCALL LoadInterfaceStuff(int pWithin_race);
 
 extern void C2_HOOK_FASTCALL InitInterfaceLoadState(void);
 
-// AdjustCarCoordinates
+extern void C2_HOOK_FASTCALL AdjustCarCoordinates(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL LoadSpeedo(FILE* pF, int pIndex, tCar_spec* pCar_spec);
 
@@ -53,21 +56,21 @@ extern void C2_HOOK_FASTCALL LoadTacho(FILE* pF, int pIndex, tCar_spec* pCar_spe
 
 extern void C2_HOOK_FASTCALL LoadHeadups(FILE* pF, int pIndex, tCar_spec* pCar_spec);
 
-// OldReadNonCarMechanicsData
+extern void C2_HOOK_FASTCALL OldReadNonCarMechanicsData(FILE* pF, tNon_car_spec* pNon_car_spec, int pIndex);
 
-// GetPerpendicular
+extern void C2_HOOK_FASTCALL GetPerpendicular(br_vector3* pPerpendicular, const br_vector3* pV);
 
-// ReadNonCarMechanicsData
+extern void C2_HOOK_FASTCALL ReadNonCarMechanicsData(FILE* pF, tNon_car_spec* pNon_car_spec);
 
-// ReadPartHeader
+extern void C2_HOOK_FASTCALL ReadPartHeader(tPhysics_object* pObject, FILE* pF);
 
-// ReadMechanicsShapes
+extern void C2_HOOK_FASTCALL ReadMechanicsShapes(tPhysics_shape** pShapes, FILE* pF);
 
-// NewReadMechanicsData
+extern void C2_HOOK_FASTCALL NewReadMechanicsData(FILE* pF, tCar_spec* c, char* pLine);
 
-// LoadGear
+extern void C2_HOOK_FASTCALL LoadGear(FILE* pF, int pIndex, tCar_spec* pCar_spec);
 
-// AddRefOffset
+extern void C2_HOOK_FASTCALL AddRefOffset(int* pRef_holder);
 
 extern void C2_HOOK_FASTCALL GetDamageProgram(FILE* pF, tCar_spec* pCar_spec, tImpact_location pImpact_location);
 
@@ -75,39 +78,39 @@ extern intptr_t C2_HOOK_CDECL AllocateCarActorData(br_actor* pActor, void* pData
 
 extern intptr_t C2_HOOK_CDECL AllocateCarModelData(br_actor* pActor, void* pData);
 
-// AddCarModelToList
+extern void C2_HOOK_FASTCALL AddCarModelToList(tUser_crush_data* pUser_crush_data, br_model* pModel, int pCount, int pIndex);
 
-// LinkCarModel
+extern intptr_t C2_HOOK_CDECL LinkCarModel(br_actor* pActor, void* pContext);
 
-// LinkCarModelsToActor
+extern void C2_HOOK_FASTCALL LinkCarModelsToActor(br_actor* pActor, br_model** pModels, int pModel_count, int pCount_detail_levels);
 
 extern br_material* C2_HOOK_FASTCALL GetSimpleMaterial(char* pName, tRendererShadingType pShading_type);
 
-// ReadShrapnelMaterials
+extern void C2_HOOK_FASTCALL ReadShrapnelMaterials(FILE* pF, tCar_spec* pCar_spec);
 
-// SetModelFlags
+extern void C2_HOOK_FASTCALL SetModelFlags(br_model* pModel, int pOwner);
 
-// FindCarShellModel
+extern br_model* C2_HOOK_FASTCALL FindCarShellModel(br_model** pModels, int pCount);
 
 extern intptr_t C2_HOOK_CDECL LinkCarActorsToGroovidelicsCB(br_actor* pActor, void* pData);
 
-// LinkCarActorsToGroovidelics
+extern void C2_HOOK_FASTCALL LinkCarActorsToGroovidelics(br_actor* pActor);
 
-// ReadCarKeywordData
+extern void C2_HOOK_FASTCALL ReadCarKeywordData(tCar_spec* pCar_spec, FILE* pF);
 
-// TrashModelMaterialIdentifiers
+extern void C2_HOOK_FASTCALL TrashModelMaterialIdentifiers(tCar_spec* pCar_spec, tBrender_storage* pStorage);
 
-// CentreModel
+extern void C2_HOOK_FASTCALL CentreModel(br_actor* pActor);
 
-// PivotizeWheel
+extern void C2_HOOK_FASTCALL PivotizeWheel(br_actor* pActor);
 
-// SetUpGraphicalWheelStuff
+extern void C2_HOOK_FASTCALL SetUpGraphicalWheelStuff(tCar_spec* pCar_spec);
 
 extern void C2_HOOK_FASTCALL LoadCar(const char* pCar_name, tDriver pDriver, tCar_spec* pCar_spec, int pOwner, const char* pDriver_name, tBrender_storage* pStorage_space);
 
 extern void C2_HOOK_FASTCALL LoadHeadupImages(void);
 
-// OpenRaceFile
+extern FILE* C2_HOOK_FASTCALL OpenRaceFile(void);
 
 extern void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pRace_type_index);
 

@@ -14,8 +14,7 @@
 #include "quat.h"
 #include "vector.h"
 
-#include "c2_stdlib.h"
-#include "c2_string.h"
+#include "brender/br_inline_funcs.h"
 
 #define M34 BR_TRANSFORM_MATRIX34
 #define MLP BR_TRANSFORM_MATRIX34_LP
@@ -26,7 +25,9 @@
 #define IDT BR_TRANSFORM_IDENTITY
 
 // GLOBAL: CARMA2_HW 0x0066cb68
-br_uint_8 _CombineTransforms[7][7] = {
+// GLOBAL: CARMA2_SW 0x006672f8
+// GLOBAL: CARMA2_CHEAT 0x00674418
+const br_uint_8 _CombineTransforms[7][7] = {
 
     /* M34 */ {
         M34,
@@ -95,6 +96,7 @@ br_uint_8 _CombineTransforms[7][7] = {
 
 // FUNCTION: CARMA2_HW 0x00531870
 // FUNCTION: CARMA2_SW 0x0052cf10
+// FUNCTION: CARMA2_CHEAT 0x00537460
 void C2_HOOK_CDECL BrTransformToMatrix34(br_matrix34* mat, const br_transform* xform) {
 
     switch (xform->type) {
@@ -167,6 +169,7 @@ void C2_HOOK_CDECL BrTransformToMatrix34(br_matrix34* mat, const br_transform* x
 
 // FUNCTION: CARMA2_HW 0x00531b60
 // FUNCTION: CARMA2_SW 0x0052d200
+// FUNCTION: CARMA2_CHEAT 0x00537750
 void C2_HOOK_CDECL BrMatrix34PreTransform(br_matrix34* mat, const br_transform* xform) {
     br_matrix34 tmp;
 
@@ -180,6 +183,7 @@ void C2_HOOK_CDECL BrMatrix34PreTransform(br_matrix34* mat, const br_transform* 
 
 // FUNCTION: CARMA2_HW 0x00531ba0
 // FUNCTION: CARMA2_SW 0x0052d240
+// FUNCTION: CARMA2_CHEAT 0x00537790
 void C2_HOOK_CDECL BrMatrix34PostTransform(br_matrix34* mat, const br_transform* xform) {
     br_matrix34 tmp;
 
@@ -193,6 +197,7 @@ void C2_HOOK_CDECL BrMatrix34PostTransform(br_matrix34* mat, const br_transform*
 
 // FUNCTION: CARMA2_HW 0x00531be0
 // FUNCTION: CARMA2_SW 0x0052d280
+// FUNCTION: CARMA2_CHEAT 0x005377d0
 void C2_HOOK_CDECL BrMatrix4PreTransform(br_matrix4* mat, const br_transform* xform) {
     br_matrix34 tmp;
 
@@ -204,58 +209,68 @@ void C2_HOOK_CDECL BrMatrix4PreTransform(br_matrix4* mat, const br_transform* xf
 
 // FUNCTION: CARMA2_HW 0x00531c20
 // FUNCTION: CARMA2_SW 0x0052d2c0
+// FUNCTION: CARMA2_CHEAT 0x00537810
 void C2_HOOK_CDECL BrMatrix34ToTransform(br_transform* xform, const br_matrix34* mat) {
 
     switch (xform->type) {
     case BR_TRANSFORM_MATRIX34:
-        memcpy(&xform->t.mat, mat, sizeof(br_matrix34));
+        xform->t.mat = *mat;
         break;
     case BR_TRANSFORM_MATRIX34_LP:
-        memcpy(&xform->t.mat, mat, sizeof(br_matrix34));
+        xform->t.mat = *mat;
         BrMatrix34LPNormalise(&xform->t.mat, &xform->t.mat);
         break;
     case BR_TRANSFORM_QUAT:
         BrMatrix34ToQuat(&xform->t.quat.q, mat);
-        BrVector3Copy(&xform->t.quat.t, (br_vector3*)mat->m[3]);
+        xform->t.quat.t.v[0] = mat->m[3][0];
+        xform->t.quat.t.v[1] = mat->m[3][1];
+        xform->t.quat.t.v[2] = mat->m[3][2];
         break;
     case BR_TRANSFORM_EULER:
         BrMatrix34ToEuler(&xform->t.euler.e, mat);
-        BrVector3Copy(&xform->t.quat.t, (br_vector3*)mat->m[3]);
-        break;
-    case BR_TRANSFORM_LOOK_UP:
-        BrVector3Negate(&xform->t.look_up.look, (br_vector3*)mat->m[2]);
-        if (xform->t.look_up.up.v[0] == 0.f && xform->t.look_up.up.v[1] == 0.f && xform->t.look_up.up.v[2] == 0.f) {
-            BrVector3Set(&xform->t.look_up.up, 0.f, 1.f, 0.f);
-        }
-        BrVector3Copy(&xform->t.look_up.t, (br_vector3*)mat->m[3]);
+        xform->t.euler.t.v[0] = mat->m[3][0];
+        xform->t.euler.t.v[1] = mat->m[3][1];
+        xform->t.euler.t.v[2] = mat->m[3][2];
         break;
     case BR_TRANSFORM_TRANSLATION:
-        BrVector3Copy(&xform->t.quat.t, (br_vector3*)mat->m[3]);
+        xform->t.translate.t.v[0] = mat->m[3][0];
+        xform->t.translate.t.v[1] = mat->m[3][1];
+        xform->t.translate.t.v[2] = mat->m[3][2];
         break;
-    default:
-        abort();
+    case BR_TRANSFORM_LOOK_UP:
+        xform->t.look_up.look.v[0] = mat->m[2][0];
+        xform->t.look_up.look.v[1] = mat->m[2][1];
+        xform->t.look_up.look.v[2] = mat->m[2][2];
+        BrVector3Negate(&xform->t.look_up.look, &xform->t.look_up.look);
+        if (xform->t.look_up.up.v[0] == 0.0f && xform->t.look_up.up.v[1] == 0.0f && xform->t.look_up.up.v[2] == 0.0f) {
+            BrVector3Set(&xform->t.look_up.up, 0.0f, 1.0f, 0.0f);
+        }
+        xform->t.look_up.t.v[0] = mat->m[3][0];
+        xform->t.look_up.t.v[1] = mat->m[3][1];
+        xform->t.look_up.t.v[2] = mat->m[3][2];
+        break;
+    case BR_TRANSFORM_IDENTITY:
+        break;
     }
 }
 
 // FUNCTION: CARMA2_HW 0x00531d70
 // FUNCTION: CARMA2_SW 0x0052d410
+// FUNCTION: CARMA2_CHEAT 0x00537960
 void C2_HOOK_CDECL BrTransformToTransform(br_transform* dest, const br_transform* src) {
     br_matrix34 temp;
 
-    if (src->type == dest->type) {
-        memcpy(dest, src, sizeof(br_transform));
+    if (dest->type == src->type) {
+        *dest = *src;
         return;
     }
-    switch (dest->type) {
-    case BR_TRANSFORM_MATRIX34:
+    if (dest->type <= BR_TRANSFORM_MATRIX34_LP) {
         BrTransformToMatrix34(&dest->t.mat, src);
-        break;
-    case BR_TRANSFORM_MATRIX34_LP:
-        BrTransformToMatrix34(&dest->t.mat, src);
-        BrMatrix34LPNormalise(&dest->t.mat, &dest->t.mat);
-        break;
-    default:
-        BrTransformToMatrix34(&temp, src);
-        BrMatrix34ToTransform(dest, &temp);
+        if (src->type == BR_TRANSFORM_MATRIX34) {
+            BrMatrix34LPNormalise(&dest->t.mat, &dest->t.mat);
+        }
+        return;
     }
+    BrTransformToMatrix34(&temp, src);
+    BrMatrix34ToTransform(dest, &temp);
 }

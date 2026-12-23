@@ -30,33 +30,42 @@
 
 // GLOBAL: CARMA2_HW 0x00703e24
 // GLOBAL: CARMA2_SW 0x006fab04
+// GLOBAL: CARMA2_CHEAT 0x0070b4c4
 int gWidth;
 
 // GLOBAL: CARMA2_HW 0x00703e20
 // GLOBAL: CARMA2_SW 0x006fab00
+// GLOBAL: CARMA2_CHEAT 0x0070b4c0
 int gHeight;
 
 // GLOBAL: CARMA2_HW 0x00705060
 // GLOBAL: CARMA2_SW 0x006fbb28
+// GLOBAL: CARMA2_CHEAT 0x0070c700
 int gX_offset;
 
 // GLOBAL: CARMA2_HW 0x006baa2c
 // GLOBAL: CARMA2_SW 0x006b1708
+// GLOBAL: CARMA2_CHEAT 0x006c20cc
 int gY_offset;
 
 // GLOBAL: CARMA2_HW 0x0068be30
+// GLOBAL: CARMA2_SW 0x00685e74
+// GLOBAL: CARMA2_CHEAT 0x006936d0
 int gBrZb_initialized;
 
 // GLOBAL: CARMA2_HW 0x006a22bc
 // GLOBAL: CARMA2_SW 0x0069c314
+// GLOBAL: CARMA2_CHEAT 0x006a9e34
 br_pixelmap* gRear_pixelmap;
 
 // GLOBAL: CARMA2_HW 0x006a22b8
 // GLOBAL: CARMA2_SW 0x0069c310
+// GLOBAL: CARMA2_CHEAT 0x006a9e30
 br_pixelmap* gEvalu;
 
 // GLOBAL: CARMA2_HW 0x006a22f8
 // GLOBAL: CARMA2_SW 0x0069c350
+// GLOBAL: CARMA2_CHEAT 0x006a9e70
 tWobble_spec gWobble_array[5] = { 0 };
 
 #ifdef REC2_MATCHING
@@ -75,93 +84,161 @@ float gPrevious_rear_yon = 0.0f;
 int gINT_006a2350[2] = { 0 };
 #endif
 
+// GLOBAL: CARMA2_HW 0x006a2358
+// GLOBAL: CARMA2_SW 0x0069c3b0
+// GLOBAL: CARMA2_CHEAT 0x006a9ed0
+int gAR_fudge_headups = 0;
+
 // GLOBAL: CARMA2_HW 0x00705080
 // GLOBAL: CARMA2_SW 0x006fbb40
+// GLOBAL: CARMA2_CHEAT 0x0070c720
 float gCosine_array[65] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x00705184
 // GLOBAL: CARMA2_SW 0x006fbc44
+// GLOBAL: CARMA2_CHEAT 0x0070c824
 int gScreen_wobble_y = 0;
 
 // GLOBAL: CARMA2_HW 0x0065fdc8
 // GLOBAL: CARMA2_SW 0x0065a708
+// GLOBAL: CARMA2_CHEAT 0x00667610
 tShadow_level gShadow_level = eShadow_us_only;
 
 // GLOBAL: CARMA2_HW 0x0065fb54
+// GLOBAL: CARMA2_CHEAT 0x00667304
 int gHud_tinted4 = -1;
 
 // GLOBAL: CARMA2_HW 0x0068be38
 // GLOBAL: CARMA2_SW 0x00685e7c
+// GLOBAL: CARMA2_CHEAT 0x006936d8
 int gRender_indent;
 
 // GLOBAL: CARMA2_HW 0x006baa40
 // GLOBAL: CARMA2_SW 0x006b1720
+// GLOBAL: CARMA2_CHEAT 0x006c20e0
 tU8 gTemporary_physics_render_buffer[300000];
 
 // GLOBAL: CARMA2_HW 0x006a2448
 // GLOBAL: CARMA2_SW 0x0069c4a0
+// GLOBAL: CARMA2_CHEAT 0x006a9fc0
 tClip_details gShadow_clip_planes[8];
+
+// GLOBAL: CARMA2_HW 0x006a27dc
+// GLOBAL: CARMA2_SW 0x0069c834
+// GLOBAL: CARMA2_CHEAT 0x006aa354
+int gShadow_clip_plane_count;
 
 // GLOBAL: CARMA2_HW 0x006a23d8
 // GLOBAL: CARMA2_SW 0x0069c430
+// GLOBAL: CARMA2_CHEAT 0x006a9f50
 int gFancy_shadow;
 
 // GLOBAL: CARMA2_HW 0x006a27e0
 // GLOBAL: CARMA2_SW 0x0069c838
+// GLOBAL: CARMA2_CHEAT 0x006aa358
 br_material* gShadow_material;
 
 // GLOBAL: CARMA2_HW 0x006a27d0
+// GLOBAL: CARMA2_CHEAT 0x006aa348
 br_vector3 gShadow_light_ray;
 
 // GLOBAL: CARMA2_HW 0x006a27c0
+// GLOBAL: CARMA2_CHEAT 0x006aa338
 br_vector3 gShadow_light_z;
 
 // GLOBAL: CARMA2_HW 0x006a27b0
+// GLOBAL: CARMA2_CHEAT 0x006aa328
 br_vector3 gShadow_light_x;
 
 // GLOBAL: CARMA2_HW 0x006a27e4
 // GLOBAL: CARMA2_SW 0x0069c83c
+// GLOBAL: CARMA2_CHEAT 0x006aa35c
 br_model* gShadow_model;
 
 // GLOBAL: CARMA2_HW 0x006a2444
 // GLOBAL: CARMA2_SW 0x0069c49c
+// GLOBAL: CARMA2_CHEAT 0x006a9fbc
 br_actor* gShadow_actor;
 
 // GLOBAL: CARMA2_HW 0x00705188
 // GLOBAL: CARMA2_SW 0x006fbc48
+// GLOBAL: CARMA2_CHEAT 0x0070c828
 int gScreen_wobble_x;
 
 // GLOBAL: CARMA2_HW 0x0070518c
 // GLOBAL: CARMA2_SW 0x006fbc4c
+// GLOBAL: CARMA2_CHEAT 0x0070c82c
 br_material* gMaterial_below;
 
 // GLOBAL: CARMA2_HW 0x00705190
 // GLOBAL: CARMA2_SW 0x006fbc50
+// GLOBAL: CARMA2_CHEAT 0x0070c830
 int gFrontend_wrecks_car_count;
 
 // GLOBAL: CARMA2_HW 0x006a2488
 // GLOBAL: CARMA2_SW 0x0069c4e0
+// GLOBAL: CARMA2_CHEAT 0x006aa000
 tSaved_table gSaved_shade_tables[100];
 
 // GLOBAL: CARMA2_HW 0x006a27a8
 // GLOBAL: CARMA2_SW 0x0069c800
+// GLOBAL: CARMA2_CHEAT 0x006aa320
 int gSaved_table_count;
 
 // GLOBAL: CARMA2_HW 0x00703e28
+// GLOBAL: CARMA2_CHEAT 0x0070b4c8
 int gHud_actor_storage_size;
 
 // GLOBAL: CARMA2_HW 0x00704e60
+// GLOBAL: CARMA2_CHEAT 0x0070c500
 br_actor* gHud_actor_storage[128];
+
+// GLOBAL: CARMA2_HW 0x006a2128
+// GLOBAL: CARMA2_SW 0x0069c180
+// GLOBAL: CARMA2_CHEAT 0x006a9ca0
+br_actor* gLollipops[100];
 
 // GLOBAL: CARMA2_HW 0x006a22c4
 // GLOBAL: CARMA2_SW 0x0069c31c
+// GLOBAL: CARMA2_CHEAT 0x006a9e3c
 int gNumber_of_lollipops;
 
 // GLOBAL: CARMA2_HW 0x00762100
 // GLOBAL: CARMA2_SW 0x00758660
+// GLOBAL: CARMA2_CHEAT 0x007697a0
 br_scalar gYon_squared;
 
-// MungeClipPlane
+// FUNCTION: CARMA2_HW 0x004e9680
+// FUNCTION: CARMA2_SW 0x004e5450
+// FUNCTION: CARMA2_CHEAT 0x004ef320
+void C2_HOOK_FASTCALL MungeClipPlane(const br_vector3* pLight, const tCar_spec* pCar, const br_vector3* p1, const br_vector3* p2, const br_vector3* pOffset) {
+    br_vector3 v1;
+    br_vector3 v2;
+    br_vector3 v3;
+    br_vector3 v4;
+    br_scalar length;
+
+    BrMatrix34ApplyP(&v1, p1, &pCar->car_master_actor->t.t.mat);
+    BrMatrix34ApplyP(&v2, p2, &pCar->car_master_actor->t.t.mat);
+    BrVector3Sub(&v3, p2, p1);
+    BrVector3Cross(&v4, &v3, pLight);
+    if (fabs(v4.v[0]) >= 0.01 || fabs(v4.v[1]) >= 0.01 || fabs(v4.v[2]) >= 0.01) {
+        BrVector3Sub(&v3, p1, pOffset);
+        if (BrVector3Dot(&v3, &v4) > 0.0f) {
+            BrVector3Negate(&v4, &v4);
+        }
+        BrVector3Normalise(&v3, &v4);
+        BrMatrix34ApplyV(&v4, &v3, &pCar->car_master_actor->t.t.mat);
+
+        length = REC2_SQR(v1.v[2] - v2.v[2]) + REC2_SQR(v1.v[0] - v2.v[0]);
+        ((br_vector4*)gShadow_clip_planes[gShadow_clip_plane_count].clip->type_data)->v[0] = v4.v[0];
+        ((br_vector4*)gShadow_clip_planes[gShadow_clip_plane_count].clip->type_data)->v[1] = v4.v[1];
+        ((br_vector4*)gShadow_clip_planes[gShadow_clip_plane_count].clip->type_data)->v[2] = v4.v[2];
+        ((br_vector4*)gShadow_clip_planes[gShadow_clip_plane_count].clip->type_data)->v[3] = -BrVector3Dot(&v1, &v4);
+        gShadow_clip_planes[gShadow_clip_plane_count].length = length;
+        gShadow_clip_plane_count += 1;
+    }
+}
 
 // TryThisEdge
 
@@ -181,6 +258,7 @@ void C2_HOOK_FASTCALL ProcessShadow(tCar_spec* pCar, br_actor* pWorld, tTrack_sp
 
 // FUNCTION: CARMA2_HW 0x004e74d0
 // FUNCTION: CARMA2_SW 0x004e32f0
+// FUNCTION: CARMA2_CHEAT 0x004ed170
 void C2_HOOK_FASTCALL RenderShadows(br_actor* pWorld, tTrack_spec* pTrack_spec, br_actor* pCamera, br_matrix34* pCamera_to_world_transform) {
     int i;
     int cat;
@@ -230,6 +308,7 @@ void C2_HOOK_FASTCALL RenderShadows(br_actor* pWorld, tTrack_spec* pTrack_spec, 
 
 // FUNCTION: CARMA2_HW 0x004e9940
 // FUNCTION: CARMA2_SW 0x004e5700
+// FUNCTION: CARMA2_CHEAT 0x004ef5e0
 void C2_HOOK_FASTCALL SetShadowLevel(tShadow_level pLevel) {
 
     gShadow_level = pLevel;
@@ -237,6 +316,7 @@ void C2_HOOK_FASTCALL SetShadowLevel(tShadow_level pLevel) {
 
 // FUNCTION: CARMA2_HW 0x004e9950
 // FUNCTION: CARMA2_SW 0x004e5710
+// FUNCTION: CARMA2_CHEAT 0x004ef5f0
 tShadow_level C2_HOOK_FASTCALL GetShadowLevel(void) {
 
     return gShadow_level;
@@ -244,6 +324,7 @@ tShadow_level C2_HOOK_FASTCALL GetShadowLevel(void) {
 
 // FUNCTION: CARMA2_HW 0x004e9960
 // FUNCTION: CARMA2_SW 0x004e5720
+// FUNCTION: CARMA2_CHEAT 0x004ef600
 void C2_HOOK_FASTCALL ToggleShadow(void) {
 
     if (gShadow_level++ == eShadow_everyone) {
@@ -267,6 +348,7 @@ void C2_HOOK_FASTCALL ToggleShadow(void) {
 
 // FUNCTION: CARMA2_HW 0x004e99d0
 // FUNCTION: CARMA2_SW 0x004e5790
+// FUNCTION: CARMA2_CHEAT 0x004ef670
 void C2_HOOK_FASTCALL InitShadow(void) {
     int i;
 
@@ -293,6 +375,7 @@ void C2_HOOK_FASTCALL InitShadow(void) {
 
 // FUNCTION: CARMA2_HW 0x004e9b10
 // FUNCTION: CARMA2_SW 0x004e58d0
+// FUNCTION: CARMA2_CHEAT 0x004ef7b0
 br_uint_32 C2_HOOK_CDECL SaveShadeTable(br_pixelmap* pTable, void* pArg) {
     br_pixelmap* copy;
 
@@ -314,6 +397,7 @@ br_uint_32 C2_HOOK_CDECL SaveShadeTable(br_pixelmap* pTable, void* pArg) {
 
 // FUNCTION: CARMA2_HW 0x004e9ae0
 // FUNCTION: CARMA2_SW 0x004e58a0
+// FUNCTION: CARMA2_CHEAT 0x004ef780
 void C2_HOOK_FASTCALL SaveShadeTables(void) {
     PossibleService();
     gSaved_table_count = 0;
@@ -322,6 +406,7 @@ void C2_HOOK_FASTCALL SaveShadeTables(void) {
 
 // FUNCTION: CARMA2_HW 0x004e9b60
 // FUNCTION: CARMA2_SW 0x004e5920
+// FUNCTION: CARMA2_CHEAT 0x004ef800
 void C2_HOOK_FASTCALL DisposeSavedShadeTables(void) {
     int i;
 
@@ -332,6 +417,7 @@ void C2_HOOK_FASTCALL DisposeSavedShadeTables(void) {
 
 // FUNCTION: CARMA2_HW 0x004e9b90
 // FUNCTION: CARMA2_SW 0x004e5950
+// FUNCTION: CARMA2_CHEAT 0x004ef830
 void C2_HOOK_FASTCALL ShadowMode(void) {
 
     gFancy_shadow = !gFancy_shadow;
@@ -346,10 +432,84 @@ void C2_HOOK_FASTCALL ShadowMode(void) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004e4650
-// STUB: CARMA2_SW 0x004e09e0
-void C2_HOOK_FASTCALL LollipopizeActor(br_actor* pSubject_actor, br_matrix34* ref_to_world, tLollipop_mode pWhich_axis) {
-    NOT_IMPLEMENTED();
+// FUNCTION: CARMA2_HW 0x004e4650
+// FUNCTION: CARMA2_SW 0x004e09e0
+// FUNCTION: CARMA2_CHEAT 0x004ea1d0
+void C2_HOOK_FASTCALL LollipopizeActor(br_actor* pSubject_actor, const br_matrix34* ref_to_world, tLollipop_mode pWhich_axis) {
+    br_vector3 ref_to_subject;
+    br_vector3 fixed_axis;
+    br_vector3 vector_a;
+    br_vector3 vector_b;
+    br_matrix34 subject_to_world;
+    br_matrix34 mat;
+
+    BrActorToActorMatrix34(&subject_to_world, pSubject_actor, gNon_track_actor);
+    BrVector3Sub(&ref_to_subject, (const br_vector3*)ref_to_world->m[3], (br_vector3*)subject_to_world.m[3]);
+    switch (pWhich_axis) {
+    case eLollipop_x_match:
+        BrVector3SetFloat(&vector_a, 1.0f, 0.0f, 0.0f);
+        break;
+    case eLollipop_y_match:
+        BrVector3SetFloat(&vector_a, 0.0f, 1.0f, 0.0f);
+        break;
+    case eLollipop_z_match:
+        BrVector3SetFloat(&vector_a, 0.0f, 0.0f, 1.0f);
+        break;
+    default:
+        break;
+    }
+    BrVector3Cross(&vector_b, &ref_to_subject, &vector_a);
+    BrVector3Normalise(&vector_b, &vector_b);
+
+    BrVector3Cross(&fixed_axis, &vector_a, &vector_b);
+
+    switch (pWhich_axis) {
+    case eLollipop_x_match:
+        mat.m[0][0] = vector_a.v[0];
+        mat.m[1][0] = vector_a.v[1];
+        mat.m[2][0] = vector_a.v[2];
+        mat.m[0][1] = vector_b.v[0];
+        mat.m[1][1] = vector_b.v[1];
+        mat.m[2][1] = vector_b.v[2];
+        mat.m[0][2] = fixed_axis.v[0];
+        mat.m[1][2] = fixed_axis.v[1];
+        mat.m[2][2] = fixed_axis.v[2];
+        mat.m[3][0] = 0.0f;
+        mat.m[3][1] = 0.0f;
+        mat.m[3][2] = 0.0f;
+        break;
+    case eLollipop_y_match:
+        mat.m[0][0] = vector_b.v[0];
+        mat.m[1][0] = vector_b.v[1];
+        mat.m[2][0] = vector_b.v[2];
+        mat.m[0][1] = vector_a.v[0];
+        mat.m[1][1] = vector_a.v[1];
+        mat.m[2][1] = vector_a.v[2];
+        mat.m[0][2] = fixed_axis.v[0];
+        mat.m[1][2] = fixed_axis.v[1];
+        mat.m[2][2] = fixed_axis.v[2];
+        mat.m[3][0] = 0.0f;
+        mat.m[3][1] = 0.0f;
+        mat.m[3][2] = 0.0f;
+        break;
+    case eLollipop_z_match:
+        mat.m[0][0] = vector_b.v[0];
+        mat.m[1][0] = vector_b.v[1];
+        mat.m[2][0] = vector_b.v[2];
+        mat.m[0][1] = fixed_axis.v[0];
+        mat.m[1][1] = fixed_axis.v[1];
+        mat.m[2][1] = fixed_axis.v[2];
+        mat.m[0][2] = vector_a.v[0];
+        mat.m[1][2] = vector_a.v[1];
+        mat.m[2][2] = vector_a.v[2];
+        mat.m[3][0] = 0.0f;
+        mat.m[3][1] = 0.0f;
+        mat.m[3][2] = 0.0f;
+        break;
+    default:
+        break;
+    }
+    BrMatrix34Pre(&pSubject_actor->t.t.mat, &mat);
 }
 
 #ifdef REC2_MATCHING
@@ -358,14 +518,33 @@ void C2_HOOK_FASTCALL LollipopizeActor(br_actor* pSubject_actor, br_matrix34* re
 
 // FUNCTION: CARMA2_HW 0x004e4900
 // FUNCTION: CARMA2_SW 0x004e0c90
+// FUNCTION: CARMA2_CHEAT 0x004ea480
 void C2_HOOK_FASTCALL ResetLollipopQueue(void) {
     gNumber_of_lollipops = 0;
+}
+
+// FUNCTION: CARMA2_HW 0x004e4910
+// FUNCTION: CARMA2_SW 0x004e0ca0
+// FUNCTION: CARMA2_CHEAT 0x004ea490
+int C2_HOOK_FASTCALL AddToLollipopQueue(br_actor* pActor, int pIndex) {
+
+    if (pIndex < 0) {
+        if (gNumber_of_lollipops < (int)REC2_ASIZE(gLollipops)) {
+            gLollipops[gNumber_of_lollipops] = pActor;
+            gNumber_of_lollipops++;
+            return gNumber_of_lollipops - 1;
+        }
+        return -1;
+    }
+    gLollipops[pIndex] = pActor;
+    return pIndex;
 }
 
 // RenderLollipops
 
 // FUNCTION: CARMA2_HW 0x004e4940
 // FUNCTION: CARMA2_SW 0x004e0cd0
+// FUNCTION: CARMA2_CHEAT 0x004ea4c0
 void C2_HOOK_FASTCALL SetupDepthBuffer(void) {
 
     if (gDepth_buffer != NULL) {
@@ -380,6 +559,7 @@ void C2_HOOK_FASTCALL SetupDepthBuffer(void) {
 
 // FUNCTION: CARMA2_HW 0x004e4980
 // FUNCTION: CARMA2_SW 0x004e0d10
+// FUNCTION: CARMA2_CHEAT 0x004ea500
 void C2_HOOK_FASTCALL SetBRenderScreenAndBuffers(int pX_offset, int pY_offset, int pWidth, int pHeight) {
 
     PDAllocateScreenAndBack();
@@ -391,9 +571,9 @@ void C2_HOOK_FASTCALL SetBRenderScreenAndBuffers(int pX_offset, int pY_offset, i
     }
     gRender_screen = DRPixelmapAllocateSub(gBack_screen, (br_uint_16)pX_offset, (br_uint_16)pY_offset, (br_uint_16)pWidth, (br_uint_16)pHeight);
     gWidth = pWidth;
-    gHeight = pHeight;
     gX_offset = pX_offset;
     gY_offset = pY_offset;
+    gHeight = pHeight;
     if (gGraf_specs[gGraf_spec_index].doubled) {
         gScreen->base_x = (gGraf_specs[gGraf_spec_index].phys_width - 2 * gGraf_specs[gGraf_spec_index].total_width) / 2;
         gScreen->base_y = (gGraf_specs[gGraf_spec_index].phys_height - 2 * gGraf_specs[gGraf_spec_index].total_height) / 2;
@@ -410,7 +590,7 @@ void C2_HOOK_FASTCALL SetBRenderScreenAndBuffers(int pX_offset, int pY_offset, i
 
     SetupDepthBuffer();
 
-    BrZbsBegin(gRender_screen->type, gDepth_buffer->type, gTemporary_physics_render_buffer, sizeof(gTemporary_physics_render_buffer));
+    BrZsbBegin(gRender_screen->type, gDepth_buffer->type, gTemporary_physics_render_buffer, sizeof(gTemporary_physics_render_buffer));
     gBrZb_initialized = 1;
     gRear_pixelmap = DRPixelmapAllocate(gScreen->type, 64, 64, NULL, 0);
     BrMapAdd(gRear_pixelmap);
@@ -418,6 +598,7 @@ void C2_HOOK_FASTCALL SetBRenderScreenAndBuffers(int pX_offset, int pY_offset, i
 
 // FUNCTION: CARMA2_HW 0x004e4b40
 // FUNCTION: CARMA2_SW 0x004e0ed0
+// FUNCTION: CARMA2_CHEAT 0x004ea6c0
 void C2_HOOK_FASTCALL AdjustRenderScreenSize(void) {
 
     ReinitialiseRenderStuff();
@@ -463,6 +644,7 @@ void C2_HOOK_FASTCALL AdjustRenderScreenSize(void) {
 
 // FUNCTION: CARMA2_HW 0x004e4cd0
 // FUNCTION: CARMA2_SW 0x004e0fe0
+// FUNCTION: CARMA2_CHEAT 0x004ea850
 void C2_HOOK_FASTCALL ScreenSmaller(void) {
 
     if (gMap_view != 2) {
@@ -480,6 +662,7 @@ void C2_HOOK_FASTCALL ScreenSmaller(void) {
 
 // FUNCTION: CARMA2_HW 0x004e4d00
 // FUNCTION: CARMA2_SW 0x004e1040
+// FUNCTION: CARMA2_CHEAT 0x004ea880
 void C2_HOOK_FASTCALL ScreenLarger(void) {
 
     if (gMap_view != 2) {
@@ -497,6 +680,7 @@ void C2_HOOK_FASTCALL ScreenLarger(void) {
 
 // FUNCTION: CARMA2_HW 0x004e4d30
 // FUNCTION: CARMA2_SW 0x004e1090
+// FUNCTION: CARMA2_CHEAT 0x004ea8b0
 void C2_HOOK_FASTCALL ClearWobbles(void) {
     int i;
 
@@ -507,6 +691,7 @@ void C2_HOOK_FASTCALL ClearWobbles(void) {
 
 // FUNCTION: CARMA2_HW 0x004e4d50
 // FUNCTION: CARMA2_SW 0x004e10b0
+// FUNCTION: CARMA2_CHEAT 0x004ea8d0
 void C2_HOOK_FASTCALL InitWobbleStuff(void) {
     int i;
 
@@ -520,6 +705,7 @@ void C2_HOOK_FASTCALL InitWobbleStuff(void) {
 
 // FUNCTION: CARMA2_HW 0x004e4db0
 // FUNCTION: CARMA2_SW 0x004e1110
+// FUNCTION: CARMA2_CHEAT 0x004ea930
 void C2_HOOK_FASTCALL NewScreenWobble(double pAmplitude_x, double pAmplitude_y, double pPeriod) {
     int i;
     int oldest_time;
@@ -544,6 +730,7 @@ void C2_HOOK_FASTCALL NewScreenWobble(double pAmplitude_x, double pAmplitude_y, 
 
 // FUNCTION: CARMA2_HW 0x004e4e20
 // FUNCTION: CARMA2_SW 0x004e1180
+// FUNCTION: CARMA2_CHEAT 0x004ea9a0
 void C2_HOOK_FASTCALL SetScreenWobble(int pX, int pY) {
     gScreen_wobble_x = pX;
     gScreen_wobble_y = pY;
@@ -551,6 +738,7 @@ void C2_HOOK_FASTCALL SetScreenWobble(int pX, int pY) {
 
 // FUNCTION: CARMA2_HW 0x004e4e30
 // FUNCTION: CARMA2_SW 0x004e1190
+// FUNCTION: CARMA2_CHEAT 0x004ea9b0
 void C2_HOOK_FASTCALL ResetScreenWobble(void) {
     gScreen_wobble_x = 0;
     gScreen_wobble_y = 0;
@@ -570,29 +758,40 @@ void C2_HOOK_FASTCALL ResetScreenWobble(void) {
 
 // STUB: CARMA2_HW 0x004e4e40
 // STUB: CARMA2_SW 0x004e11a0
+// STUB: CARMA2_CHEAT 0x004ea9c0
 void C2_HOOK_FASTCALL RenderAFrame(int pDepth_mask_on) {
     NOT_IMPLEMENTED();
 }
 
 // FUNCTION: CARMA2_HW 0x004e5a70
 // FUNCTION: CARMA2_SW 0x004e1c30
+// FUNCTION: CARMA2_CHEAT 0x004eb780
 void C2_HOOK_FASTCALL StartRenderingHeadups(void) {
     CleanPolyFontDanglers();
+#ifdef REC2_HW
     gHud_actor_storage_size = 0;
     gRender_poly_text = 0;
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004e5ad0
+// FUNCTION: CARMA2_SW 0x004e1c70
+// FUNCTION: CARMA2_CHEAT 0x004eb7e0
 void C2_HOOK_FASTCALL RenderThisHeadup(br_actor* pActor) {
+#ifdef REC2_HW
     if (gHud_actor_storage_size >= (int)REC2_ASIZE(gHud_actor_storage)) {
         BrFailure("Not enough HUD actor storage");
     }
     gHud_actor_storage[gHud_actor_storage_size] = pActor;
     gHud_actor_storage_size += 1;
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004e5b00
+// FUNCTION: CARMA2_SW 0x004e1c80
+// FUNCTION: CARMA2_CHEAT 0x004eb810
 void C2_HOOK_FASTCALL StopRenderingHeadups(void) {
+#ifdef REC2_HW
     int original_origin_x;
     int original_origin_y;
     int original_base_x;
@@ -634,10 +833,12 @@ void C2_HOOK_FASTCALL StopRenderingHeadups(void) {
     gHud_actor_storage_size = 0;
     CleanPolyFontDanglers();
     gRender_poly_text = 1;
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004e5c70
 // FUNCTION: CARMA2_SW 0x004e1c90
+// FUNCTION: CARMA2_CHEAT 0x004eb980
 void C2_HOOK_FASTCALL CleanPolyFontDanglers(void) {
     int i;
 

@@ -45,7 +45,7 @@ int C2_HOOK_STDCALL FopRead_FACE_MATERIAL(br_datafile* df, br_uint_32 id, br_uin
 
 int C2_HOOK_STDCALL FopRead_MODEL(br_datafile* df, br_uint_32 id, br_uint_32 length, br_uint_32 count);
 
-int C2_HOOK_STDCALL FopWrite_MODEL(br_datafile* df, br_model* mp);
+int C2_HOOK_STDCALL FopWrite_MODEL(br_datafile* df, const br_model* mp);
 
 int C2_HOOK_STDCALL FopRead_OLD_MODEL_1(br_datafile* df, br_uint_32 id, br_uint_32 length, br_uint_32 count);
 
@@ -121,9 +121,9 @@ int C2_HOOK_STDCALL FopRead_CAMERA(br_datafile* df, br_uint_32 id, br_uint_32 le
 
 br_uint_32 C2_HOOK_CDECL BrModelLoadMany(char* filename, br_model** models, br_uint_16 num);
 
-int C2_HOOK_CDECL PtrCompare(void* a, void* b);
+int C2_HOOK_CDECL PtrCompare(const void* a, const void* b);
 
-br_uint_32 C2_HOOK_CDECL WriteModel(br_model* mp, br_datafile* df);
+br_uint_32 C2_HOOK_CDECL WriteModel(const br_model* mp, br_datafile* df);
 
 br_uint_32 C2_HOOK_CDECL BrModelSaveMany(char* filename, br_model** models, br_uint_16 num);
 
