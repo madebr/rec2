@@ -1287,7 +1287,7 @@ typedef struct br_face {
     br_uint_8 flags;
     br_uint_8 _pad0;
     br_uint_32 _pad1;
-    br_fvector3 n;
+    br_vector3 n;
     br_scalar d;
 } br_face;
 

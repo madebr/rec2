@@ -437,9 +437,9 @@ extern void C2_HOOK_FASTCALL InitPhysics(void);
 
 // PointOutOfSightNotAR (moved to 51-smash for inlining purposes)
 
-// CalcCollObjIDFromCarSpec
+// CalcCollObjIDFromCarSpec (moved to 51-smash for inlining purposes)
 
-// CalcCollObjID
+// CalcCollObjID (moved to 51-smash for inlining purposes)
 
 // GetCarSpecFromCollObjID (moved to 51-smash for inlining purposes)
 

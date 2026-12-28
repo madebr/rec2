@@ -1167,6 +1167,9 @@ int C2_HOOK_FASTCALL PDCheckDriveExists(const char* pThe_path) {
     return PDCheckDriveExists2(pThe_path, NULL, 0);
 }
 
+// FUNCTION: CARMA2_HW 0x00515b00
+// FUNCTION: CARMA2_SW 0x00510f70
+// FUNCTION: CARMA2_CHEAT 0x0051b4f0
 br_actor* C2_HOOK_FASTCALL CloneActor(br_actor* pActor) {
     br_actor *clone;
     br_actor *child;
