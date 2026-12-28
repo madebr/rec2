@@ -297,7 +297,7 @@ extern void C2_HOOK_FASTCALL RotateObjectFirstOrder(tPhysics_object* pObject, br
 
 extern void C2_HOOK_FASTCALL TranslateObject(tPhysics_object* pObject, br_scalar pDelta_time);
 
-extern void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callbacks *pCallbacks);
+extern void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, const tWorld_callbacks *pCallbacks);
 
 extern void C2_HOOK_FASTCALL ResetObjectAndChildren(tPhysics_object* pObject);
 
@@ -419,7 +419,7 @@ extern int C2_HOOK_FASTCALL PhysicsObjectRecurseChildren(tPhysics_object* pObjec
 
 extern void C2_HOOK_FASTCALL InitPhysicsWorkspace(tU8* pBuffer, int pSize);
 
-extern int C2_HOOK_FASTCALL FindFacesInBox(tBounds* pBounds, tFace_ref* pFace_list, int pMax_face, tWorld_callbacks* pWorld_callbacks);
+extern int C2_HOOK_FASTCALL FindFacesInBox(tBounds* pBounds, tFace_ref* pFace_list, int pMax_face, const tWorld_callbacks* pWorld_callbacks);
 
 extern float C2_HOOK_FASTCALL GetFrictionFromFace(const tFace_ref* pFace);
 

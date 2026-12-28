@@ -621,7 +621,7 @@ void C2_HOOK_FASTCALL FillInBounds(tBounds* pBounds) {
 // FUNCTION: CARMA2_HW 0x0045f8c0
 // FUNCTION: CARMA2_SW 0x0045f330
 // FUNCTION: CARMA2_CHEAT 0x0045fd30
-int C2_HOOK_FASTCALL ActorBoxPick(tBounds* bnds, br_actor* ap, br_model* model, br_material* material, tFace_ref* face_list, int max_face, br_matrix34* pMat, tWorld_callbacks* pWorld_callbacks) {
+int C2_HOOK_FASTCALL ActorBoxPick(tBounds* bnds, br_actor* ap, br_model* model, br_material* material, tFace_ref* face_list, int max_face, br_matrix34* pMat, const tWorld_callbacks* pWorld_callbacks) {
     br_model* this_model;
     br_material* this_material;
     int i;
@@ -1397,4 +1397,3 @@ tFace_ref* C2_HOOK_FASTCALL CastRayDownThruFaces(br_vector3* pPosition, tFace_re
     }
     return face;
 }
-
