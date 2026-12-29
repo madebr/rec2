@@ -949,6 +949,11 @@ void C2_HOOK_FASTCALL CalcEngineForce(tCar_spec* pCar, br_scalar pDt) {
     br_scalar factor;
     tS32 joy;
 
+    #if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+
     speed = -pCar->collision_info->velocity_car_space.v[2] * WORLD_SCALE_D;
     pCar->acc_force = 0.0f;
     if (pCar->revs == 0.0f) {
@@ -976,7 +981,7 @@ void C2_HOOK_FASTCALL CalcEngineForce(tCar_spec* pCar, br_scalar pDt) {
     }
     if (pCar->gear == 0 && !pCar->keys.acc && pCar->joystick.acc <= 0 &&
         (pCar->keys.dec || pCar->joystick.dec > 0) && !pCar->keys.backwards &&
-        (float)fabs(speed) < 1.f) {
+        (float)fabs(speed) < 1.0f) {
         pCar->keys.backwards = 1;
         pCar->keys.acc = pCar->keys.dec;
         pCar->keys.dec = 0;
@@ -1043,6 +1048,7 @@ void C2_HOOK_FASTCALL CalcEngineForce(tCar_spec* pCar, br_scalar pDt) {
         denominator = ((lt / (float)pCar->gear) + (ts * (float)pCar->gear)) * pDt;
         pCar->acc_force += numerator / denominator;
     }
+#pragma warning(pop)
 }
 
 #ifdef REC2_MATCHING
