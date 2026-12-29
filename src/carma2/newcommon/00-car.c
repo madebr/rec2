@@ -1048,7 +1048,9 @@ void C2_HOOK_FASTCALL CalcEngineForce(tCar_spec* pCar, br_scalar pDt) {
         denominator = ((lt / (float)pCar->gear) + (ts * (float)pCar->gear)) * pDt;
         pCar->acc_force += numerator / denominator;
     }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
+#endif
 }
 
 #ifdef REC2_MATCHING
