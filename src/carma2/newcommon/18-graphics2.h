@@ -24,6 +24,7 @@ extern int gCursor_tinted_bottom;
 extern int gCursor_tinted_right;
 extern int gCursor_tinted_center;
 extern int gCursor_line_width;
+extern int gFaded_palette;
 
 extern tTransient_bm gTransient_bitmaps[50];
 extern int gMouse_started;
