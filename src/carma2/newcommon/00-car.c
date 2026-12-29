@@ -941,11 +941,116 @@ void C2_HOOK_FASTCALL ControlOurCar(tU32 pTime_difference) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00415300
-// STUB: CARMA2_SW 0x00415330
-// STUB: CARMA2_CHEAT 0x00415560
+// FUNCTION: CARMA2_HW 0x00415300
+// FUNCTION: CARMA2_SW 0x00415330
+// FUNCTION: CARMA2_CHEAT 0x00415560
 void C2_HOOK_FASTCALL CalcEngineForce(tCar_spec* pCar, br_scalar pDt) {
-    NOT_IMPLEMENTED();
+    br_scalar speed;
+    br_scalar factor;
+    tS32 joy;
+
+    #if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+
+    speed = -pCar->collision_info->velocity_car_space.v[2] * WORLD_SCALE_D;
+    pCar->acc_force = 0.0f;
+    if (pCar->revs == 0.0f) {
+        pCar->gear = 0;
+    }
+    if ((!pCar->keys.backwards && pCar->gear < 0) ||
+            (pCar->gear == 0 && speed < -0.5 && !pCar->keys.backwards)) {
+        pCar->keys.backwards = !pCar->keys.backwards;
+        pCar->keys.acc ^= pCar->keys.dec;
+        pCar->keys.dec ^= pCar->keys.acc;
+        pCar->keys.acc ^= pCar->keys.dec;
+        joy = pCar->joystick.acc;
+        pCar->joystick.acc = pCar->joystick.dec;
+        pCar->joystick.dec = joy;
+    }
+    if ((pCar->keys.backwards && pCar->gear > 0) ||
+        (pCar->gear == 0 && speed > 0.5 && pCar->keys.backwards)) {
+        pCar->keys.backwards = !pCar->keys.backwards;
+        pCar->keys.acc ^= pCar->keys.dec;
+        pCar->keys.dec ^= pCar->keys.acc;
+        pCar->keys.acc ^= pCar->keys.dec;
+        joy = pCar->joystick.acc;
+        pCar->joystick.acc = pCar->joystick.dec;
+        pCar->joystick.dec = joy;
+    }
+    if (pCar->gear == 0 && !pCar->keys.acc && pCar->joystick.acc <= 0 &&
+        (pCar->keys.dec || pCar->joystick.dec > 0) && !pCar->keys.backwards &&
+        (float)fabs(speed) < 1.0f) {
+        pCar->keys.backwards = 1;
+        pCar->keys.acc = pCar->keys.dec;
+        pCar->keys.dec = 0;
+        joy = pCar->joystick.acc;
+        pCar->joystick.acc = pCar->joystick.dec;
+        pCar->joystick.dec = joy;
+    }
+
+    pCar->torque = (pCar->revs * pCar->revs * -1e-08f) - 0.2;
+    if (pCar->keys.acc || pCar->joystick.acc >= 0) {
+        if (fabs(pCar->curvature) > pCar->maxcurve * 0.5f && pCar->gear < 2 &&
+            pCar->gear != 0 && pCar->traction_control && pCar->joystick.acc < 0) {
+            factor = 0.7f;
+        } else if (pCar->joystick.acc >= 0) {
+            factor = (br_scalar)(pCar->joystick.acc * (1.0 / 54613.0));
+        } else {
+            factor = 1.2f;
+        }
+        factor = factor * pCar->field_0x4d4;
+        factor = factor * gPower_starting_value[pCar->power_up_levels[1]];
+        if (pCar->damage_units[0].damage_level > 10) {
+            factor = factor * (1.0f - (pCar->damage_units[0].damage_level - 10) * 0.01f);
+        }
+        pCar->torque = pCar->torque + factor;
+    } else {
+        pCar->traction_control = 1;
+    }
+
+    if (pCar->keys.dec || (pCar->keys.acc && pCar->gear == 0) ||
+        pCar->joystick.dec > 0 || (pCar->joystick.acc > 0 && pCar->gear == 0)) {
+        if (pCar->joystick.dec > 0) {
+            br_scalar bi = pCar->brake_increase;
+            br_scalar q = (br_scalar)(pCar->joystick.dec / 65536);
+            pCar->brake_force = pCar->initial_brake + bi * q;
+        }
+        if (pCar->brake_force == 0.0f) {
+            pCar->brake_force = pCar->initial_brake;
+        } else {
+            br_scalar bi = pCar->brake_increase;
+            pCar->brake_force = pCar->brake_force + bi * pDt;
+            if (pCar->brake_force > pCar->initial_brake + pCar->brake_increase) {
+                pCar->brake_force = pCar->initial_brake + pCar->brake_increase;
+            }
+        }
+    } else {
+        pCar->brake_force = 0.0f;
+    }
+
+    if (pCar->gear == 0) {
+        return;
+    }
+    pCar->acc_force = pCar->force_torque_ratio * pCar->torque / (float)pCar->gear;
+    if (pCar->brake_force != 0.0f) {
+        pCar->revs = pCar->target_revs;
+    } else if (pCar->revs - 1.0f > pCar->target_revs || pCar->revs + 1.f < pCar->target_revs) {
+        br_scalar lt;
+        br_scalar ts;
+        br_scalar numerator;
+        br_scalar denominator;
+
+        lt = 1.0 / (pCar->speed_revs_ratio * pCar->collision_info->M);
+        ts = 1.0 / (pCar->force_torque_ratio * 0.0002);
+        numerator = (pCar->torque * pDt * 5000.0) + (pCar->revs - pCar->target_revs);
+        denominator = ((lt / (float)pCar->gear) + (ts * (float)pCar->gear)) * pDt;
+        pCar->acc_force += numerator / denominator;
+    }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
 }
 
 #ifdef REC2_MATCHING
