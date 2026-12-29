@@ -409,11 +409,13 @@ int PDFileUnlock(const char *pThe_path) {
 #endif
 }
 
-void PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
+int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
     int count;
-    int i;
+    int callback_res;
     char **files;
+    int i;
 
+    callback_res = 0;
     files = SDL_GlobDirectory(path, "*.*", 0, &count);
     for (i = 0; i < count; i++) {
         tPath_name found_path;
@@ -429,11 +431,13 @@ void PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
         if (info.type != SDL_PATHTYPE_FILE) {
             continue;
         }
-        if (pCallback(found_path, data) != 0) {
+        callback_res = pCallback(found_path, data);
+        if (pCallback != 0) {
             break;
         }
     }
     SDL_free(files);
+    return callback_res;
 }
 
 int PDmkdir(const char *path) {
@@ -553,9 +557,11 @@ static void OnErrorCallback(char* text) {
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", msg, text);
     gExit_code = 700;
+#ifdef REC2_HW
     if (gBack_screen != NULL && gBack_screen->pixels != NULL) {
         PossibleUnlock(1);
     }
+#endif
     if (gBr_initialized) {
         DRBrEnd();
     }
@@ -697,6 +703,12 @@ void C2_HOOK_FASTCALL PDExtractDirectory(char *pDest, const char *pPath) {
 }
 
 void PDPageInProcessMemory(void) {
+}
+
+void C2_HOOK_FASTCALL PDSwitchToHiresMode(void) {
+}
+
+void C2_HOOK_FASTCALL PDSwitchToLoresMode(void) {
 }
 
 void PDFileDelete(const char *pPath, int pIgnore_read_only) {

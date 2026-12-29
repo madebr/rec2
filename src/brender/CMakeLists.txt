@@ -223,6 +223,10 @@ foreach(edition ${REC2_EDITIONS})
             c2_hooks
             c2_platform${edition}
     )
+    if(NOT WIN32)
+        # libm, and dlopen for HostImageLoad
+        target_link_libraries(brender-static${edition} PUBLIC m ${CMAKE_DL_LIBS})
+    endif()
 
     add_library(brender_softrendr_float${edition} STATIC
         drivers/softrend/alpha.c
@@ -293,6 +297,9 @@ foreach(edition ${REC2_EDITIONS})
             BrDrv1Begin=BrDrv1SoftRendBegin
             BASED_FLOAT
     )
+    if(REC2_FIX_BUGS)
+        target_compile_definitions(brender_softrendr_float${edition} PRIVATE BRENDER_FIX_BUGS)
+    endif()
     target_link_libraries(brender-static${edition} PRIVATE brender_softrendr_float${edition})
 
     add_library(BRender::BRender${edition} ALIAS brender-static${edition})

@@ -23,6 +23,6 @@
     }                                                                   \
 } while(0)
 
-#define SPECULAR_POWER(l) (dot * (l) / (self->state.surface.power - self->state.surface.power * dot + dot))
+#define SPECULAR_POWER(l) BR_MULDIV(dot, (l), self->state.surface.power - BR_MUL(self->state.surface.power, dot) + dot)
 
 #endif /* SOFTREND_LIGHTMAC_H */

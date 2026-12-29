@@ -8,13 +8,14 @@
 
 #include "72-interface-newgame.h"
 
+#include "72-interface-main.h"
 #include "72-interface.h"
 
 
 // GLOBAL: CARMA2_HW 0x005bf280
 // GLOBAL: CARMA2_SW 0x005ba1b0
+// GLOBAL: CARMA2_CHEAT 0x005c5b00
 tFrontend_spec gFrontend_NEWGAME = {
-#if 0 // FIXME: enable this
     "newgame",
     0,
     6,
@@ -36,7 +37,26 @@ tFrontend_spec gFrontend_NEWGAME = {
         { 2, ChooseSkill,   NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 7, temp,          NULL, 1, 17, 18, 0, 0, 0, 0, 1, 1, },
     }
-#else
-    0
-#endif
+};
+
+// GLOBAL: CARMA2_HW 0x005cab48
+// GLOBAL: CARMA2_SW 0x005c5a78
+// GLOBAL: CARMA2_CHEAT 0x005d13c8
+tFrontend_spec gFrontend_CREDITS = {
+    "Credits",
+    0,
+    1,
+    CreditsScreenInfunc,
+    CreditsScreenOutfunc,
+    NULL,
+    &gFrontend_MAIN,
+    0,
+    0,
+    0,
+    11,
+    0,
+    0,
+    {
+        { 0x401, temp, &gFrontend_MAIN, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+    },
 };

@@ -13,6 +13,7 @@
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053fd90
 // FUNCTION: CARMA2_SW 0x0053b430
+// FUNCTION: CARMA2_CHEAT 0x00545980
 __declspec(naked) br_error C2_HOOK_CDECL HostInterruptGet(br_uint_8 vector, br_uint_32 *offp, br_uint_16 *selp) {
 
     __asm {
@@ -48,6 +49,7 @@ br_error C2_HOOK_CDECL HostInterruptGet(br_uint_8 vector, br_uint_32 *offp, br_u
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053fdb1
 // FUNCTION: CARMA2_SW 0x0053b451
+// FUNCTION: CARMA2_CHEAT 0x005459a1
 __declspec(naked) br_error C2_HOOK_CDECL HostInterruptSet(br_uint_8 vector, br_uint_32 off, br_uint_16 sel) {
 
     __asm {
@@ -79,6 +81,7 @@ br_error C2_HOOK_CDECL HostInterruptSet(br_uint_8 vector, br_uint_32 off, br_uin
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053fdcd
 // FUNCTION: CARMA2_SW 0x0053b46d
+// FUNCTION: CARMA2_CHEAT 0x005459bd
 __declspec(naked) br_error C2_HOOK_CDECL HostExceptionGet(br_uint_8 exception, br_uint_32 *offp, br_uint_16 *selp) {
 
     __asm {
@@ -111,6 +114,7 @@ br_error C2_HOOK_CDECL HostExceptionGet(br_uint_8 exception, br_uint_32 *offp, b
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053fdec
 // FUNCTION: CARMA2_SW 0x0053b48c
+// FUNCTION: CARMA2_CHEAT 0x005459dc
 __declspec(naked) br_error C2_HOOK_CDECL HostExceptionSet(br_uint_8 exception, br_uint_32 off, br_uint_16 sel) {
 
     __asm {
@@ -140,6 +144,7 @@ br_error C2_HOOK_CDECL HostExceptionSet(br_uint_8 exception, br_uint_32 off, br_
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053fe06
 // FUNCTION: CARMA2_SW 0x0053b4a6
+// FUNCTION: CARMA2_CHEAT 0x005459f6
 __declspec(naked) br_error C2_HOOK_CDECL HostInterruptCall(br_uint_32 vector, union host_regs *regs) {
     __asm {
         push        ebp
@@ -159,7 +164,7 @@ __declspec(naked) br_error C2_HOOK_CDECL HostInterruptCall(br_uint_32 vector, un
         mov         dword ptr [esp + 0x8],edi
         mov         dword ptr [esp + 0xc],ebp
         lea         eax, [esp]
-        push        return_here
+        push        offset return_here
         push        eax
         mov         es, word ptr [edi + 0x24]
         push        es
@@ -221,6 +226,7 @@ br_error C2_HOOK_CDECL HostInterruptCall(br_uint_32 vector, union host_regs *reg
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053febc
 // FUNCTION: CARMA2_SW 0x0053b55c
+// FUNCTION: CARMA2_CHEAT 0x00545aac
 __declspec(naked) br_error C2_HOOK_CDECL HostRegistersGet(union host_regs *regs) {
 
     __asm {
@@ -259,6 +265,7 @@ br_error C2_HOOK_CDECL HostRegistersGet(union host_regs *regs) {
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053fefd
 // FUNCTION: CARMA2_SW 0x0053b59d
+// FUNCTION: CARMA2_CHEAT 0x00545aed
 __declspec(naked) br_error C2_HOOK_CDECL HostSelectorDS(br_uint_16 *selp) {
 
     __asm {
@@ -274,7 +281,15 @@ __declspec(naked) br_error C2_HOOK_CDECL HostSelectorDS(br_uint_16 *selp) {
 #else
 br_error C2_HOOK_CDECL HostSelectorDS(br_uint_16 *selp) {
 
-    NOT_IMPLEMENTED();
+#if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+    br_uint_16 sel;
+
+    __asm__("mov %%ds, %0" : "=r"(sel));
+    *selp = sel;
+#else
+    /* Flat memory model: drivers only use the selector as a pixelmap qualifier */
+    *selp = 0;
+#endif
     return 0;
 }
 #endif
@@ -282,6 +297,7 @@ br_error C2_HOOK_CDECL HostSelectorDS(br_uint_16 *selp) {
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053ff0a
 // FUNCTION: CARMA2_SW 0x0053b5aa
+// FUNCTION: CARMA2_CHEAT 0x00545afa
 __declspec(naked) br_error C2_HOOK_CDECL HostSelectorCS(br_uint_16 *selp) {
 
     __asm {
@@ -297,7 +313,15 @@ __declspec(naked) br_error C2_HOOK_CDECL HostSelectorCS(br_uint_16 *selp) {
 #else
 br_error C2_HOOK_CDECL HostSelectorCS(br_uint_16 *selp) {
 
-    NOT_IMPLEMENTED();
+#if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+    br_uint_16 sel;
+
+    __asm__("mov %%cs, %0" : "=r"(sel));
+    *selp = sel;
+#else
+    /* Flat memory model: drivers only use the selector as a pixelmap qualifier */
+    *selp = 0;
+#endif
     return 0;
 }
 #endif
@@ -305,6 +329,7 @@ br_error C2_HOOK_CDECL HostSelectorCS(br_uint_16 *selp) {
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053ff17
 // FUNCTION: CARMA2_SW 0x0053b5b7
+// FUNCTION: CARMA2_CHEAT 0x00545b07
 __declspec(naked) br_error C2_HOOK_CDECL HostSelectorSS(br_uint_16 *selp) {
 
     __asm {
@@ -320,7 +345,15 @@ __declspec(naked) br_error C2_HOOK_CDECL HostSelectorSS(br_uint_16 *selp) {
 #else
 br_error C2_HOOK_CDECL HostSelectorSS(br_uint_16 *selp) {
 
-    NOT_IMPLEMENTED();
+#if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+    br_uint_16 sel;
+
+    __asm__("mov %%ss, %0" : "=r"(sel));
+    *selp = sel;
+#else
+    /* Flat memory model: drivers only use the selector as a pixelmap qualifier */
+    *selp = 0;
+#endif
     return 0;
 }
 #endif
@@ -328,6 +361,7 @@ br_error C2_HOOK_CDECL HostSelectorSS(br_uint_16 *selp) {
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053ff24
 // FUNCTION: CARMA2_SW 0x0053b5c4
+// FUNCTION: CARMA2_CHEAT 0x00545b14
 __declspec(naked) br_error C2_HOOK_CDECL HostSelectorES(br_uint_16 *selp) {
 
     __asm {
@@ -343,7 +377,15 @@ __declspec(naked) br_error C2_HOOK_CDECL HostSelectorES(br_uint_16 *selp) {
 #else
 br_error C2_HOOK_CDECL HostSelectorES(br_uint_16 *selp) {
 
-    NOT_IMPLEMENTED();
+#if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+    br_uint_16 sel;
+
+    __asm__("mov %%es, %0" : "=r"(sel));
+    *selp = sel;
+#else
+    /* Flat memory model: drivers only use the selector as a pixelmap qualifier */
+    *selp = 0;
+#endif
     return 0;
 }
 #endif

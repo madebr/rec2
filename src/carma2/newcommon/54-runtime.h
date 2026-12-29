@@ -14,11 +14,13 @@
 
 extern tS8 gRace_memory[1000];
 
-// GetRuntimeVariable
+extern int C2_HOOK_FASTCALL SetRuntimeVariable(int pAddress, tS8 pValue);
 
-// AccumulateRuntimeVariable
+extern int C2_HOOK_FASTCALL GetRuntimeVariable(int pAddress);
 
-// ToggleRuntimeVariable
+extern int C2_HOOK_FASTCALL AccumulateRuntimeVariable(int pAddress, int pDelta);
+
+extern int C2_HOOK_FASTCALL ToggleRuntimeVariable(int pAddress);
 
 extern void C2_HOOK_FASTCALL ClearAllRuntimeVariables(void);
 

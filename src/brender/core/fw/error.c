@@ -21,6 +21,7 @@ br_error C2_HOOK_CDECL BrLastErrorGet(void** valuep) {
 
 // FUNCTION: CARMA2_HW 0x0052feb0
 // FUNCTION: CARMA2_SW 0x0052b550
+// FUNCTION: CARMA2_CHEAT 0x00535aa0
 void C2_HOOK_CDECL BrLastErrorSet(br_error type, void* value) {
 
     fw.last_error_type = type;

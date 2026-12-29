@@ -11,6 +11,7 @@
 #include "08-loading1.h"
 #include "18-graphics2.h"
 #include "18b-graphics2.h"
+#include "28-world3.h"
 #include "41-utility.h"
 #include "69-sound.h"
 #include "70-packfile.h"
@@ -24,10 +25,12 @@
 
 // GLOBAL: CARMA2_HW 0x0065852c
 // GLOBAL: CARMA2_SW 0x00652f0c
-char* gPedTexturePath = "PIXELMAP";
+// GLOBAL: CARMA2_CHEAT 0x0065edc8
+const char* gPedTexturePath = "PIXELMAP";
 
 // FUNCTION: CARMA2_HW 0x0048ea40
 // FUNCTION: CARMA2_SW 0x0048bce0
+// FUNCTION: CARMA2_CHEAT 0x0048ee20
 int C2_HOOK_FASTCALL LoadBunchOfPixies(const char* pathRoot, const char* textureName, br_pixelmap** textureBuffer, size_t bufferCapacity) {
     tPath_name tempPath;
     br_uint_32 nb;
@@ -63,6 +66,7 @@ int C2_HOOK_FASTCALL LoadBunchOfPixies(const char* pathRoot, const char* texture
 
 // FUNCTION: CARMA2_HW 0x0048eb80
 // FUNCTION: CARMA2_SW 0x0048be20
+// FUNCTION: CARMA2_CHEAT 0x0048ef60
 br_pixelmap* C2_HOOK_FASTCALL DRLdImg(const char* texturePathDir, const char* textureName, br_pixelmap* pPalette, int flags, int* errorCode) {
     br_pixelmap* textures[1000];
     int nb;
@@ -83,6 +87,7 @@ br_pixelmap* C2_HOOK_FASTCALL DRLdImg(const char* texturePathDir, const char* te
 
 // FUNCTION: CARMA2_HW 0x0048ec20
 // FUNCTION: CARMA2_SW 0x0048bec0
+// FUNCTION: CARMA2_CHEAT 0x0048efe0
 br_pixelmap* C2_HOOK_FASTCALL RealLoadPixelmap(const char* pPath_name) {
     const char* ext;
     tPath_name path;
@@ -114,6 +119,7 @@ br_pixelmap* C2_HOOK_FASTCALL RealLoadPixelmap(const char* pPath_name) {
     return pm;
 }
 
+#ifdef REC2_V102A
 // FUNCTION: CARMA2_HW 0x0048ec00
 // FUNCTION: CARMA2_SW 0x0048bea0
 br_pixelmap* C2_HOOK_FASTCALL LoadPixelmap(const char* pPath_name) {
@@ -133,9 +139,32 @@ br_pixelmap* C2_HOOK_FASTCALL LoadPixelmap2(const char* pPath_name) {
     EnsurePixelmapAllowed(pm, 1);
     return pm;
 }
+#endif
 
-// STUB: CARMA2_HW 0x0048eec0
-// STUB: CARMA2_SW 0x0048c160
+// FUNCTION: CARMA2_HW 0x0048ee20
+// FUNCTION: CARMA2_SW 0x0048c0c0
+br_pixelmap* C2_HOOK_FASTCALL LoadPixelmapForcedSize(const char* pName, int pWidth, int pHeight) {
+    br_pixelmap* src;
+    br_pixelmap* dst;
+
+    src = LoadPixelmap(pName);
+    if (src == NULL) {
+        return NULL;
+    }
+    if (src->width > pWidth || src->height > pHeight) {
+        PDFatalError("Bugger - LoadPixelmapForcedSize() needs size to be bigger than original\n");
+    }
+    dst = BrPixelmapAllocate(src->type, pWidth, pHeight, NULL, 0);
+    if (dst == NULL) {
+        PDFatalError("Bugger - LoadPixelmapForcedSize() could not clone pixelmap\n");
+    }
+    BrPixelmapRectangleCopy(dst, 0, 0, src, 0, 0, src->width, src->height);
+    BrPixelmapFree(src);
+    return dst;
+}
+
+// FUNCTION: CARMA2_HW 0x0048eec0
+// FUNCTION: CARMA2_SW 0x0048c160
 int C2_HOOK_FASTCALL LoadInterfacePixelmaps(const char *pPath_name, br_pixelmap** pMaps, int pCapacity) {
     tPath_name path;
     size_t count;
@@ -149,6 +178,7 @@ int C2_HOOK_FASTCALL LoadInterfacePixelmaps(const char *pPath_name, br_pixelmap*
 
 // FUNCTION: CARMA2_HW 0x0048ef40
 // FUNCTION: CARMA2_SW 0x0048c1e0
+// FUNCTION: CARMA2_CHEAT 0x0048f2d0
 br_pixelmap* C2_HOOK_FASTCALL LoadShadeTable(const char* pName) {
     tPath_name the_path;
 
@@ -159,6 +189,7 @@ br_pixelmap* C2_HOOK_FASTCALL LoadShadeTable(const char* pName) {
 
 // FUNCTION: CARMA2_HW 0x0048ef80
 // FUNCTION: CARMA2_SW 0x0048c220
+// FUNCTION: CARMA2_CHEAT 0x0048f310
 br_material* C2_HOOK_FASTCALL LoadMaterial(const char* pThe_path) {
     tPath_name the_path;
 
@@ -170,6 +201,7 @@ br_material* C2_HOOK_FASTCALL LoadMaterial(const char* pThe_path) {
 
 // FUNCTION: CARMA2_HW 0x0048efd0
 // FUNCTION: CARMA2_SW 0x0048c270
+// FUNCTION: CARMA2_CHEAT 0x0048f360
 br_model* C2_HOOK_FASTCALL LoadModel(const char* pName) {
     tPath_name the_path;
 
@@ -181,6 +213,7 @@ br_model* C2_HOOK_FASTCALL LoadModel(const char* pName) {
 
 // FUNCTION: CARMA2_HW 0x0048f020
 // FUNCTION: CARMA2_SW 0x0048c2c0
+// FUNCTION: CARMA2_CHEAT 0x0048f3b0
 br_actor* C2_HOOK_FASTCALL LoadActor(const char* pName) {
     tPath_name the_path;
     br_actor* actor;
@@ -198,6 +231,7 @@ br_actor* C2_HOOK_FASTCALL LoadActor(const char* pName) {
 
 // FUNCTION: CARMA2_HW 0x0048f090
 // FUNCTION: CARMA2_SW 0x0048c330
+// FUNCTION: CARMA2_CHEAT 0x0048f420
 void C2_HOOK_FASTCALL DRLoadPalette(const char* pPath_name) {
     br_pixelmap* palette_array[100];
     int number_of_palettes;
@@ -214,6 +248,7 @@ void C2_HOOK_FASTCALL DRLoadPalette(const char* pPath_name) {
 
 // FUNCTION: CARMA2_HW 0x0048f100
 // FUNCTION: CARMA2_SW 0x0048c3a0
+// FUNCTION: CARMA2_CHEAT 0x0048f490
 void C2_HOOK_FASTCALL DRLoadShadeTable(const char* pPath_name) {
     br_pixelmap* table_array[100];
     int number_of_tables;
@@ -228,8 +263,31 @@ void C2_HOOK_FASTCALL DRLoadShadeTable(const char* pPath_name) {
     BrTableAddMany(table_array, number_of_tables);
 }
 
+void C2_HOOK_FASTCALL RezeroPixelmaps(br_pixelmap** pPixelmap_array, int pCount) {
+    int i;
+
+    for (i = pCount - 1; i >= 0; i--) {
+        pPixelmap_array[i]->origin_x = 0;
+        pPixelmap_array[i]->origin_y = 0;
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0048f170
+// FUNCTION: CARMA2_SW 0x0048c410
+// FUNCTION: CARMA2_CHEAT 0x0048f500
+void C2_HOOK_FASTCALL DRLoadPixelmaps(const char* pPath_name) {
+    br_pixelmap* pixelmaps[100];
+    int number_of_pixelmaps;
+
+    PossibleService();
+    number_of_pixelmaps = DRPixelmapLoadMany(pPath_name, pixelmaps, REC2_ASIZE(pixelmaps));
+    RezeroPixelmaps(pixelmaps, number_of_pixelmaps);
+    BrMapAddMany(pixelmaps, number_of_pixelmaps);
+}
+
 // FUNCTION: CARMA2_HW 0x0048f1d0
 // FUNCTION: CARMA2_SW 0x0048c470
+// FUNCTION: CARMA2_CHEAT 0x0048f560
 void C2_HOOK_FASTCALL DRLoadMaterials(const char* pPath_name) {
     br_material* material_array[100];
     int i;
@@ -245,6 +303,7 @@ void C2_HOOK_FASTCALL DRLoadMaterials(const char* pPath_name) {
 
 // FUNCTION: CARMA2_HW 0x0048f230
 // FUNCTION: CARMA2_SW 0x0048c4d0
+// FUNCTION: CARMA2_CHEAT 0x0048f5c0
 void C2_HOOK_FASTCALL DRLoadModels(const char* pPath_name) {
     int i;
     br_model* model_array[100];
@@ -263,6 +322,7 @@ void C2_HOOK_FASTCALL DRLoadModels(const char* pPath_name) {
 
 // FUNCTION: CARMA2_HW 0x0048f290
 // FUNCTION: CARMA2_SW 0x0048c530
+// FUNCTION: CARMA2_CHEAT 0x0048f620
 void C2_HOOK_FASTCALL DRLoadActors(const char* pPath_name) {
     int i;
     br_actor* actor_array[100];
@@ -278,6 +338,7 @@ void C2_HOOK_FASTCALL DRLoadActors(const char* pPath_name) {
 
 // FUNCTION: CARMA2_HW 0x0048f2e0
 // FUNCTION: CARMA2_SW 0x0048c580
+// FUNCTION: CARMA2_CHEAT 0x0048f670
 void C2_HOOK_FASTCALL DRLoadLights(const char* pPath_name) {
 #ifdef REC2_HW
     br_actor* actor;
@@ -309,6 +370,7 @@ void C2_HOOK_FASTCALL DRLoadLights(const char* pPath_name) {
 
 // FUNCTION: CARMA2_HW 0x0048f360
 // FUNCTION: CARMA2_SW 0x0048c5d0
+// FUNCTION: CARMA2_CHEAT 0x0048f6f0
 void C2_HOOK_FASTCALL LoadInFiles(const char* pThe_path, const char* pArchive_name, tPDForEveryFileRecurse_cbfn pAction_routine) {
     tPath_name the_path;
     tTWTVFS twt;
@@ -321,7 +383,11 @@ void C2_HOOK_FASTCALL LoadInFiles(const char* pThe_path, const char* pArchive_na
 
 // FUNCTION: CARMA2_HW 0x0048f3b0
 // FUNCTION: CARMA2_SW 0x0048c620
+// FUNCTION: CARMA2_CHEAT 0x0048f740
 int C2_HOOK_FASTCALL TestForOriginalCarmaCDinDrive(void) {
+#ifdef REC2_CHEAT
+    return 1;
+#else
     struct {
         tPath_name path_txt;
         tPath_name cd_data;
@@ -370,10 +436,12 @@ int C2_HOOK_FASTCALL TestForOriginalCarmaCDinDrive(void) {
         }
     }
     return 0;
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x0048f6a0
 // FUNCTION: CARMA2_SW 0x0048c910
+// FUNCTION: CARMA2_CHEAT 0x0048f750
 int C2_HOOK_FASTCALL OriginalCarmaCDinDrive(void) {
 
     return gCD_is_in_drive;
@@ -381,6 +449,7 @@ int C2_HOOK_FASTCALL OriginalCarmaCDinDrive(void) {
 
 // FUNCTION: CARMA2_HW 0x0048f6b0
 // FUNCTION: CARMA2_SW 0x0048c920
+// FUNCTION: CARMA2_CHEAT 0x0048f760
 int C2_HOOK_FASTCALL CarmaCDinDriveOrFullGameInstalled(void) {
 
     if (gCD_fully_installed) {
@@ -389,8 +458,51 @@ int C2_HOOK_FASTCALL CarmaCDinDriveOrFullGameInstalled(void) {
     return OriginalCarmaCDinDrive();
 }
 
+// FUNCTION: CARMA2_HW 0x0048f6d0
+// FUNCTION: CARMA2_SW 0x0048c940
+// FUNCTION: CARMA2_CHEAT 0x0048f780
+void C2_HOOK_FASTCALL LoadSomePixelmaps(tBrender_storage* pStorage_space, FILE* pF) {
+    char s[256];
+    char* str;
+    int count;
+
+    GetALineAndDontArgue(pF, s);
+    str = strtok(s, "\t ,/");
+    sscanf(str, "%d", &count);
+    LoadNPixelmaps(pStorage_space, pF, count);
+}
+
+// FUNCTION: CARMA2_HW 0x0048f730
+// FUNCTION: CARMA2_SW 0x0048c9a0
+// FUNCTION: CARMA2_CHEAT 0x0048f7e0
+void C2_HOOK_FASTCALL LoadSomeShadeTables(tBrender_storage* pStorage_space, FILE* pF) {
+    char s[256];
+    char* str;
+    int count;
+
+    GetALineAndDontArgue(pF, s);
+    str = strtok(s, "\t ,/");
+    sscanf(str, "%d", &count);
+    LoadNShadeTables(pStorage_space, pF, count);
+}
+
+// FUNCTION: CARMA2_HW 0x0048f790
+// FUNCTION: CARMA2_SW 0x0048ca00
+// FUNCTION: CARMA2_CHEAT 0x0048f840
+void C2_HOOK_FASTCALL LoadSomeTrackModels(tBrender_storage* pStorage_space, FILE* pF) {
+    char s[256];
+    char* str;
+    int count;
+
+    GetALineAndDontArgue(pF, s);
+    str = strtok(s, "	 ,/");
+    sscanf(str, "%d", &count);
+    LoadNTrackModels(pStorage_space, pF, count);
+}
+
 // FUNCTION: CARMA2_HW 0x0048f7f0
 // FUNCTION: CARMA2_SW 0x0048ca60
+// FUNCTION: CARMA2_CHEAT 0x0048f8a0
 void C2_HOOK_FASTCALL SetDefaultPixelmapFolderName(void) {
 
     gPedTexturePath = "PIXELMAP";
@@ -398,18 +510,21 @@ void C2_HOOK_FASTCALL SetDefaultPixelmapFolderName(void) {
 
 // FUNCTION: CARMA2_HW 0x0048f800
 // FUNCTION: CARMA2_SW 0x0048ca70
+// FUNCTION: CARMA2_CHEAT 0x0048f8b0
 void C2_HOOK_FASTCALL ConfigureBloodPedTexturePath(void) {
     gPedTexturePath = "PIXELMAP";
 }
 
 // FUNCTION: CARMA2_HW 0x0048f810
+// FUNCTION: CARMA2_SW 0x0048ca80
+// FUNCTION: CARMA2_CHEAT 0x0048f8c0
 void C2_HOOK_FASTCALL ConfigureZombiePedTexturePath(void) {
     gPedTexturePath = "ZOMPIXELMAP";
 }
 
 // FUNCTION: CARMA2_HW 0x0048f820
 // FUNCTION: CARMA2_SW 0x0048ca90
+// FUNCTION: CARMA2_CHEAT 0x0048f8d0
 void C2_HOOK_FASTCALL ConfigureAlienPedTexturePath(void) {
     gPedTexturePath = "ALPIXELMAP";
 }
-

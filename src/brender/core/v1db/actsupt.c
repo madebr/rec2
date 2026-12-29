@@ -23,6 +23,7 @@
 
 // FUNCTION: CARMA2_HW 0x0051ded0
 // FUNCTION: CARMA2_SW 0x00519570
+// FUNCTION: CARMA2_CHEAT 0x00523ac0
 br_uint_32 C2_HOOK_CDECL BrActorEnum(br_actor* parent, br_actor_enum_cbfn* callback, void* arg) {
     br_actor* a;
     br_actor* next;
@@ -43,12 +44,15 @@ br_uint_32 C2_HOOK_CDECL BrActorEnum(br_actor* parent, br_actor_enum_cbfn* callb
 }
 
 // FUNCTION: CARMA2_HW 0x0051df00
+// FUNCTION: CARMA2_SW 0x005195a0
+// FUNCTION: CARMA2_CHEAT 0x00523af0
 br_uint_32 C2_HOOK_CDECL BrActorSearchMany(br_actor* root, char* pattern, br_actor** actors, int max) {
     br_actor* a;
     char* sub;
     int n;
     int remaining;
 
+    remaining = max;
     sub = NULL;
     if (pattern != NULL) {
         while (*pattern == '/') {
@@ -63,7 +67,6 @@ br_uint_32 C2_HOOK_CDECL BrActorSearchMany(br_actor* root, char* pattern, br_act
         }
     }
     a = root->children;
-    remaining = max;
     while (a != NULL && remaining > 0) {
         if (BrNamePatternMatch(pattern, a->identifier) != 0) {
             if (sub == NULL || *sub == '\0') {
@@ -82,6 +85,8 @@ br_uint_32 C2_HOOK_CDECL BrActorSearchMany(br_actor* root, char* pattern, br_act
 }
 
 // FUNCTION: CARMA2_HW 0x0051dfb0
+// FUNCTION: CARMA2_SW 0x00519650
+// FUNCTION: CARMA2_CHEAT 0x00523ba0
 br_actor* C2_HOOK_CDECL BrActorSearch(br_actor* root, char* pattern) {
     br_actor* a;
 
@@ -92,6 +97,8 @@ br_actor* C2_HOOK_CDECL BrActorSearch(br_actor* root, char* pattern) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051e040
+// FUNCTION: CARMA2_SW 0x005196e0
+// FUNCTION: CARMA2_CHEAT 0x00523c30
 void C2_HOOK_STDCALL RenumberActor(br_actor* a, int d) {
     br_actor* ac;
 
@@ -105,6 +112,7 @@ void C2_HOOK_STDCALL RenumberActor(br_actor* a, int d) {
 
 // FUNCTION: CARMA2_HW 0x0051dfe0
 // FUNCTION: CARMA2_SW 0x00519680
+// FUNCTION: CARMA2_CHEAT 0x00523bd0
 br_actor* C2_HOOK_CDECL BrActorAdd(br_actor* parent, br_actor* a) {
     br_actor* ac;
 
@@ -120,6 +128,7 @@ br_actor* C2_HOOK_CDECL BrActorAdd(br_actor* parent, br_actor* a) {
 
 // FUNCTION: CARMA2_HW 0x0051e070
 // FUNCTION: CARMA2_SW 0x00519710
+// FUNCTION: CARMA2_CHEAT 0x00523c60
 br_actor* C2_HOOK_CDECL BrActorRemove(br_actor* a) {
     br_actor* ac;
 
@@ -134,6 +143,8 @@ br_actor* C2_HOOK_CDECL BrActorRemove(br_actor* a) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051e0d0
+// FUNCTION: CARMA2_SW 0x00519770
+// FUNCTION: CARMA2_CHEAT 0x00523cc0
 void C2_HOOK_CDECL BrActorRelink(br_actor* parent, br_actor* a) {
     br_matrix34 mat;
 
@@ -148,6 +159,7 @@ void C2_HOOK_CDECL BrActorRelink(br_actor* parent, br_actor* a) {
 
 // FUNCTION: CARMA2_HW 0x0051e1a0
 // FUNCTION: CARMA2_SW 0x00519840
+// FUNCTION: CARMA2_CHEAT 0x00523d90
 br_actor* C2_HOOK_CDECL BrActorAllocate(br_uint_8 type, void* type_data) {
     br_actor* a;
     br_light* light;
@@ -207,6 +219,8 @@ br_actor* C2_HOOK_CDECL BrActorAllocate(br_uint_8 type, void* type_data) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051e300
+// FUNCTION: CARMA2_SW 0x005199a0
+// FUNCTION: CARMA2_CHEAT 0x00523ef0
 void C2_HOOK_STDCALL InternalActorFree(br_actor* a) {
 
     while (a->children != NULL) {
@@ -218,12 +232,15 @@ void C2_HOOK_STDCALL InternalActorFree(br_actor* a) {
 
 // FUNCTION: CARMA2_HW 0x0051e2c0
 // FUNCTION: CARMA2_SW 0x00519960
+// FUNCTION: CARMA2_CHEAT 0x00523eb0
 void C2_HOOK_CDECL BrActorFree(br_actor* a) {
 
     InternalActorFree(a);
 }
 
 // FUNCTION: CARMA2_HW 0x0051e340
+// FUNCTION: CARMA2_SW 0x005199e0
+// FUNCTION: CARMA2_CHEAT 0x00523f30
 br_boolean C2_HOOK_STDCALL ActorToRoot(br_actor* a, br_actor* world, br_matrix34* m) {
     if (a == world) {
         BrMatrix34Identity(m);
@@ -240,6 +257,8 @@ br_boolean C2_HOOK_STDCALL ActorToRoot(br_actor* a, br_actor* world, br_matrix34
 }
 
 // FUNCTION: CARMA2_HW 0x0051e3b0
+// FUNCTION: CARMA2_SW 0x00519a50
+// FUNCTION: CARMA2_CHEAT 0x00523fa0
 br_boolean C2_HOOK_STDCALL ActorToRootTyped(br_actor* a, br_actor* world, br_matrix34* m, br_int_32* type) {
     br_int_32 t;
 
@@ -261,41 +280,63 @@ br_boolean C2_HOOK_STDCALL ActorToRootTyped(br_actor* a, br_actor* world, br_mat
 }
 
 // FUNCTION: CARMA2_HW 0x0051e450
+// FUNCTION: CARMA2_SW 0x00519af0
+// FUNCTION: CARMA2_CHEAT 0x00524040
 void C2_HOOK_STDCALL Matrix4PerspectiveNew(br_matrix4* mat, br_angle field_of_view, br_scalar aspect, br_scalar hither, br_scalar yon, br_scalar origin_x, br_scalar origin_y) {
     br_scalar scale;
 
     scale = BR_COS(field_of_view / 2) / BR_SIN(field_of_view / 2);
 
     mat->m[0][0] = scale / aspect;
-    mat->m[0][1] = 0.f;
-    mat->m[0][2] = 0.f;
-    mat->m[0][3] = 0.f;
-    mat->m[1][0] = 0.f;
     mat->m[1][1] = scale;
-    mat->m[1][2] = 0.f;
-    mat->m[1][3] = 0.f;
+    mat->m[2][2] = (yon + hither) / (yon - hither);
+    mat->m[3][2] = -2.0f * ((yon * hither) / (yon - hither));
+    mat->m[0][1] = 0.0f;
+    mat->m[0][2] = 0.0f;
+    mat->m[0][3] = 0.0f;
+    mat->m[1][0] = 0.0f;
+    mat->m[1][2] = 0.0f;
+    mat->m[1][3] = 0.0f;
     mat->m[2][0] = -origin_x;
     mat->m[2][1] = -origin_y;
-    mat->m[2][2] = (yon + hither) / (yon - hither);
-    mat->m[2][3] = -1.f;
-    mat->m[3][0] = 0.f;
-    mat->m[3][1] = 0.f;
-    mat->m[3][2] = -2.f * (yon * hither) / (yon - hither);
-    mat->m[3][3] = 0.f;
+    mat->m[2][3] = -1.0f;
+    mat->m[3][0] = 0.0f;
+    mat->m[3][1] = 0.0f;
+    mat->m[3][3] = 0.0f;
 }
 
 // FUNCTION: CARMA2_HW 0x0051e520
+// FUNCTION: CARMA2_SW 0x00519bc0
+// FUNCTION: CARMA2_CHEAT 0x00524110
 br_token C2_HOOK_STDCALL CameraToScreenMatrix4(br_matrix4* mat, br_actor* camera) {
     br_camera* camera_type;
     br_matrix34 mat34;
 
     camera_type = camera->type_data;
 	switch (camera_type->type) {
+    case BR_CAMERA_PERSPECTIVE_FOV:
+        Matrix4PerspectiveNew(mat,
+            camera_type->field_of_view,
+            camera_type->aspect,
+            -camera_type->hither_z,
+            -camera_type->yon_z,
+            v1db.origin.v[0],
+            v1db.origin.v[1]);
+        return BRT_PERSPECTIVE;
+    case BR_CAMERA_PERSPECTIVE_FOV_OLD:
+        BrMatrix4Perspective(mat,
+            camera_type->field_of_view,
+            camera_type->aspect,
+            -camera_type->hither_z,
+            -camera_type->yon_z);
+        return BRT_PERSPECTIVE;
+    case BR_CAMERA_PERSPECTIVE_WHD:
+        return BRT_PERSPECTIVE;
 	case BR_CAMERA_PARALLEL:
-		if (camera_type->width == 0.f) {
+		if (camera_type->width == 0.0f) {
 			BrFailure("Parallel camera has zero width");
         }
-		if (camera_type->height == 0.f) {
+		if (camera_type->height == 0.0f) {
 			BrFailure("Parallel camera has zero height");
         }
 		if (camera_type->yon_z <= camera_type->hither_z) {
@@ -303,55 +344,40 @@ br_token C2_HOOK_STDCALL CameraToScreenMatrix4(br_matrix4* mat, br_actor* camera
         }
 
 		BrMatrix34Scale(&mat34,
-            2.f / (camera_type->width * camera_type->aspect),
-            2.f / camera_type->height,
-            2.f / (camera_type->yon_z - camera_type->hither_z));
-		BrMatrix34PreTranslate(&mat34,
-            0.f,
-            0.f,
-            (camera_type->hither_z + camera_type->yon_z) / 2.f);
+            BR_CONST_MUL(BR_RCP(BR_MUL(camera_type->width, camera_type->aspect)), 2),
+            BR_CONST_MUL(BR_RCP(camera_type->height), 2),
+            BR_CONST_MUL(BR_RCP(BR_SUB(camera_type->yon_z, camera_type->hither_z)), 2));
+		BrMatrix34PreTranslate(&mat34, 0.0f, 0.0f, BR_CONST_DIV(BR_ADD(camera_type->hither_z, camera_type->yon_z), 2));
 		BrMatrix34PostTranslate(&mat34,
             v1db.origin.v[0],
             v1db.origin.v[1],
-            0.f);
+            0.0f);
 		BrMatrix4Copy34(mat, &mat34);
 		return BRT_PARALLEL;
-	case BR_CAMERA_PERSPECTIVE_FOV:
-		Matrix4PerspectiveNew(mat,
-			camera_type->field_of_view,
-            camera_type->aspect,
-			-camera_type->hither_z,
-            -camera_type->yon_z,
-			v1db.origin.v[0],
-            v1db.origin.v[1]);
-		return BRT_PERSPECTIVE;
-    case BR_CAMERA_PERSPECTIVE_WHD:
-        return BRT_PERSPECTIVE;
 	case BR_CAMERA_PARALLEL_OLD:
-		if (camera_type->width == 0.f) {
+		if (camera_type->width == 0.0f) {
             BrFailure("Parallel camera has zero width");
         }
-        if (camera_type->height == 0.f) {
+        if (camera_type->height == 0.0f) {
             BrFailure("Parallel camera has zero height");
         }
 		if (camera_type->yon_z <= camera_type->hither_z) {
             BrFailure("Parallel camera has invalid yon and hither");
         }
 		BrMatrix34Scale(&mat34,
-			1.f / camera_type->width,
-			1.f / camera_type->height,
-			1.f / (camera_type->yon_z - camera_type->hither_z));
-		BrMatrix34PreTranslate(&mat34,
-            0.f,
-            0.f,
-            camera_type->hither_z);
-		BrMatrix4Copy34(mat,&mat34);
+            BR_RCP(camera_type->width),
+            BR_RCP(camera_type->height),
+            BR_RCP(camera_type->yon_z - camera_type->hither_z));
+		BrMatrix34PreTranslate(&mat34, 0.0f, 0.0f, camera_type->hither_z);
+		BrMatrix4Copy34(mat, &mat34);
 		return BRT_PARALLEL;
 	}
 	return BR_NULL_TOKEN;
 }
 
 // FUNCTION: CARMA2_HW 0x0051e7d0
+// FUNCTION: CARMA2_SW 0x00519e70
+// FUNCTION: CARMA2_CHEAT 0x005243c0
 br_uint_16 C2_HOOK_CDECL BrActorToActorMatrix34(br_matrix34* m, br_actor* a, br_actor* b) {
     br_matrix34 mata;
     br_matrix34 matb;
@@ -444,6 +470,8 @@ br_uint_16 C2_HOOK_CDECL BrActorToActorMatrix34(br_matrix34* m, br_actor* a, br_
 }
 
 // FUNCTION: CARMA2_HW 0x0051eae0
+// FUNCTION: CARMA2_SW 0x0051a180
+// FUNCTION: CARMA2_CHEAT 0x005246d0
 void C2_HOOK_CDECL BrActorToScreenMatrix4(br_matrix4* m, br_actor* a, br_actor* camera) {
     br_matrix34 a2c;
 
@@ -454,7 +482,7 @@ void C2_HOOK_CDECL BrActorToScreenMatrix4(br_matrix4* m, br_actor* a, br_actor* 
     }
 }
 
-void C2_HOOK_CDECL BrMatrix34ApplyBounds(br_bounds* A, br_bounds* B, br_matrix34* C) {
+inline void C2_HOOK_CDECL BrMatrix34ApplyBounds(br_bounds* A, br_bounds* B, br_matrix34* C) {
     int i;
     int j;
     br_scalar a;
@@ -480,6 +508,8 @@ void C2_HOOK_CDECL BrMatrix34ApplyBounds(br_bounds* A, br_bounds* B, br_matrix34
 }
 
 // FUNCTION: CARMA2_HW 0x0051ebc0
+// FUNCTION: CARMA2_SW 0x0051a260
+// FUNCTION: CARMA2_CHEAT 0x005247b0
 void C2_HOOK_STDCALL ActorToBounds(br_bounds* dest, br_actor* ap, br_model* model) {
     br_actor* a;
     br_bounds new;
@@ -516,6 +546,7 @@ void C2_HOOK_STDCALL ActorToBounds(br_bounds* dest, br_actor* ap, br_model* mode
 
 // FUNCTION: CARMA2_HW 0x0051eb20
 // FUNCTION: CARMA2_SW 0x0051a1c0
+// FUNCTION: CARMA2_CHEAT 0x00524710
 br_bounds* C2_HOOK_CDECL BrActorToBounds(br_bounds* b, br_actor* ap) {
     br_matrix34 m2v;
     br_model* model;

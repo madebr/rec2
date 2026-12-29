@@ -1,0 +1,9 @@
+address,type,name
+0x005486d6,library,_DirectDrawCreate@12
+0x005486dc,library,_DirectSoundCreate@12
+0x005486e2,library,_DirectInputCreateA@16
+0x005489b0,global,c_dfDIJoystick
+0x005499d0,global,c_dfDIKeyboard
+0x00586368,global,IID_IDirectInputDevice2A
+0x00586458,global,GUID_SysKeyboard
+0x00586568,global,IID_IDirectDraw2

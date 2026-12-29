@@ -10,6 +10,9 @@
 #define C2_STRING_H
 
 #include <string.h>
+#ifndef _WIN32
+#include <strings.h>
+#endif
 
 #ifdef _MSC_VER
 #define strcasecmp _stricmp

@@ -10,14 +10,20 @@
 
 // FUNCTION: CARMA2_HW 0x0053e682
 // FUNCTION: CARMA2_SW 0x00539d22
+// FUNCTION: CARMA2_CHEAT 0x00544272
 C2_MATCHING_NAKED br_uint_16 C2_HOOK_CDECL GetSysQual(void) {
 #ifdef REC2_MATCHING
     __asm {
         mov ax, ds;
         ret 0;
     }
+#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+    br_uint_16 ds;
+
+    __asm__("mov %%ds, %0" : "=r"(ds));
+    return ds;
 #else
-    NOT_IMPLEMENTED();
+    /* Flat memory model: the qualifier is only compared with other pixelmaps' qualifiers */
     return 0;
 #endif
 }

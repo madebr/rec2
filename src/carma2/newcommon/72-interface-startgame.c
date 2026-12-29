@@ -13,13 +13,15 @@
 
 // GLOBAL: CARMA2_HW 0x0059c7e8
 // GLOBAL: CARMA2_SW 0x00597718
+// GLOBAL: CARMA2_CHEAT 0x005a3068
 int gNet_grid_starts[10] = {
     1, 0, 0, 0, 1, 1, 1, 0, 0, 0,
 };
 
 // GLOBAL: CARMA2_HW 0x0059c828
+// GLOBAL: CARMA2_SW 0x00597758
+// GLOBAL: CARMA2_CHEAT 0x005a30a8
 tFrontend_spec gFrontend_START_GAME = {
-#if 0 // FIXME: enable this
     "StartGame",
     0,
     0,
@@ -34,7 +36,4 @@ tFrontend_spec gFrontend_START_GAME = {
     0,
     0,
 { { 0 } }
-#else
-    0
-#endif
 };

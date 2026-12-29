@@ -61,6 +61,6 @@ br_error C2_HOOK_CDECL BrStringToTokenValue(br_token_value* buffer, br_size_t bu
 
 br_boolean C2_HOOK_CDECL BrTokenValueCompare(br_token_value* tv1, br_token_value* tv2);
 
-br_error C2_HOOK_CDECL BrTokenValueDup(br_token_value** dstp, br_token_value* src);
+br_error C2_HOOK_STDCALL BrTokenValueDup(br_token_value** dstp, br_token_value* src);
 
 #endif // REC2_TOKENVAL_H

@@ -45,7 +45,7 @@ br_uint_16 C2_HOOK_CDECL BrActorToActorMatrix34(br_matrix34* m, br_actor* a, br_
 
 void C2_HOOK_CDECL BrActorToScreenMatrix4(br_matrix4* m, br_actor* a, br_actor* camera);
 
-void C2_HOOK_CDECL BrMatrix34ApplyBounds(br_bounds* d, br_bounds* s, br_matrix34* m);
+extern void C2_HOOK_CDECL BrMatrix34ApplyBounds(br_bounds* d, br_bounds* s, br_matrix34* m);
 
 void C2_HOOK_STDCALL ActorToBounds(br_bounds* dest, br_actor* ap, br_model* model);
 

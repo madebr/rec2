@@ -27,6 +27,7 @@ extern br_model* gShadow_model;
 extern br_actor* gShadow_actor;
 extern int gScreen_wobble_x;
 extern int gScreen_wobble_y;
+extern int gAR_fudge_headups;
 extern int gFrontend_wrecks_car_count;
 extern br_material* gMaterial_below;
 extern int gHud_actor_storage_size;
@@ -34,9 +35,10 @@ extern br_actor* gHud_actor_storage[128];
 extern int gSaved_table_count;
 extern tSaved_table gSaved_shade_tables[100];
 extern int gNumber_of_lollipops;
+extern br_scalar gYon_squared;
 extern int gHud_tinted4;
 
-// MungeClipPlane
+extern void C2_HOOK_FASTCALL MungeClipPlane(const br_vector3* pLight, const tCar_spec* pCar, const br_vector3* p1, const br_vector3* p2, const br_vector3* pOffset);
 
 // TryThisEdge
 
@@ -58,9 +60,9 @@ extern void C2_HOOK_FASTCALL SaveShadeTables(void);
 
 extern void C2_HOOK_FASTCALL DisposeSavedShadeTables(void);
 
-// ShadowMode
+extern void C2_HOOK_FASTCALL ShadowMode(void);
 
-// LollipopizeActor
+extern void C2_HOOK_FASTCALL LollipopizeActor(br_actor* pSubject_actor, const br_matrix34* ref_to_world, tLollipop_mode pWhich_axis);
 
 extern void C2_HOOK_FASTCALL ResetLollipopQueue(void);
 
@@ -80,7 +82,7 @@ extern void C2_HOOK_FASTCALL ClearWobbles(void);
 
 extern void C2_HOOK_FASTCALL InitWobbleStuff(void);
 
-// NewScreenWobble
+extern void C2_HOOK_FASTCALL NewScreenWobble(double pAmplitude_x, double pAmplitude_y, double pPeriod);
 
 extern void C2_HOOK_FASTCALL SetScreenWobble(int pX, int pY);
 

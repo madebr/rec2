@@ -29,6 +29,8 @@ host_info const hostInfo = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066ffa0
+// GLOBAL: CARMA2_SW 0x0066a730
+// GLOBAL: CARMA2_CHEAT 0x00677850
 void* functionPointers_BRHOST1[50] = {
     HostExceptionHook,
     HostExceptionUnhook,
@@ -84,6 +86,7 @@ void* functionPointers_BRHOST1[50] = {
 
 // GLOBAL: CARMA2_HW 0x0066fe70
 // GLOBAL: CARMA2_SW 0x0066a600
+// GLOBAL: CARMA2_CHEAT 0x00677720
 const char* namePointers_BRHOST1[50] = {
     "_HostExceptionHook",
     "_HostExceptionUnhook",
@@ -138,6 +141,8 @@ const char* namePointers_BRHOST1[50] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066ff38
+// GLOBAL: CARMA2_SW 0x0066a6c8
+// GLOBAL: CARMA2_CHEAT 0x006777e8
 br_uint_16 nameOrdinals_BRHOST1[50] = {
     0,
     1,
@@ -192,6 +197,8 @@ br_uint_16 nameOrdinals_BRHOST1[50] = {
 };
 
 // GLOBAL: CARMA2_HW 0x00670068
+// GLOBAL: CARMA2_SW 0x0066a7f8
+// GLOBAL: CARMA2_CHEAT 0x00677918
 br_image Image_BRHOST1 = {
     { 0 },
     "BRHOST1",
@@ -212,6 +219,7 @@ br_image Image_BRHOST1 = {
 
 // FUNCTION: CARMA2_HW 0x0053fab0
 // FUNCTION: CARMA2_SW 0x0053b150
+// FUNCTION: CARMA2_CHEAT 0x005456a0
 void C2_HOOK_CDECL HostBegin(void) {
 
     RealSelectorBegin();
@@ -220,6 +228,7 @@ void C2_HOOK_CDECL HostBegin(void) {
 
 // FUNCTION: CARMA2_HW 0x0053fad0
 // FUNCTION: CARMA2_SW 0x0053b170
+// FUNCTION: CARMA2_CHEAT 0x005456c0
 void C2_HOOK_CDECL HostEnd(void) {
 
     BrImageRemove(&Image_BRHOST1);
@@ -228,6 +237,7 @@ void C2_HOOK_CDECL HostEnd(void) {
 
 // FUNCTION: CARMA2_HW 0x0053faf0
 // FUNCTION: CARMA2_SW 0x0053b190
+// FUNCTION: CARMA2_CHEAT 0x005456e0
 br_error C2_HOOK_CDECL HostInfo(host_info* buffer, br_size_t buffersize) {
     br_uint_32 features;
 

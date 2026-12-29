@@ -24,10 +24,12 @@
 
 // GLOBAL: CARMA2_HW 0x006ad9ac
 // GLOBAL: CARMA2_SW 0x006aa13c
+// GLOBAL: CARMA2_CHEAT 0x006b503c
 br_pixelmap* last_begin_screen;
 
 // FUNCTION: CARMA2_HW 0x00528d50
 // FUNCTION: CARMA2_SW 0x00527ab0
+// FUNCTION: CARMA2_CHEAT 0x0052e940
 br_pixelmap* C2_HOOK_CDECL BrDevLastBeginQuery(void) {
 
     return last_begin_screen;
@@ -35,6 +37,7 @@ br_pixelmap* C2_HOOK_CDECL BrDevLastBeginQuery(void) {
 
 // FUNCTION: CARMA2_HW 0x00528d60
 // FUNCTION: CARMA2_SW 0x00527ac0
+// FUNCTION: CARMA2_CHEAT 0x0052e950
 void C2_HOOK_STDCALL BrDevLastBeginSet(br_pixelmap* pm) {
 
     last_begin_screen = pm;
@@ -42,30 +45,34 @@ void C2_HOOK_STDCALL BrDevLastBeginSet(br_pixelmap* pm) {
 
 // FUNCTION: CARMA2_HW 0x00528d70
 // FUNCTION: CARMA2_SW 0x00527ad0
+// FUNCTION: CARMA2_CHEAT 0x0052e960
 br_error C2_HOOK_CDECL BrDevBeginVar(br_pixelmap** ppm, const char* setup_string, ...) {
     va_list vl;
     br_uint_32 i;
+    br_uint_32 n;
     br_token_value tv[64];
 
     va_start(vl, setup_string);
-    for (i = 0; ; i++) {
+    for (i = 0, n = BR_NULL_TOKEN;; i++) {
         if (i == BR_ASIZE(tv)) {
             BrFailure("Too many token value pairs");
         }
-        tv[i].t = va_arg(vl, br_token);
-        if (tv[i].t == BR_NULL_TOKEN) {
+        n = va_arg(vl, int);
+        if (n == BR_NULL_TOKEN) {
             break;
         }
-        tv[i].v = va_arg(vl, br_value);
+        tv[i].t = n;
+        tv[i].v.u32 = va_arg(vl, int);
     }
-    va_end(vl);
     tv[i].t = BR_NULL_TOKEN;
-    tv[i].v.p = NULL;
+    tv[i].v.u32 = 0;
+    va_end(vl);
     return BrDevBeginTV(ppm, setup_string, tv);
 }
 
 // FUNCTION: CARMA2_HW 0x00528df0
 // FUNCTION: CARMA2_SW 0x00527b50
+// FUNCTION: CARMA2_CHEAT 0x0052e9e0
 br_error C2_HOOK_CDECL BrDevBegin(br_pixelmap** ppm, const char* setup_string) {
 
     return BrDevBeginTV(ppm, setup_string, NULL);
@@ -73,9 +80,10 @@ br_error C2_HOOK_CDECL BrDevBegin(br_pixelmap** ppm, const char* setup_string) {
 
 // FUNCTION: CARMA2_HW 0x00528e10
 // FUNCTION: CARMA2_SW 0x00527b70
+// FUNCTION: CARMA2_CHEAT 0x0052ea00
 br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string, br_token_value* setup_tv) {
     char str[512];
-    char* args;
+    char* args = NULL;
     char* devname;
     char* devargs;
     char devices_str[512];
@@ -83,7 +91,7 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
     char* device_args;
     char* next_device;
     br_token_value args_tv[64];
-    br_token_value* tv;
+    br_token_value* tv = NULL;
     br_output_facility* output_facility;
     br_device* device;
     br_pixelmap* screen;
@@ -91,7 +99,6 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
     int n;
     br_error r;
 
-    tv = NULL;
     if (setup_string == NULL) {
         BrSystemConfigQueryString(BRT_DEFAULT_DEVICE_STR, str, BR_ASIZE(str));
     } else {
@@ -104,13 +111,16 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
         *args = '\0';
         args++;
     }
-    for (devname = str; BrIsSpace(*devname); devname++) {
+    devname = str;
+    while (BrIsSpace(*devname)) {
+        devname++;
     }
     n = BrStrLen(devname);
-    /* Fix to avoid writing to negative indices */
-    while (n != 0 && BrIsSpace(devname[n - 1])) {
-        devname[n - 1] = '\0';
-        n--;
+    if (n != 0) {
+        while (BrIsSpace(devname[n - 1])) {
+            devname[n - 1] = '\0';
+            n--;
+        }
     }
     if (n == 0 || (n == 1 && devname[0] == '*')) {
         if (*args != '\0' && BrStringToTokenValue(args_tv, sizeof(args_tv), args) == 0) {
@@ -127,7 +137,7 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
                         }
                     }
                     if (args_tv[i].t == BR_NULL_TOKEN) {
-                        if (i == BR_ASIZE(args_tv) - 1) {
+                        if (i + 1 == BR_ASIZE(args_tv)) {
                             BrFailure("Too many token value pairs");
                         }
                         args_tv[i + 1].t = BR_NULL_TOKEN;
@@ -163,10 +173,11 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
                         device_name++;
                     }
                     n = BrStrLen(device_name);
-                    /* Fix to avoid writing to negative indices */
-                    while (n != 0 && BrIsSpace(device_name[n - 1])) {
-                        device_name[n - 1] = '\0';
-                        n--;
+                    if (n != 0) {
+                        while (BrIsSpace(device_name[n - 1])) {
+                            device_name[n - 1] = '\0';
+                            n--;
+                        }
                     }
                     if (BrStrICmp(devname, device_name) == 0) {
                         devargs = device_args;
@@ -194,7 +205,7 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
                         }
                     }
                     if (args_tv[i].t == BR_NULL_TOKEN) {
-                        if (i == BR_ASIZE(args_tv) - 1) {
+                        if (i + 1 == BR_ASIZE(args_tv)) {
                             BrFailure("Too many token value pairs");
                         }
                         args_tv[i+1].t = BR_NULL_TOKEN;
@@ -219,8 +230,10 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
     return 0;
 }
 
+
 // FUNCTION: CARMA2_HW 0x00529270
 // FUNCTION: CARMA2_SW 0x00527fd0
+// FUNCTION: CARMA2_CHEAT 0x0052ee60
 br_pixelmap* C2_HOOK_CDECL BrDevBeginOld(const char* setup_string) {
     br_pixelmap* s;
 
@@ -235,6 +248,7 @@ br_pixelmap* C2_HOOK_CDECL BrDevBeginOld(const char* setup_string) {
 
 // FUNCTION: CARMA2_HW 0x005292c0
 // FUNCTION: CARMA2_SW 0x00528020
+// FUNCTION: CARMA2_CHEAT 0x0052eeb0
 void C2_HOOK_CDECL BrDevEndOld(void) {
 
     if (BrDevLastBeginQuery() != NULL) {
@@ -245,6 +259,7 @@ void C2_HOOK_CDECL BrDevEndOld(void) {
 
 // FUNCTION: CARMA2_HW 0x005292e0
 // FUNCTION: CARMA2_SW 0x00528040
+// FUNCTION: CARMA2_CHEAT 0x0052eed0
 void C2_HOOK_CDECL BrDevPaletteSetOld(br_pixelmap* pm) {
 
     if (BrDevLastBeginQuery() != NULL) {
@@ -254,6 +269,7 @@ void C2_HOOK_CDECL BrDevPaletteSetOld(br_pixelmap* pm) {
 
 // FUNCTION: CARMA2_HW 0x00529300
 // FUNCTION: CARMA2_SW 0x00528060
+// FUNCTION: CARMA2_CHEAT 0x0052eef0
 void C2_HOOK_CDECL BrDevPaletteSetEntryOld(int i, br_colour colour) {
 
     if (BrDevLastBeginQuery() != NULL) {
@@ -263,15 +279,15 @@ void C2_HOOK_CDECL BrDevPaletteSetEntryOld(int i, br_colour colour) {
 
 // FUNCTION: CARMA2_HW 0x00529320
 // FUNCTION: CARMA2_SW 0x00528080
+// FUNCTION: CARMA2_CHEAT 0x0052ef10
 br_error C2_HOOK_CDECL BrRendererFacilityFind(br_renderer_facility** prf, br_device_pixelmap* destination, br_token scalar_type) {
-    br_renderer_facility* renderer_facility;
+    br_renderer_facility* renderer_facility = NULL;
     br_error r;
     br_output_facility* ot;
     char object_name[23] = "Default-Renderer-00000";
     char image_name[9] = "softrnd0";
     br_boolean scalar_is_valid;
 
-    renderer_facility = NULL;
     scalar_is_valid = 0;
     switch (scalar_type) {
     case BRT_FIXED:
@@ -285,7 +301,7 @@ br_error C2_HOOK_CDECL BrRendererFacilityFind(br_renderer_facility** prf, br_dev
         scalar_is_valid = 1;
         break;
     default:
-        abort();
+        break;
     }
     if (renderer_facility == NULL && destination != NULL) {
         destination->dispatch->_query((br_object*)destination, &renderer_facility, BRT_RENDERER_FACILITY_O);
@@ -320,15 +336,15 @@ br_error C2_HOOK_CDECL BrRendererFacilityFind(br_renderer_facility** prf, br_dev
 
 // FUNCTION: CARMA2_HW 0x005294d0
 // FUNCTION: CARMA2_SW 0x00528230
+// FUNCTION: CARMA2_CHEAT 0x0052f0c0
 br_error C2_HOOK_CDECL BrPrimitiveLibraryFind(br_primitive_library** ppl, br_device_pixelmap* destination, br_token scalar_type) {
-    br_primitive_library* primitive_library;
+    br_primitive_library* primitive_library = NULL;
     br_error r;
     br_output_facility* ot;
     char object_name[25] = "Default-Primitives-00000";
     char image_name[9] = "softprm0";
     br_boolean scalar_is_valid;
 
-    primitive_library = NULL;
     scalar_is_valid = 0;
     switch (scalar_type) {
     case BRT_FIXED:
@@ -342,7 +358,7 @@ br_error C2_HOOK_CDECL BrPrimitiveLibraryFind(br_primitive_library** ppl, br_dev
         scalar_is_valid = 1;
         break;
     default:
-        abort();
+        break;
     }
     if (primitive_library == NULL && destination != NULL) {
         destination->dispatch->_query((br_object*)destination, &primitive_library, BRT_PRIMITIVE_LIBRARY_O);
@@ -377,6 +393,7 @@ br_error C2_HOOK_CDECL BrPrimitiveLibraryFind(br_primitive_library** ppl, br_dev
 
 // FUNCTION: CARMA2_HW 0x00529680
 // FUNCTION: CARMA2_SW 0x005283e0
+// FUNCTION: CARMA2_CHEAT 0x0052f270
 br_error C2_HOOK_CDECL BrGeometryFormatFind(br_geometry** pgf, br_renderer* renderer, br_renderer_facility* renderer_facility, br_token scalar_type, br_token format_type) {
     br_error r;
     br_geometry* gf;
@@ -397,7 +414,7 @@ br_error C2_HOOK_CDECL BrGeometryFormatFind(br_geometry** pgf, br_renderer* rend
         scalar_is_valid = 1;
         break;
     default:
-        abort();
+        break;
     }
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(br_renderer_dispatch, _query, 0x2c);
@@ -425,7 +442,7 @@ br_error C2_HOOK_CDECL BrGeometryFormatFind(br_geometry** pgf, br_renderer* rend
             return 0;
         }
     }
-    r = BrDevContainedFind((br_object**)&gf, format_type, object_name, NULL);
+    r = BrDevContainedFind((br_object**)&gf, format_type, "Default-Format", NULL);
     if (r == 0) {
         *pgf = gf;
         return 0;
@@ -439,7 +456,7 @@ br_error C2_HOOK_CDECL BrGeometryFormatFind(br_geometry** pgf, br_renderer* rend
         }
     }
     BrDevCheckAdd(0, "softform", 0);
-    r = BrDevContainedFind((br_object**)&gf, format_type, object_name, NULL);
+    r = BrDevContainedFind((br_object**)&gf, format_type, "Default-Format", NULL);
     if (r == 0) {
         *pgf = gf;
         return 0;

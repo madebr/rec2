@@ -29,7 +29,7 @@
 
 #define BrAngleToRadian(a) ((br_scalar)((a) * (PI / 32768.0)))      // a * 0.00009587379924285257
 #define BrRadianToAngle(r) ((br_angle)(long)((r) * (32768.0 / PI))) // r * 10430.378350470453
-#define BrRadianToDegree(r) ((r) * (180.f / PI_F))                  // r * 57.29577951308232
+#define BrRadianToDegree(r) ((r) * (180.0 / PI))                    // r * 57.29577951308232
 
 #define BrFixedToScalar(f)	((br_scalar)((f)/(float)BR_ONE_LS))
 #define BrScalarToFixed(s)	(br_fixed_ls)((s)*(br_scalar)BR_ONE_LS)
@@ -62,14 +62,28 @@
 #define BR_SCALAR(x) ((br_scalar)(x))
 
 #define BR_COLOUR_RGBA(r, g, b, a) \
-    ((((unsigned int)(a)) << 24) | (((unsigned int)(r)) << 16) | (((unsigned int)(g)) << 8) | ((unsigned int)(b)))
+    ((((br_colour)(a)) << 24) | (((br_colour)(r)) << 16) | (((br_colour)(g)) << 8) | ((br_colour)(b)))
 
 #define BR_COLOUR_RED(c) ((c >> 16) & 0xff)
 #define BR_COLOUR_GRN(c) ((c >>  8) & 0xff)
 #define BR_COLOUR_BLU(c) ((c >>  0) & 0xff)
 
+#define BR_MUL(a, b) ((a) * (b))
+#define BR_SQR(a) ((a) * (a))
+#define BR_DIV(a, b) ((a) / (b))
+#define BR_ADD(a, b) ((a) + (b))
+#define BR_SUB(a, b) ((a) - (b))
+#define BR_NEG(a) (-(a))
+#define BR_MULDIV(a, b, c) ((a) * (b) / (c))
+#define BR_CONST_MUL(a, b) ((a) * (b))
+#define BR_CONST_DIV(a, b) ((a) / (b))
+#define BrIntToScalar(i) ((br_scalar)(i))
+#define BrAngleToDegree(a) ((br_scalar)((a) * (180.0 / 32768.0)))
 #define BR_LENGTH2(a, b) ((br_scalar)sqrt((a) * (a) + (b) * (b)))
 #define BR_LENGTH3(a, b, c) ((br_scalar)sqrt((a) * (a) + (b) * (b) + (c) * (c)))
+#define BR_LENGTH4(a, b, c, d) ((br_scalar)sqrt((a) * (a) + (b) * (b) + (c) * (c) + (d) * (d)))
+#define BR_SQRT(a) ((br_scalar)sqrt(a))
+#define BR_RCP(x) ((br_scalar)(1.0 / (x)))
 #define BR_SCALAR_EPSILON 1.192092896e-7f
 #define BR_SCALAR_MAX 3.402823466e+38f
 #define BR_SCALAR_MIN (-3.402823466e+38f)

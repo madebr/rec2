@@ -16,12 +16,16 @@
 #include <stdlib.h>
 
 // GLOBAL: CARMA2_HW 0x0058c0d0
+// GLOBAL: CARMA2_SW 0x00587098
+// GLOBAL: CARMA2_CHEAT 0x00591138
 br_tv_template_entry partCullTemplateEntries[] = {
-    { BRT_TYPE_T,   NULL,   offsetof(soft_state_all, cull.type),    7,  3,  0x1001, },
-    { BRT_SPACE_T,  NULL,   offsetof(soft_state_all, cull.space),   7,  3,  0x1001, },
+    { BRT_TYPE_T,   NULL,   offsetof(soft_state_all, cull.type),    7,  3,  0,  0x10001, },
+    { BRT_SPACE_T,  NULL,   offsetof(soft_state_all, cull.space),   7,  3,  0,  0x10001, },
 };
 
 // GLOBAL: CARMA2_HW 0x0058c100
+// GLOBAL: CARMA2_SW 0x005870c8
+// GLOBAL: CARMA2_CHEAT 0x00591168
 br_tv_template_entry partSurfaceTemplateEntries[] = {
     { BRT_COLOUR_RGB,       NULL, offsetof(soft_state_all, surface.colour),         3,  3,  0, 1,        },
     { BRT_OPACITY_X,        NULL, offsetof(soft_state_all, surface.opacity),        3,  14, 0, 1,        },
@@ -43,6 +47,8 @@ br_tv_template_entry partSurfaceTemplateEntries[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0058c478
+// GLOBAL: CARMA2_SW 0x00587440
+// GLOBAL: CARMA2_CHEAT 0x005914e0
 br_tv_template_entry partMatrixTemplateEntries[] = {
     { BRT_MODEL_TO_VIEW_M34_X,          NULL,   offsetof(soft_state_all, matrix.model_to_view),             3,  24, 0,  0xe089, },
     { BRT_MODEL_TO_VIEW_M34_F,          NULL,   offsetof(soft_state_all, matrix.model_to_view),             7,  8,  0,  0xe089, },
@@ -56,6 +62,8 @@ br_tv_template_entry partMatrixTemplateEntries[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0058c550
+// GLOBAL: CARMA2_SW 0x00587518
+// GLOBAL: CARMA2_CHEAT 0x005915b8
 br_tv_template_entry partEnableTemplateEntries[] = {
     { BRT_CULL_B,       NULL,   offsetof(soft_state_all, enable.flags), 7,  31, 0x01,   0x3001, },
     { BRT_TRANSFORM_B,  NULL,   offsetof(soft_state_all, enable.flags), 7,  31, 0x02,   0x3001, },
@@ -66,6 +74,8 @@ br_tv_template_entry partEnableTemplateEntries[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0058c5e0
+// GLOBAL: CARMA2_SW 0x005875a8
+// GLOBAL: CARMA2_CHEAT 0x00591648
 br_tv_template_entry partHiddenSurfaceTemplateEntries[] = {
     { BRT_TYPE_T,               NULL,   offsetof(soft_state_all, hidden.type),          7,  3,  0,  0x3001 },
     { BRT_V1ORDER_TABLE_P,      NULL,   offsetof(soft_state_all, hidden.order_table),   7,  3,  0,  0x1, },
@@ -77,6 +87,8 @@ br_tv_template_entry partHiddenSurfaceTemplateEntries[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0058c688
+// GLOBAL: CARMA2_SW 0x00587650
+// GLOBAL: CARMA2_CHEAT 0x005916f0
 br_tv_template_entry partBoundsTemplateEntries[] = {
     { BRT_MIN_V2_X, NULL, offsetof(soft_state_all, bounds.min), 3, 16,  0, 0 },
     { BRT_MIN_V2_F, NULL, offsetof(soft_state_all, bounds.min), 7, 4,   0, 0 },
@@ -85,6 +97,8 @@ br_tv_template_entry partBoundsTemplateEntries[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0058c298
+// GLOBAL: CARMA2_SW 0x00587260
+// GLOBAL: CARMA2_CHEAT 0x00591300
 br_tv_template_entry partLightTemplateEntries[] = {
     { BRT_TYPE_T,               NULL,   offsetof(soft_state_all, light[0].type),		    7, 3, 0, 0x3003, },
     { BRT_SPACE_T,              NULL,   offsetof(soft_state_all, light[0].lighting_space), 7, 3, 0, 0x3003, },
@@ -106,6 +120,8 @@ br_tv_template_entry partLightTemplateEntries[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0058c430
+// GLOBAL: CARMA2_SW 0x005873f8
+// GLOBAL: CARMA2_CHEAT 0x00591498
 br_tv_template_entry partClipTemplateEntries[] = {
     { BRT_TYPE_T,	    NULL, offsetof(soft_state_all, clip[0].type),   7,  3,  0,  0x1001, },
     { BRT_PLANE_V4_X,   NULL, offsetof(soft_state_all, clip[0].plane),  3,  20, 0,  0x1001, },
@@ -114,21 +130,22 @@ br_tv_template_entry partClipTemplateEntries[] = {
 
 // GLOBAL: CARMA2_HW 0x0058c6f8
 // GLOBAL: CARMA2_SW 0x005876c0
+// GLOBAL: CARMA2_CHEAT 0x00591760
 const soft_state_surface partSurfaceDefault = {
     BR_COLOUR_RGB(0xff, 0xff, 0xff),
-    1.f,
-    0.f,
+    1.0f,
+    0.0f,
     0.75f,
-    0.f,
-    20.f,
+    0.0f,
+    20.0f,
     0,
     0,
     BRT_SURFACE,
     BRT_GEOMETRY_MAP,
     {{
-        { 1.f, 0.f, },
-        { 0.f, 1.f, },
-        { 0.f, 0.f, },
+        { 1.0f, 0.0f, },
+        { 0.0f, 1.0f, },
+        { 0.0f, 0.0f, },
     }},
     0,
     0,
@@ -136,47 +153,50 @@ const soft_state_surface partSurfaceDefault = {
 
 // GLOBAL: CARMA2_HW 0x0058c740
 // GLOBAL: CARMA2_SW 0x00587708
+// GLOBAL: CARMA2_CHEAT 0x005917a8
 const soft_state_light partLightDefault = {
     BRT_NONE,
     BRT_MODEL,
-    { { 0.f, 0.f, 0.f, } },
-    { { 0.f, 0.f, 0.f, } },
+    { { 0.0f, 0.0f, 0.0f, } },
+    { { 0.0f, 0.0f, 0.0f, } },
     BR_COLOUR_RGB(0x00, 0x15, 0x54),
-    3640.f,
-    0.f,
-    0.f,
-    0.f,
-    0.f,
+    3640.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    0.0f,
     0,
 };
 
 // GLOBAL: CARMA2_HW 0x0058c780
 // GLOBAL: CARMA2_SW 0x00587748
+// GLOBAL: CARMA2_CHEAT 0x005917e8
 const soft_state_clip partClipDefault = {
     BRT_NONE,
-    { { 0.f, 0.f, -1.f, 0.f, } },
+    { { 0.0f, 0.0f, -1.0f, 0.0f, } },
 };
 
 // GLOBAL: CARMA2_HW 0x0058c798
 // GLOBAL: CARMA2_SW 0x00587760
+// GLOBAL: CARMA2_CHEAT 0x00591800
 const soft_state_matrix partMatrixDefault = {
     {{
-        { 1.f, 0.f, 0.f, },
-        { 0.f, 1.f, 0.f, },
-        { 0.f, 0.f, 1.f, },
-        { 0.f, 0.f, 0.f, },
+        { 1.0f, 0.0f, 0.0f, },
+        { 0.0f, 1.0f, 0.0f, },
+        { 0.0f, 0.0f, 1.0f, },
+        { 0.0f, 0.0f, 0.0f, },
     }},
     {{
-        { 1.f, 0.f, 0.f, 0.f, },
-        { 0.f, 1.f, 0.f, 0.f, },
-        { 0.f, 0.f, 1.f, 0.f, },
-        { 0.f, 0.f, 0.f, 1.f, },
+        { 1.0f, 0.0f, 0.0f, 0.0f, },
+        { 0.0f, 1.0f, 0.0f, 0.0f, },
+        { 0.0f, 0.0f, 1.0f, 0.0f, },
+        { 0.0f, 0.0f, 0.0f, 1.0f, },
     }},
     {{
-        { 1.f, 0.f, 0.f, },
-        { 0.f, 1.f, 0.f, },
-        { 0.f, 0.f, 1.f, },
-        { 0.f, 0.f, 0.f, },
+        { 1.0f, 0.0f, 0.0f, },
+        { 0.0f, 1.0f, 0.0f, },
+        { 0.0f, 0.0f, 1.0f, },
+        { 0.0f, 0.0f, 0.0f, },
     }},
     BRT_LENGTH_PRESERVING,
     BRT_PARALLEL,
@@ -189,6 +209,7 @@ const soft_state_matrix partMatrixDefault = {
 
 // GLOBAL: CARMA2_HW 0x0058c858
 // GLOBAL: CARMA2_SW 0x00587820
+// GLOBAL: CARMA2_CHEAT 0x005918c0
 const soft_state_enable partEnableDefault = {
     0x2a,
     0,
@@ -196,6 +217,7 @@ const soft_state_enable partEnableDefault = {
 
 // GLOBAL: CARMA2_HW 0x0058c860
 // GLOBAL: CARMA2_SW 0x00587828
+// GLOBAL: CARMA2_CHEAT 0x005918c8
 const soft_state_hidden partHiddenSurfaceDefault = {
     BRT_NONE,
     NULL,
@@ -208,6 +230,7 @@ const soft_state_hidden partHiddenSurfaceDefault = {
 
 // GLOBAL: CARMA2_HW 0x0058c880
 // GLOBAL: CARMA2_SW 0x00587848
+// GLOBAL: CARMA2_CHEAT 0x005918e8
 const soft_state_bounds partBoundsDefault = {
     {{ BR_SCALAR_MAX, BR_SCALAR_MAX, }},
     {{ BR_SCALAR_MIN, BR_SCALAR_MIN, }},
@@ -215,6 +238,7 @@ const soft_state_bounds partBoundsDefault = {
 
 // GLOBAL: CARMA2_HW 0x0058c6e8
 // GLOBAL: CARMA2_SW 0x005876b0
+// GLOBAL: CARMA2_CHEAT 0x00591750
 const soft_state_cull partCullDefault = {
     BRT_NONE,
     BRT_MODEL,
@@ -223,6 +247,7 @@ const soft_state_cull partCullDefault = {
 
 // FUNCTION: CARMA2_HW 0x005414a0
 // FUNCTION: CARMA2_SW 0x0053cb40
+// FUNCTION: CARMA2_CHEAT 0x00547090
 int C2_HOOK_STDCALL StateInitialise(soft_state_all* state) {
     int i;
 
@@ -261,6 +286,7 @@ int C2_HOOK_STDCALL StateInitialise(soft_state_all* state) {
 
 // FUNCTION: CARMA2_HW 0x00541580
 // FUNCTION: CARMA2_SW 0x0053cc20
+// FUNCTION: CARMA2_CHEAT 0x00547170
 br_tv_template* C2_HOOK_STDCALL FindStateTemplate(br_soft_renderer* self, soft_state_all** state, br_token part, br_int_32 index) {
     br_tv_template_entry* entries;
     br_tv_template** tpp;
@@ -446,6 +472,7 @@ br_tv_template* C2_HOOK_STDCALL FindStateTemplate(br_soft_renderer* self, soft_s
 
 // FUNCTION: CARMA2_HW 0x00541770
 // FUNCTION: CARMA2_SW 0x0053ce10
+// FUNCTION: CARMA2_CHEAT 0x00547360
 void C2_HOOK_STDCALL TemplateActions(soft_state_all *state, br_token part, br_int_32 index, br_uint_32 mask) {
 
     C2_HOOK_BUG_ON(TM_CLEAR_M2V_HINT != 0x80);
@@ -486,6 +513,7 @@ void C2_HOOK_STDCALL TemplateActions(soft_state_all *state, br_token part, br_in
 
 // FUNCTION: CARMA2_HW 0x005417d0
 // FUNCTION: CARMA2_SW 0x0053ce70
+// FUNCTION: CARMA2_CHEAT 0x005473c0
 void C2_HOOK_STDCALL TouchModelToView(br_soft_renderer* self) {
 
     scache.valid_v2m = 0;

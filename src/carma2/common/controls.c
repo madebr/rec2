@@ -2339,7 +2339,7 @@ void C2_HOOK_FASTCALL BrakeInstantly(void) {
     if (gProgram_state.current_car.number_of_wheels_on_ground != 0 && speed_squared > .0001f) {
         PratcamEvent(41);
         for (i = 0; i < 5; i++) {
-            DRS3StartSound(gCar_outlet, eSoundId_TyreScreeching + i);
+            DRS3StartSound(gCar_outlet, eSoundId_TyreScreeching1 + i);
         }
     }
     if (speed_squared > .1f) {

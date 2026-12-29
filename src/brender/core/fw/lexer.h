@@ -45,7 +45,7 @@ void C2_HOOK_CDECL BrLexerPosition(br_lexer* l, char* buf, br_size_t buf_size);
 
 br_fixed_ls C2_HOOK_CDECL BrParseFixed(br_lexer* l);
 
-br_float C2_HOOK_CDECL BrParseFloat(br_lexer* l);
+extern br_float C2_HOOK_CDECL BrParseFloat(br_lexer* l);
 
 br_int_32 C2_HOOK_CDECL BrParseInteger(br_lexer* l);
 

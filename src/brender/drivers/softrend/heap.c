@@ -45,7 +45,7 @@ static brp_vertex *heapVertexAdd(br_primitive_heap* heap, brp_vertex* src, br_bo
             if (n < rend.nvertices) {
                 if (rend.vertex_heap_pointers[n] == NULL) {
                     rend.vertex_heap_pointers[n] = (brp_vertex*)heap->current;
-                    memcpy(rend.vertex_heap_pointers[n], src, sizeof(brp_vertex));
+                    *rend.vertex_heap_pointers[n] = *src;
                     heap->current += sizeof(brp_vertex);
                 }
                 return rend.vertex_heap_pointers[n];
@@ -54,7 +54,6 @@ static brp_vertex *heapVertexAdd(br_primitive_heap* heap, brp_vertex* src, br_bo
     }
 
     v = (brp_vertex*)heap->current;
-    memcpy(v, src, sizeof(brp_vertex));
     *v = *src;
     heap->current += sizeof(brp_vertex);
 
@@ -62,6 +61,8 @@ static brp_vertex *heapVertexAdd(br_primitive_heap* heap, brp_vertex* src, br_bo
 }
 
 // FUNCTION: CARMA2_HW 0x00546860
+// FUNCTION: CARMA2_SW 0x00541f00
+// FUNCTION: CARMA2_CHEAT 0x0054c450
 void C2_HOOK_CDECL OpHeapAddTriangle(brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2) {
     br_primitive* p;
     br_scalar zprim;
@@ -74,13 +75,13 @@ void C2_HOOK_CDECL OpHeapAddTriangle(brp_block* block, brp_vertex* v0, brp_verte
     if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_TRIANGLE(rend.renderer->state.hidden.order_table->type, v0, v1, v2);
     } else {
-        zprim = 0.f;
+        zprim = 0.0f;
     }
 
     p = heapPrimitiveAdd(rend.renderer->state.hidden.heap, BRT_TRIANGLE);
     p->v[0] = heapVertexAdd(rend.renderer->state.hidden.heap, v0, rend.block->constant_components == 0);
-    p->v[1] = heapVertexAdd(rend.renderer->state.hidden.heap, v1, !~(rend.block->flags & 0x2));
-    p->v[2] = heapVertexAdd(rend.renderer->state.hidden.heap, v2, !~(rend.block->flags & 0x2));
+    p->v[1] = heapVertexAdd(rend.renderer->state.hidden.heap, v1, !(rend.block->flags & 0x2));
+    p->v[2] = heapVertexAdd(rend.renderer->state.hidden.heap, v2, !(rend.block->flags & 0x2));
 
     if (rend.renderer->state.hidden.insert_fn != NULL) {
         br_scalar z[3];
@@ -101,6 +102,7 @@ void C2_HOOK_CDECL OpHeapAddTriangle(brp_block* block, brp_vertex* v0, brp_verte
 
 // FUNCTION: CARMA2_HW 0x00546be0
 // FUNCTION: CARMA2_SW 0x00542280
+// FUNCTION: CARMA2_CHEAT 0x0054c7d0
 void C2_HOOK_CDECL OpHeapAddLine(brp_block* block, brp_vertex* v0, brp_vertex* v1) {
     br_primitive *p;
     br_scalar zprim;
@@ -110,15 +112,15 @@ void C2_HOOK_CDECL OpHeapAddLine(brp_block* block, brp_vertex* v0, brp_vertex* v
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = 0.f;
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_EDGE(rend.renderer->state.hidden.order_table->type, v0, v1);
+    } else {
+        zprim = 0.0f;
     }
 
     p = heapPrimitiveAdd(rend.renderer->state.hidden.heap, BRT_LINE);
     p->v[0] = heapVertexAdd(rend.renderer->state.hidden.heap, v0, !rend.block->constant_components);
-    p->v[1] = heapVertexAdd(rend.renderer->state.hidden.heap, v1, !~(rend.block->flags & 0x2));
+    p->v[1] = heapVertexAdd(rend.renderer->state.hidden.heap, v1, !(rend.block->flags & 0x2));
 
     if (rend.renderer->state.hidden.insert_fn != NULL) {
         br_scalar z[2];
@@ -137,6 +139,8 @@ void C2_HOOK_CDECL OpHeapAddLine(brp_block* block, brp_vertex* v0, brp_vertex* v
 }
 
 // FUNCTION: CARMA2_HW 0x00546e90
+// FUNCTION: CARMA2_SW 0x00542530
+// FUNCTION: CARMA2_CHEAT 0x0054ca80
 void C2_HOOK_CDECL OpHeapAddPoint(brp_block* block, brp_vertex* v0) {
     br_primitive* p;
     br_scalar zprim;
@@ -146,10 +150,10 @@ void C2_HOOK_CDECL OpHeapAddPoint(brp_block* block, brp_vertex* v0) {
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = 0.f;
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         zprim = VIEW_Z(v0);
+    } else {
+        zprim = 0.0f;
     }
 
     p = heapPrimitiveAdd(rend.renderer->state.hidden.heap, BRT_POINT);
@@ -171,6 +175,8 @@ void C2_HOOK_CDECL OpHeapAddPoint(brp_block* block, brp_vertex* v0) {
 }
 
 // FUNCTION: CARMA2_HW 0x00547030
+// FUNCTION: CARMA2_SW 0x005426d0
+// FUNCTION: CARMA2_CHEAT 0x0054cc20
 void C2_HOOK_CDECL OpHeapAddTriangleConvert(brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2) {
     br_primitive* p;
     br_scalar zprim;
@@ -181,10 +187,10 @@ void C2_HOOK_CDECL OpHeapAddTriangleConvert(brp_block* block, brp_vertex* v0, br
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = 0.f;
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_TRIANGLE(rend.renderer->state.hidden.order_table->type, v0, v1, v2);
+    } else {
+        zprim = 0.0f;
     }
 
     ConvertVertex(&outv[0], v0);
@@ -214,6 +220,8 @@ void C2_HOOK_CDECL OpHeapAddTriangleConvert(brp_block* block, brp_vertex* v0, br
 }
 
 // FUNCTION: CARMA2_HW 0x00547310
+// FUNCTION: CARMA2_SW 0x005429b0
+// FUNCTION: CARMA2_CHEAT 0x0054cf00
 void C2_HOOK_CDECL OpHeapAddLineConvert(brp_block* block, brp_vertex* v0, brp_vertex* v1) {
     br_primitive* p;
     br_scalar zprim;
@@ -224,10 +232,10 @@ void C2_HOOK_CDECL OpHeapAddLineConvert(brp_block* block, brp_vertex* v0, brp_ve
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = 0.f;
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_EDGE(rend.renderer->state.hidden.order_table->type, v0, v1);
+    } else {
+        zprim = 0.0f;
     }
 
     ConvertVertex(&outv[0], v0);
@@ -254,6 +262,8 @@ void C2_HOOK_CDECL OpHeapAddLineConvert(brp_block* block, brp_vertex* v0, brp_ve
 }
 
 // FUNCTION: CARMA2_HW 0x00547530
+// FUNCTION: CARMA2_SW 0x00542bd0
+// FUNCTION: CARMA2_CHEAT 0x0054d120
 void C2_HOOK_CDECL OpHeapAddPointConvert(brp_block* block, brp_vertex* v0) {
     br_primitive* p;
     br_scalar zprim;
@@ -264,10 +274,10 @@ void C2_HOOK_CDECL OpHeapAddPointConvert(brp_block* block, brp_vertex* v0) {
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = BR_SCALAR(0.0);
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_POINT(rend.renderer->state.hidden.order_table->type, v0);
+    } else {
+        zprim = BR_SCALAR(0.0);
     }
 
     ConvertVertex(&outv[0], v0);

@@ -23,7 +23,11 @@ extern int gSound_detail_level;
 
 extern tS3_outlet* gEffects_outlet;
 
+extern tS3_outlet* gCar_outlet;
+
 extern tS3_outlet* gPedestrians_outlet;
+
+extern tS3_outlet* gCar_outlet;
 
 extern int gCD_fully_installed;
 
@@ -97,17 +101,17 @@ extern int C2_HOOK_FASTCALL GetSoundDetailLevel(void);
 
 extern void C2_HOOK_FASTCALL ReadSoundSpec(FILE* pF, tSpecial_volume_soundfx_data* pSpec);
 
-// TryToSetEnvironmentalSound
+extern void C2_HOOK_FASTCALL TryToSetEnvironmentalSound(const br_vector3* pPos, int pArg2, void* pSrc_object, tSpecial_volume_soundfx_data* pEnv_info, int pVolume);
 
-// DoAnEnvironmentalSound
+extern void C2_HOOK_FASTCALL DoAnEnvironmentalSound(void* pSrc_object, tSpecial_volume_soundfx_data* pEnv_info, int pVolume, br_vector3* pPos);
 
-// DoEnvSound
+extern void C2_HOOK_FASTCALL DoEnvSound(tSpecial_volume* pVolume, br_vector3* pP, tSpecial_volume_soundfx_type pType, tSpecial_volume_soundfx_data* pSound_data, float pSound_dist, br_vector3* pSound_dir);
 
-// FoundSoundSource
+extern intptr_t C2_HOOK_FASTCALL FoundSoundSource(br_actor* pActor, void* pContext);
 
-// MungeSoundGenerators
+extern void C2_HOOK_FASTCALL MungeSoundGenerators(void);
 
-// MungeEnvironmentalSound
+extern void C2_HOOK_FASTCALL MungeEnvironmentalSound(void);
 
 extern void C2_HOOK_FASTCALL BuggerModelName(tTrack_spec* pTrack_spec, const char* pName, int pIndex);
 

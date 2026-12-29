@@ -32,6 +32,7 @@ br_tv_template_entry matchTemplateEntries[] = {
 
 // GLOBAL: CARMA2_HW 0x0058baf0
 // GLOBAL: CARMA2_SW 0x00586ab8
+// GLOBAL: CARMA2_CHEAT 0x00590b58
 br_device_pixelmap_dispatch devicePixelmapDispatch = {
     NULL,
     NULL,
@@ -79,8 +80,8 @@ br_device_pixelmap_dispatch devicePixelmapDispatch = {
     (void*)_M_br_device_pixelmap_gen_text,
     (void*)_M_br_device_pixelmap_gen_textBounds,
     _M_br_device_pixelmap_mem_rowSize,
-    (void*)_M_br_device_pixelmap_mem_rowSet,
-    (void*)_M_br_device_pixelmap_mem_rowQuery,
+    _M_br_device_pixelmap_mem_rowQuery,
+    _M_br_device_pixelmap_mem_rowSet,
     _M_br_device_pixelmap_mem_pixelQuery,
     _M_br_device_pixelmap_mem_pixelAddressQuery,
     _M_br_device_pixelmap_mem_pixelAddressSet,
@@ -101,6 +102,7 @@ br_tv_template_entry devicePixelmapTemplateEntries[] = {
 
 // GLOBAL: CARMA2_HW 0x0058b990
 // GLOBAL: CARMA2_SW 0x00586958
+// GLOBAL: CARMA2_CHEAT 0x005909f8
 pm_type_info pmTypeInfo[32] = {
     { 0x1,  0x1,  0x20, 0x1, },
     { 0x2,  0x1,  0x10, 0x1, },
@@ -138,6 +140,7 @@ pm_type_info pmTypeInfo[32] = {
 
 // FUNCTION: CARMA2_HW 0x00539620
 // FUNCTION: CARMA2_SW 0x00534cc0
+// FUNCTION: CARMA2_CHEAT 0x0053f210
 br_device_pixelmap* C2_HOOK_STDCALL DevicePixelmapMemAllocate(br_uint_8 type, br_uint_16 w, br_uint_16 h, void* pixels, int flags) {
     br_device_pixelmap* pm;
     pm_type_info* tip;
@@ -164,6 +167,12 @@ br_device_pixelmap* C2_HOOK_STDCALL DevicePixelmapMemAllocate(br_uint_8 type, br
     if ((8 * pm->pm_row_bytes % tip->bits) == 0) {
         pm->pm_flags |= BR_PMF_ROW_WHOLEPIXELS;
     }
+#ifdef BRENDER_FIX_BUGS
+    /* Rows padded out to tip->align are not contiguous, so the map is only linear without padding. */
+    if (pm->pm_width * tip->bits / 8 != pm->pm_row_bytes) {
+        pm->pm_flags &= ~BR_PMF_LINEAR;
+    }
+#endif
     if (!(flags & BR_PMAF_NO_PIXELS)) {
         if (pixels != NULL) {
             pm->pm_pixels = pixels;
@@ -183,6 +192,7 @@ br_device_pixelmap* C2_HOOK_STDCALL DevicePixelmapMemAllocate(br_uint_8 type, br
 
 // FUNCTION: CARMA2_HW 0x00539730
 // FUNCTION: CARMA2_SW 0x00534dd0
+// FUNCTION: CARMA2_CHEAT 0x0053f320
 void C2_HOOK_STDCALL CheckDispatch(br_device_pixelmap* pm) {
     if (pm->dispatch == NULL) {
         pm->dispatch = &devicePixelmapDispatch;
@@ -191,6 +201,7 @@ void C2_HOOK_STDCALL CheckDispatch(br_device_pixelmap* pm) {
 
 // FUNCTION: CARMA2_HW 0x00539750
 // FUNCTION: CARMA2_SW 0x00534df0
+// FUNCTION: CARMA2_CHEAT 0x0053f340
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_allocateSub(br_device_pixelmap* self, br_device_pixelmap** newpm, br_rectangle* rect) {
     br_device_pixelmap* pm;
     br_rectangle out;
@@ -218,12 +229,14 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_allocateSub(br_device_pixelmap*
 
 // FUNCTION: CARMA2_HW 0x005397f0
 // FUNCTION: CARMA2_SW 0x00534e90
+// FUNCTION: CARMA2_CHEAT 0x0053f3e0
 void C2_HOOK_CDECL _M_br_device_pixelmap_mem_free(br_device_pixelmap* self) {
     BrResFree(self);
 }
 
 // FUNCTION: CARMA2_HW 0x00539800
 // FUNCTION: CARMA2_SW 0x00534ea0
+// FUNCTION: CARMA2_CHEAT 0x0053f3f0
 char* C2_HOOK_CDECL _M_br_device_pixelmap_mem_identifier(br_device_pixelmap* self) {
 
     return self->pm_identifier;
@@ -231,6 +244,7 @@ char* C2_HOOK_CDECL _M_br_device_pixelmap_mem_identifier(br_device_pixelmap* sel
 
 // FUNCTION: CARMA2_HW 0x00539810
 // FUNCTION: CARMA2_SW 0x00534eb0
+// FUNCTION: CARMA2_CHEAT 0x0053f400
 br_token C2_HOOK_CDECL _M_br_device_pixelmap_mem_type(br_device_pixelmap* self) {
 
     return BRT_DEVICE_PIXELMAP;
@@ -238,6 +252,7 @@ br_token C2_HOOK_CDECL _M_br_device_pixelmap_mem_type(br_device_pixelmap* self) 
 
 // FUNCTION: CARMA2_HW 0x00539820
 // FUNCTION: CARMA2_SW 0x00534ec0
+// FUNCTION: CARMA2_CHEAT 0x0053f410
 br_boolean C2_HOOK_CDECL _M_br_device_pixelmap_mem_isType(br_device_pixelmap* self, br_token t) {
 
     return t == BRT_DEVICE_PIXELMAP || t == BRT_OBJECT;
@@ -245,6 +260,7 @@ br_boolean C2_HOOK_CDECL _M_br_device_pixelmap_mem_isType(br_device_pixelmap* se
 
 // FUNCTION: CARMA2_HW 0x00539840
 // FUNCTION: CARMA2_SW 0x00534ee0
+// FUNCTION: CARMA2_CHEAT 0x0053f430
 br_device* C2_HOOK_CDECL _M_br_device_pixelmap_mem_device(br_device_pixelmap* self) {
 
     return NULL;
@@ -252,6 +268,7 @@ br_device* C2_HOOK_CDECL _M_br_device_pixelmap_mem_device(br_device_pixelmap* se
 
 // FUNCTION: CARMA2_HW 0x00539850
 // FUNCTION: CARMA2_SW 0x00534ef0
+// FUNCTION: CARMA2_CHEAT 0x0053f440
 br_int_32 C2_HOOK_CDECL _M_br_device_pixelmap_mem_space(br_device_pixelmap* self) {
 
     return BrResSizeTotal(self);
@@ -259,6 +276,7 @@ br_int_32 C2_HOOK_CDECL _M_br_device_pixelmap_mem_space(br_device_pixelmap* self
 
 // FUNCTION: CARMA2_HW 0x00539860
 // FUNCTION: CARMA2_SW 0x00534f00
+// FUNCTION: CARMA2_CHEAT 0x0053f450
 br_tv_template* C2_HOOK_CDECL _M_br_device_pixelmap_mem_queryTemplate(br_device_pixelmap* self) {
 
     if (_pixelmap.device_pixelmap_template == NULL) {
@@ -269,6 +287,7 @@ br_tv_template* C2_HOOK_CDECL _M_br_device_pixelmap_mem_queryTemplate(br_device_
 
 // FUNCTION: CARMA2_HW 0x00539890
 // FUNCTION: CARMA2_SW 0x00534f30
+// FUNCTION: CARMA2_CHEAT 0x0053f480
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_validSource(br_device_pixelmap* self, br_boolean* b, br_object* h) {
 
     return 0;
@@ -276,6 +295,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_validSource(br_device_pixelmap*
 
 // FUNCTION: CARMA2_HW 0x005398a0
 // FUNCTION: CARMA2_SW 0x00534f40
+// FUNCTION: CARMA2_CHEAT 0x0053f490
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_resize(br_device_pixelmap* self, br_int_32 width, br_int_32 height) {
     char* pixels;
     pm_type_info* tip;
@@ -308,6 +328,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_resize(br_device_pixelmap* self
 
 // FUNCTION: CARMA2_HW 0x00539990
 // FUNCTION: CARMA2_SW 0x00535030
+// FUNCTION: CARMA2_CHEAT 0x0053f580
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_match(br_device_pixelmap* self, br_device_pixelmap** newpm, br_token_value* tv) {
     match_tokens mt = { BRT_NONE, 0 };
     br_int_32 count;
@@ -388,6 +409,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_match(br_device_pixelmap* self,
 
 // FUNCTION: CARMA2_HW 0x00539bf0
 // FUNCTION: CARMA2_SW 0x00535290
+// FUNCTION: CARMA2_CHEAT 0x0053f7e0
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyTo(br_device_pixelmap* self, br_device_pixelmap* src) {
     br_int_8 bytes;
 
@@ -414,17 +436,31 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyTo(br_device_pixelmap* self
         }
     } else {
         if ((self->pm_row_bytes & 0x7) == 0) {
+#ifdef BRENDER_FIX_BUGS
+            /* Start at the map's base like the linear path does, or a sub-pixelmap writes into its parent's origin. */
+            pm_mem_copy_colour_rowbyrow(
+                (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes, self->pm_pixels_qualifier,
+                (br_uint_8*)src->pm_pixels + src->pm_base_y * src->pm_row_bytes + src->pm_base_x * bytes, src->pm_pixels_qualifier,
+                self->pm_width, self->pm_height,
+                self->pm_row_bytes, src->pm_row_bytes, bytes);
+#else
             pm_mem_copy_colour_rowbyrow(
                 (br_uint_8*)self->pm_pixels, self->pm_pixels_qualifier,
                 (br_uint_8*)src->pm_pixels, src->pm_pixels_qualifier,
                 self->pm_width, self->pm_height,
                 self->pm_row_bytes, src->pm_row_bytes, bytes);
+#endif
         } else {
             br_uint_8 *s, *d;
             br_uint_32 y;
 
+#ifdef BRENDER_FIX_BUGS
+            s = (br_uint_8*)src->pm_pixels + src->pm_base_y * src->pm_row_bytes + src->pm_base_x * bytes;
+            d = (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes;
+#else
             s = src->pm_pixels;
             d = self->pm_pixels;
+#endif
             for (y = 0; y < self->pm_height; y++) {
                 pm_mem_copy_colour(
                     d,
@@ -443,6 +479,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyTo(br_device_pixelmap* self
 
 // FUNCTION: CARMA2_HW 0x00539dc0
 // FUNCTION: CARMA2_SW 0x00535460
+// FUNCTION: CARMA2_CHEAT 0x0053f9b0
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyFrom(br_device_pixelmap* self, br_device_pixelmap* dest) {
     br_int_8 bytes;
 
@@ -468,18 +505,32 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyFrom(br_device_pixelmap* se
                     bytes);
         }
     } else {
-        if ((self->pm_row_bytes & 0x7) == 0) {
+        if ((dest->pm_row_bytes & 0x7) == 0) {
+#ifdef BRENDER_FIX_BUGS
+            /* Start at the map's base like the linear path does, or a sub-pixelmap writes into its parent's origin. */
+            pm_mem_copy_colour_rowbyrow(
+                    (br_uint_8*)dest->pm_pixels + dest->pm_base_y * dest->pm_row_bytes + dest->pm_base_x * bytes, dest->pm_pixels_qualifier,
+                    (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes, self->pm_pixels_qualifier,
+                    self->pm_width, self->pm_height,
+                    dest->pm_row_bytes, self->pm_row_bytes, bytes);
+#else
             pm_mem_copy_colour_rowbyrow(
                     (br_uint_8*)dest->pm_pixels, dest->pm_pixels_qualifier,
                     (br_uint_8*)self->pm_pixels, self->pm_pixels_qualifier,
                     self->pm_width, self->pm_height,
                     dest->pm_row_bytes, self->pm_row_bytes, bytes);
+#endif
         } else {
             br_uint_8 *s, *d;
             br_uint_32 y;
 
+#ifdef BRENDER_FIX_BUGS
+            s = (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes;
+            d = (br_uint_8*)dest->pm_pixels + dest->pm_base_y * dest->pm_row_bytes + dest->pm_base_x * bytes;
+#else
             s = self->pm_pixels;
             d = dest->pm_pixels;
+#endif
 
             for (y = 0; y < self->pm_height; y++) {
                 pm_mem_copy_colour(
@@ -494,11 +545,12 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyFrom(br_device_pixelmap* se
             }
         }
     }
-            return 0;
+    return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x00539f90
 // FUNCTION: CARMA2_SW 0x00535630
+// FUNCTION: CARMA2_CHEAT 0x0053fb80
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_fill(br_device_pixelmap* self, br_uint_32 colour) {
     br_int_8 bytes;
 
@@ -518,7 +570,12 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_fill(br_device_pixelmap* self, 
         br_uint_8 *d;
         br_uint_32 y;
 
+#ifdef BRENDER_FIX_BUGS
+        /* Start at the map's base like the other paths do, or a sub-pixelmap fills its parent's origin. */
+        d = (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes;
+#else
         d = self->pm_pixels;
+#endif
 
         for (y = 0; y < self->pm_height; y++) {
             pm_mem_fill_colour(
@@ -578,6 +635,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_doubleBufferDirty(br_device_pix
 
 // FUNCTION: CARMA2_HW 0x0053a150
 // FUNCTION: CARMA2_SW 0x005357f0
+// FUNCTION: CARMA2_CHEAT 0x0053fd40
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleCopyTo(br_device_pixelmap* self, br_point* p, br_device_pixelmap* src, br_rectangle* r) {
     int bytes;
     br_rectangle ar;
@@ -640,6 +698,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleCopyTo(br_device_pixel
 
 // FUNCTION: CARMA2_HW 0x0053a3f0
 // FUNCTION: CARMA2_SW 0x00535a90
+// FUNCTION: CARMA2_CHEAT 0x0053ffe0
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleCopyFrom(br_device_pixelmap* self, br_point* p, br_device_pixelmap* dest, br_rectangle* r) {
     int bytes;
     br_rectangle ar;
@@ -702,6 +761,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleCopyFrom(br_device_pix
 
 // FUNCTION: CARMA2_HW 0x0053a690
 // FUNCTION: CARMA2_SW 0x00535d30
+// FUNCTION: CARMA2_CHEAT 0x00540280
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleStretchCopyTo(br_device_pixelmap* self, br_rectangle* destinationRectangle, br_device_pixelmap* src, br_rectangle* sourceRectangle) {
 
     return 0x1002;
@@ -709,6 +769,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleStretchCopyTo(br_devic
 
 // FUNCTION: CARMA2_HW 0x0053a6a0
 // FUNCTION: CARMA2_SW 0x00535d40
+// FUNCTION: CARMA2_CHEAT 0x00540290
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleStretchCopyFrom(br_device_pixelmap* self, br_rectangle* d, br_device_pixelmap* src, br_rectangle* s) {
 
     return 0x1002;
@@ -717,6 +778,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleStretchCopyFrom(br_dev
 
 // FUNCTION: CARMA2_HW 0x0053a6b0
 // FUNCTION: CARMA2_SW 0x00535d50
+// FUNCTION: CARMA2_CHEAT 0x005402a0
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleFill(br_device_pixelmap* self, br_rectangle* rect, br_uint_32 colour) {
     br_rectangle arect;
     br_int_8 bytes;
@@ -772,6 +834,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleFill(br_device_pixelma
 
 // FUNCTION: CARMA2_HW 0x0053a870
 // FUNCTION: CARMA2_SW 0x00535f10
+// FUNCTION: CARMA2_CHEAT 0x00540460
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_pixelSet(br_device_pixelmap* self, br_point* p, br_uint_32 colour) {
     br_point ap;
     br_int_8 bytes;
@@ -786,8 +849,8 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_pixelSet(br_device_pixelmap* se
 
 // FUNCTION: CARMA2_HW 0x0053a8f0
 // FUNCTION: CARMA2_SW 0x00535f90
+// FUNCTION: CARMA2_CHEAT 0x005404e0
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_line(br_device_pixelmap* self, br_point* s, br_point* e, br_uint_32 colour) {
-#if 0
     int dx;
     int dy;
     int incr1;
@@ -809,68 +872,215 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_line(br_device_pixelmap* self, 
     int bytes;
     br_point as;
     br_point ae;
-#else
-    int err;
-    int e2;
-    int sx;
-    int sy;
-    int dx;
-    int dy;
-    br_point as;
-    br_point ae;
-    br_point p;
-    int bytes;
-#endif
 
     if (PixelmapLineClip(&as, &ae, s, e, (br_pixelmap*)self) == BR_CLIP_REJECT) {
         return 0;
     }
-    as.x -= self->pm_origin_x;
-    as.y -= self->pm_origin_y;
-    ae.x -= self->pm_origin_x;
-    ae.y -= self->pm_origin_y;
 
-    sx = as.x < ae.x ? 1 : -1;
-    dx = (ae.x - as.x) * sx;
-    sy = as.y < ae.y ? 1 : -1;
-    dy = (ae.y - as.y) * sy;
-    err = dx + dy;
+    /* Symmetric Double Step Line Algorithm by Brian Wyvill from "Graphics Gems", Academic Press, 1990 */
+#define SWAP(A, B) \
+    do {           \
+        A ^= B;    \
+        B ^= A;    \
+        A ^= B;    \
+    } while (0)
+#define ABSOLUTE(I, J, K) (((I) - (J)) * ((K) = ((I) - (J)) < 0 ? -1 : 1))
+#define MEM_ADDRESS(X, Y) ((char*)self->pm_pixels + (self->pm_base_y + (Y)) * self->pm_row_bytes + (self->pm_base_x + (X)) * bytes)
+#define LINEPLOT(X, Y, FLAG)                                                           \
+    do {                                                                               \
+        if (FLAG) {                                                                    \
+            dest = MEM_ADDRESS(Y, X);                                                  \
+        } else {                                                                       \
+            dest = MEM_ADDRESS(X, Y);                                                  \
+        }                                                                              \
+        pm_mem_set_colour((br_uint_8*)dest, self->pm_pixels_qualifier, bytes, colour); \
+    } while (0)
 
-    p.x = as.x;
-    p.y = as.y;
+    bytes = pmTypeInfo[self->pm_type].bits >> 3;
 
-    bytes = pmTypeInfo[self->pm_type].bits / 8;
+    dx = ABSOLUTE(ae.x, as.x, sign_x);
+    dy = ABSOLUTE(ae.y, as.y, sign_y);
 
-    for (;;) {
-        pm_mem_set_colour(
-            (br_uint_8*)self->pm_pixels + (self->pm_base_y + p.y) * self->pm_row_bytes + (self->pm_base_x + p.x) * bytes,
-            self->pm_pixels_qualifier,
-            bytes,
-            colour);
-        if (p.x == ae.x && p.y == ae.y) {
-            break;
-        }
-        e2 = 2 * err;
-        if (e2 >= dy) {
-            if (p.x == ae.x) {
-                break;
+    if (dx == 0 && dy == 0) {
+        dest = MEM_ADDRESS(as.x, as.y);
+        pm_mem_set_colour((br_uint_8*)dest, self->pm_pixels_qualifier, bytes, colour);
+        return 0;
+    }
+
+    if (sign_x == sign_y) {
+        step = 1;
+    } else {
+        step = -1;
+    }
+
+    if (dy > dx) {
+        SWAP(as.x, as.y);
+        SWAP(ae.x, ae.y);
+        SWAP(dx, dy);
+        reverse = 1;
+    } else {
+        reverse = 0;
+    }
+
+    if (as.x > ae.x) {
+        x = ae.x;
+        y = ae.y;
+        x1 = as.x;
+        y1 = as.y;
+    } else {
+        x = as.x;
+        y = as.y;
+        x1 = ae.x;
+        y1 = ae.y;
+    }
+
+    xend = (dx - 1) / 4;
+    pixels_left = (dx - 1) % 4;
+    LINEPLOT(x, y, reverse);
+    LINEPLOT(x1, y1, reverse);
+    incr2 = 4 * dy - 2 * dx;
+    if (incr2 < 0) {
+        /* slope less than 1/2 */
+        c = 2 * dy;
+        incr1 = 2 * c;
+        D = incr1 - dx;
+
+        for (i = 0; i < xend; i++) {
+            ++x;
+            --x1;
+            if (D < 0) {
+                /* pattern 1 */
+                LINEPLOT(x, y, reverse);
+                LINEPLOT(++x, y, reverse);
+                LINEPLOT(x1, y1, reverse);
+                LINEPLOT(--x1, y1, reverse);
+                D += incr1;
+            } else {
+                if (D < c) {
+                    /* pattern 2 */
+                    LINEPLOT(x, y, reverse);
+                    LINEPLOT(++x, y += step, reverse);
+                    LINEPLOT(x1, y1, reverse);
+                    LINEPLOT(--x1, y1 -= step, reverse);
+                } else {
+                    /* pattern 3 */
+                    LINEPLOT(x, y += step, reverse);
+                    LINEPLOT(++x, y, reverse);
+                    LINEPLOT(x1, y1 -= step, reverse);
+                    LINEPLOT(--x1, y1, reverse);
+                }
+                D += incr2;
             }
-            err += dy;
-            p.x += sx;
         }
-        if (e2 <=  dx) {
-            if (p.y == ae.y) {
-                break;
+
+        /* plot the last 0 to 3 pixels */
+        if (pixels_left) {
+            if (D < 0) {
+                LINEPLOT(++x, y, reverse);
+                if (pixels_left > 1) {
+                    LINEPLOT(++x, y, reverse);
+                }
+                if (pixels_left > 2) {
+                    LINEPLOT(--x1, y1, reverse);
+                }
+            } else {
+                if (D < c) {
+                    LINEPLOT(++x, y, reverse);
+                    if (pixels_left > 1) {
+                        LINEPLOT(++x, y += step, reverse);
+                    }
+                    if (pixels_left > 2) {
+                        LINEPLOT(--x1, y1, reverse);
+                    }
+                } else {
+                    LINEPLOT(++x, y += step, reverse);
+                    if (pixels_left > 1) {
+                        LINEPLOT(++x, y, reverse);
+                    }
+                    if (pixels_left > 2) {
+                        LINEPLOT(--x1, y1 -= step, reverse);
+                    }
+                }
             }
-            err += dx;
-            p.y += sy;
+        }
+    } else {
+        /* slope greater than 1/2 */
+        c = 2 * (dy - dx);
+        incr1 = 2 * c;
+        D = incr1 + dx;
+        for (i = 0; i < xend; i++) {
+            ++x;
+            --x1;
+            if (D > 0) {
+                /* pattern 4 */
+                LINEPLOT(x, y += step, reverse);
+                LINEPLOT(++x, y += step, reverse);
+                LINEPLOT(x1, y1 -= step, reverse);
+                LINEPLOT(--x1, y1 -= step, reverse);
+                D += incr1;
+            } else {
+                if (D < c) {
+                    /* pattern 2 */
+                    LINEPLOT(x, y, reverse);
+                    LINEPLOT(++x, y += step, reverse);
+                    LINEPLOT(x1, y1, reverse);
+                    LINEPLOT(--x1, y1 -= step, reverse);
+                } else {
+                    /* pattern 3 */
+                    LINEPLOT(x, y += step, reverse);
+                    LINEPLOT(++x, y, reverse);
+                    LINEPLOT(x1, y1 -= step, reverse);
+                    LINEPLOT(--x1, y1, reverse);
+                }
+                D += incr2;
+            }
+        }
+
+        /* plot the last 0 to 3 pixels */
+        if (pixels_left) {
+            if (D > 0) {
+                LINEPLOT(++x, y += step, reverse);
+                if (pixels_left > 1) {
+                    LINEPLOT(++x, y += step, reverse);
+                }
+                if (pixels_left > 2) {
+                    LINEPLOT(--x1, y1 -= step, reverse);
+                }
+            } else {
+                if (D < c) {
+                    LINEPLOT(++x, y, reverse);
+                    if (pixels_left > 1) {
+                        LINEPLOT(++x, y += step, reverse);
+                    }
+                    if (pixels_left > 2) {
+                        LINEPLOT(--x1, y1, reverse);
+                    }
+                } else {
+                    LINEPLOT(++x, y += step, reverse);
+                    if (pixels_left > 1) {
+                        LINEPLOT(++x, y, reverse);
+                    }
+                    if (pixels_left > 2) {
+                        if (D > c) {
+                            LINEPLOT(--x1, y1 -= step, reverse);
+                        } else {
+                            LINEPLOT(--x1, y1, reverse);
+                        }
+                    }
+                }
+            }
         }
     }
+#undef LINEPLOT
+#undef MEM_ADDRESS
+#undef SWAP
+#undef ABSOLUTE
     return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x0053be40
 // FUNCTION: CARMA2_SW 0x005374e0
+// FUNCTION: CARMA2_CHEAT 0x00541a30
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyBits(br_device_pixelmap* self, br_point* point, br_uint_8* src, br_uint_16 s_stride, br_rectangle* bit_rect, br_uint_32 colour) {
     int bytes;
     int bit;
@@ -900,6 +1110,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyBits(br_device_pixelmap* se
 
 // FUNCTION: CARMA2_HW 0x0053bf00
 // FUNCTION: CARMA2_SW 0x005375a0
+// FUNCTION: CARMA2_CHEAT 0x00541af0
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_pixelQuery(br_device_pixelmap* self, br_uint_32* pcolour, br_point* p) {
     br_point ap;
     br_int_8 bytes;
@@ -914,6 +1125,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_pixelQuery(br_device_pixelmap* 
 
 // FUNCTION: CARMA2_HW 0x0053bf80
 // FUNCTION: CARMA2_SW 0x00537620
+// FUNCTION: CARMA2_CHEAT 0x00541b70
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_pixelAddressQuery(br_device_pixelmap* self, void** pptr, br_uint_32* pqual, br_point* p) {
     br_int_8 bytes;
     br_point ap;
@@ -935,6 +1147,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_pixelAddressQuery(br_device_pix
 
 // FUNCTION: CARMA2_HW 0x0053c010
 // FUNCTION: CARMA2_SW 0x005376b0
+// FUNCTION: CARMA2_CHEAT 0x00541c00
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_pixelAddressSet(br_device_pixelmap* self, void* ptr, br_uint_32* qual) {
 
     if (ptr != NULL) {
@@ -948,6 +1161,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_pixelAddressSet(br_device_pixel
 
 // FUNCTION: CARMA2_HW 0x0053c030
 // FUNCTION: CARMA2_SW 0x005376d0
+// FUNCTION: CARMA2_CHEAT 0x00541c20
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_originSet(br_device_pixelmap* self, br_point* p) {
 
     self->pm_origin_x = p->x;
@@ -957,20 +1171,23 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_originSet(br_device_pixelmap* s
 
 // FUNCTION: CARMA2_HW 0x0053c050
 // FUNCTION: CARMA2_SW 0x005376f0
+// FUNCTION: CARMA2_CHEAT 0x00541c40
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rowSize(br_device_pixelmap* self, br_size_t* sizep) {
 
     return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x0053c060
-// FUNCTION: CARMA2_SW 0x00537710
+// FUNCTION: CARMA2_SW 0x00537700
+// FUNCTION: CARMA2_CHEAT 0x00541c50
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rowQuery(br_device_pixelmap* self, void* buffer, br_size_t buffer_size, br_int_32 row) {
 
     return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x0053c070
-// FUNCTION: CARMA2_SW 0x00537700
+// FUNCTION: CARMA2_SW 0x00537710
+// FUNCTION: CARMA2_CHEAT 0x00541c60
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rowSet(br_device_pixelmap* self, void* buffer, br_size_t buffer_size, br_int_32 row) {
 
     return 0;
@@ -978,6 +1195,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rowSet(br_device_pixelmap* self
 
 // FUNCTION: CARMA2_HW 0x0053c080
 // FUNCTION: CARMA2_SW 0x00537720
+// FUNCTION: CARMA2_CHEAT 0x00541c70
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_flush(br_device_pixelmap* self) {
 
     return 0;
@@ -985,6 +1203,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_flush(br_device_pixelmap* self)
 
 // FUNCTION: CARMA2_HW 0x0053c090
 // FUNCTION: CARMA2_SW 0x00537730
+// FUNCTION: CARMA2_CHEAT 0x00541c80
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_synchronise(br_device_pixelmap* self, br_token sync_type, br_boolean block) {
 
     return 0;
@@ -992,6 +1211,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_synchronise(br_device_pixelmap*
 
 // FUNCTION: CARMA2_HW 0x0053c0a0
 // FUNCTION: CARMA2_SW 0x00537740
+// FUNCTION: CARMA2_CHEAT 0x00541c90
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_directLock(br_device_pixelmap* self, br_boolean block) {
 
     return 0;
@@ -999,6 +1219,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_directLock(br_device_pixelmap* 
 
 // FUNCTION: CARMA2_HW 0x0053c0b0
 // FUNCTION: CARMA2_SW 0x00537750
+// FUNCTION: CARMA2_CHEAT 0x00541ca0
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_directUnlock(br_device_pixelmap* self) {
 
     return 0;

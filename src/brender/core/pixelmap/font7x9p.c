@@ -10,6 +10,8 @@
 
 
 // GLOBAL: CARMA2_HW 0x0066ed74
+// GLOBAL: CARMA2_SW 0x00669504
+// GLOBAL: CARMA2_CHEAT 0x00676624
 br_int_8 br_font7x9f_glyph_widths[256] = {
     3,  3,  3,  3,  3,  3,  3,  6,
     3,  3,  3,  3,  3,  3,  3,  3,
@@ -47,6 +49,8 @@ br_int_8 br_font7x9f_glyph_widths[256] = {
 
 
 // GLOBAL: CARMA2_HW 0x0066eb74
+// GLOBAL: CARMA2_SW 0x00669304
+// GLOBAL: CARMA2_CHEAT 0x00676424
 br_uint_16 br_font7x9f_glyph_offsets[256] = {
     0,      0,      0,      0,      0,      0,      0,      864,
     0,      0,      0,      0,      0,      0,      0,      0,
@@ -84,6 +88,8 @@ br_uint_16 br_font7x9f_glyph_offsets[256] = {
 
 
 // GLOBAL: CARMA2_HW 0x0066ee74
+// GLOBAL: CARMA2_SW 0x00669604
+// GLOBAL: CARMA2_CHEAT 0x00676724
 br_uint_8 br_font7x9f_glyphs[948] = {
     0x00,   0x00,   0x00,   0x00,   0x00,   0x00,   0x00,   0x00,
     0x00,   0x80,   0x80,   0x80,   0x80,   0x80,   0x00,   0x80,
@@ -208,6 +214,8 @@ br_uint_8 br_font7x9f_glyphs[948] = {
 
 
 // GLOBAL: CARMA2_HW 0x0066eb5c
+// GLOBAL: CARMA2_SW 0x006692ec
+// GLOBAL: CARMA2_CHEAT 0x0067640c
 br_font br_font7x9p = {
     BR_FONTF_PROPORTIONAL,
     7,
