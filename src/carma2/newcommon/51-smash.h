@@ -96,15 +96,15 @@ extern void C2_HOOK_FASTCALL RemoveExplosions(tCar_spec* pCar_spec);
 
 extern void C2_HOOK_FASTCALL CalcRandomPointBetween(br_vertex* pDest, const br_vertex* pA, const br_vertex* pB);
 
-extern void C2_HOOK_FASTCALL ApplyInitialMovement(tMovement_spec* pSpeed_info, br_vector3* pImpactee_velocity, br_vector3* pVelocity, br_vector3* pOmega, float pScale, br_vector3* pNormal, br_vector3* pSource_position, br_vector3* pPosition);
+extern void C2_HOOK_FASTCALL ApplyInitialMovement(tMovement_spec* pSpeed_info, const br_vector3* pImpactee_velocity, br_vector3* pVelocity, br_vector3* pOmega, float pScale, const br_vector3* pNormal, const br_vector3* pSource_position, const br_vector3* pPosition);
 
 // ApplyTimeSpec
 
 extern tSmash_vertex* C2_HOOK_FASTCALL FindShrapnelFragment(br_model* pModel, tU32 pId, int pPriority);
 
-extern void C2_HOOK_FASTCALL SetShrapnelFragment(tSmash_vertex* pFragment, tMovement_spec* pSpeed_info, br_vector3* pImpactee_velocity, float pScale, tShrapnel_time_info* pTime_spec, tU32 pTime, br_vector3* pNormal, br_vector3* pSource_position, br_vector3* pPosition);
+extern void C2_HOOK_FASTCALL SetShrapnelFragment(tSmash_vertex* pFragment, tMovement_spec* pSpeed_info, const br_vector3* pImpactee_velocity, float pScale, tShrapnel_time_info* pTime_spec, tU32 pTime, const br_vector3* pNormal, const br_vector3* pSource_position, const br_vector3* pPosition);
 
-extern void C2_HOOK_FASTCALL ShatterObject(int pSeed, br_vector3* pImpactee_velocity, br_actor* pActor, tU32 pTime, int pCount_faces, tCar_crush_vertex_data* pFaces, int pCount_vertices, tU16* pVertex_indices, br_material* pMaterial, tU32 pFlags, float pMin_size_squared, tMovement_spec* pSpeed_info, tShrapnel_time_info* pTime_spec, tU32 pId, br_matrix34* pMatrix);
+extern void C2_HOOK_FASTCALL ShatterObject(int pSeed, const br_vector3* pImpactee_velocity, br_actor* pActor, tU32 pTime, int pCount_faces, tCar_crush_vertex_data* pFaces, int pCount_vertices, tU16* pVertex_indices, br_material* pMaterial, tU32 pFlags, float pMin_size_squared, tMovement_spec* pSpeed_info, tShrapnel_time_info* pTime_spec, tU32 pId, const br_matrix34* pMatrix);
 
 extern void C2_HOOK_FASTCALL MungeInternalCarGlass(tCar_spec* pCar_spec);
 
@@ -116,13 +116,13 @@ extern void C2_HOOK_FASTCALL MungeSmokeFire(br_actor* pActor, tNon_car_spec* pNo
 
 extern void C2_HOOK_FASTCALL Random34Matrix(br_matrix34* pMatrix);
 
-extern br_scalar C2_HOOK_FASTCALL SetInitPosition(br_actor* pActor, tSmashable_initial_position_spec* pInitial_position, br_actor* pSource_actor, br_vector3* pPosition, br_vector3* pAlternate_position, br_actor* pReference_actor, br_bounds3* pBounds, br_matrix34* pMatrix);
+extern br_scalar C2_HOOK_FASTCALL SetInitPosition(br_actor* pActor, tSmashable_initial_position_spec* pInitial_position, br_actor* pSource_actor, const br_vector3* pPosition, const br_vector3* pAlternate_position, br_actor* pReference_actor, const br_bounds3* pBounds, const br_matrix34* pMatrix);
 
-// DoGhostPartShrapnel
+extern void C2_HOOK_FASTCALL DoGhostPartShrapnel(tShrapnel_spec* pShrapnel, int pSeed, const br_vector3* pVelocity, const br_vector3* pPosition, const br_vector3* pAlternate_position, br_actor* pActor, tU32 pTime, uintptr_t pId, const br_bounds3* pBounds, br_matrix34* pMatrix, const br_vector3* pSource_position);
 
-// DoNonCarShrapnel
+extern void C2_HOOK_FASTCALL DoNonCarShrapnel(tShrapnel_spec* pShrapnel, const br_vector3* pVelocity, const br_vector3* pPosition, const br_vector3* pAlternate_position, br_actor* pActor, const br_bounds3* pBounds, const br_matrix34* pMatrix, const br_vector3* pSource_position);
 
-extern void C2_HOOK_FASTCALL DoShrapnel(tCar_crush_smashable_part* pSmashable, const tShrapnel_spec* pShrapnel, int pArg3, const br_vector3* pArg4, const br_vector3* pArg5, const br_vector3* pArg6, br_actor* pActor, tU32 pTime, uintptr_t pId, const br_matrix34* pMat, const br_bounds3* pBounds, const br_vector3* pArg12, float pArg13, const br_vector3* pArg14, int pArg15);
+extern void C2_HOOK_FASTCALL DoShrapnel(tCar_crush_smashable_part* pSmashable, tShrapnel_spec* pShrapnel, int pSeed, const br_vector3* pVelocity, const br_vector3* pPosition, const br_vector3* pAlternate_position, br_actor* pActor, tU32 pTime, uintptr_t pId, const br_matrix34* pMat, const br_bounds3* pBounds, const br_vector3* pDirection, float pForce, const br_vector3* pSource_position, int pArg15);
 
 extern void C2_HOOK_FASTCALL DoAward(tPhysics_object* pObject, tAward_info* pAward, float pForce_magnitude);
 
