@@ -915,7 +915,6 @@ br_scalar C2_HOOK_FASTCALL SetInitPosition(br_actor* pActor, tSmashable_initial_
     return scale;
 }
 
-
 inline void C2_HOOK_FASTCALL DoGhostPartShrapnel(tShrapnel_spec* pShrapnel, int pSeed, const br_vector3* pVelocity, const br_vector3* pPosition, const br_vector3* pAlternate_position, br_actor* pActor, tU32 pTime, uintptr_t pId, const br_bounds3* pBounds, br_matrix34* pMatrix, const br_vector3* pSource_position) {
     int i;
     int count;
