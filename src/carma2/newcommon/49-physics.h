@@ -153,7 +153,7 @@ extern int C2_HOOK_FASTCALL GetJointForces(tPhysics_object* pObject, tPhysics_jo
 
 extern void C2_HOOK_FASTCALL GetUniversalRotationAngle(br_matrix34* pMat_1, br_matrix34* pMat_2, br_vector3* pV1, br_vector3* pV2, br_vector3* pV3, undefined4 pArg6, br_vector3* pOut, br_vector3* pAxis);
 
-// GetObjectsParent
+extern tPhysics_object* GetObjectsParent(tPhysics_object* pObject);
 
 // GetJointLimits
 
@@ -289,7 +289,7 @@ extern void C2_HOOK_FASTCALL ListDoJointFriction(tPhysics_object* pObject_list);
 
 extern void PostAddFriction(tWorld_callbacks* pCallbacks);
 
-// RotateObjectSecondOrder
+extern void C2_HOOK_FASTCALL RotateObjectSecondOrder(tPhysics_object* pObject, br_scalar pDelta_time);
 
 extern void C2_HOOK_FASTCALL RotateObjectFirstOrder(tPhysics_object* pObject, br_scalar pTime);
 

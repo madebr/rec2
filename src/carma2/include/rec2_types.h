@@ -6291,6 +6291,7 @@ typedef enum {
     ePhysicsError_OutOfMemory = 6,
     ePhysicsError_error7 = 7, /* FIXME: name (ConstructTetrahedron: all points lie in one plane) */
     ePhysicsError_error9 = 9, /* FIXME: name */
+    ePhysicsError_NoParent = 11,
     ePhysicsError_InsufficientSizedBuffer = 12
 } tPhysicsError;
 
